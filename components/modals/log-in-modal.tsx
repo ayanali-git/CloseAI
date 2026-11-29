@@ -465,7 +465,7 @@ export function LoginModal({
                 isGuest ? "bg-white dark:bg-[#303030]" : "bg-white dark:bg-[#101010]"
               )}
             >
-              or
+              OR
             </span>
           </div>
         </div>
@@ -479,10 +479,7 @@ export function LoginModal({
                   "h-10 rounded-full border px-4 flex items-center transition-all",
                   submitted && errors.email
                     ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                    : "border-border/80 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white",
-                  isGuest
-                    ? "bg-white dark:bg-[#303030] dark:border-white/10 dark:ring-offset-[#303030] dark:focus-within:ring-offset-[#303030]"
-                    : "bg-background dark:border-none dark:ring-offset-background dark:focus-within:ring-offset-background"
+                    : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 )}
               >
                 <input
@@ -533,10 +530,7 @@ export function LoginModal({
                     "h-10 rounded-full border px-4 flex items-center gap-3 transition-all",
                     submitted && errors.phone
                       ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                      : "border-border/80 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white",
-                    isGuest
-                      ? "bg-white dark:bg-[#303030] dark:border-white/10 dark:ring-offset-[#303030] dark:focus-within:ring-offset-[#303030]"
-                      : "bg-background dark:border-none dark:ring-offset-background dark:focus-within:ring-offset-background"
+                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                   )}
                 >
                   <span className="text-base text-foreground font-normal select-none shrink-0 pl-1">

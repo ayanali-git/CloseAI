@@ -309,7 +309,7 @@ export function LangDropdownMenu({
 
               return (
                 <div
-                  className="fixed z-[101] flex flex-col items-center pointer-events-none px-4 max-xl:overflow-hidden"
+                  className="fixed z-[100] flex flex-col items-center pointer-events-none px-4 max-xl:overflow-hidden"
                   style={{
                     bottom: `${bottomOffset}px`,
                     left: triggerRect
@@ -484,7 +484,7 @@ export function LangDropdownMenu({
                     }}
                     placeholder="Search languages"
                     aria-label="Search languages"
-                    className="w-full px-4 py-3 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 dark:border-white/10 outline-none focus:outline-none transition-colors"
+                    className="w-full px-4 py-3 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
                   />
                 </div>
               </motion.div>

@@ -1680,7 +1680,7 @@ export function Sidebar({
                 </Tooltip>
 
                 {/* Search chats */}
-                <Tooltip open={isOpen || isAnyModalOpen ? false : undefined}>
+                {/* <Tooltip open={isOpen || isAnyModalOpen ? false : undefined}>
                   <TooltipTrigger asChild>
                     <button
                       type="button"
@@ -1701,7 +1701,7 @@ export function Sidebar({
                   >
                     Search chats
                   </TooltipContent>
-                </Tooltip>
+                </Tooltip> */}
 
                 {user ? (
                   <>

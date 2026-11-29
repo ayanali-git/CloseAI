@@ -162,12 +162,9 @@ export function CountDropdownMenu({
         type="button"
         onClick={handleToggle}
         className={cn(
-          "group w-full h-10 rounded-full border border-border/80 px-4",
+          "group w-full h-10 rounded-full bg-background border border-border/80 dark:border-none px-4",
           "flex items-center gap-3 text-left cursor-pointer select-none",
           "transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0",
-          isGuest
-            ? "bg-white dark:bg-[#303030] dark:border-white/10"
-            : "bg-background dark:border-none",
           className
         )}
         style={{ outline: "none" }}
@@ -208,17 +205,17 @@ export function CountDropdownMenu({
             {/* Dropdown Box matching lang-dropdown-menu type with inner scrollbar and consistent height */}
             <div
               className={cn(
-                "fixed z-[106] flex flex-col rounded-3xl overflow-hidden",
+                "fixed z-[105] flex flex-col rounded-3xl overflow-hidden",
                 isGuest
                   ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10"
                   : "bg-white dark:bg-[#101010] border border-border/80"
               )}
               style={{
-                bottom: `${Math.max(8, window.innerHeight - triggerRect.top + 6)}px`,
+                bottom: `${Math.max(10, window.innerHeight - triggerRect.top + 10)}px`,
                 left: `${triggerRect.left}px`,
                 width: `${triggerRect.width}px`,
-                height: `${Math.min(388, Math.max(160, triggerRect.top - 16))}px`,
-                maxHeight: `${Math.min(388, Math.max(160, triggerRect.top - 16))}px`,
+                height: `${Math.min(360, Math.max(160, triggerRect.top - 16))}px`,
+                maxHeight: `${Math.min(360, Math.max(160, triggerRect.top - 16))}px`,
               }}
             >
               {/* Search Bar Header styled same like phone number input field */}
@@ -231,13 +228,8 @@ export function CountDropdownMenu({
                 )}
               >
                 <div
-                  className={cn(
-                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full",
-                    "border-border/80 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white",
-                    isGuest
-                      ? "bg-white dark:bg-[#303030] dark:border-white/10 dark:ring-offset-[#303030] dark:focus-within:ring-offset-[#303030]"
-                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background"
-                  )}
+                  className=
+                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 >
                   <button
                     type="button"
