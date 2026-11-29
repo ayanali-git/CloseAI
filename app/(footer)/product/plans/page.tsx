@@ -134,7 +134,7 @@ export default function PlansPage() {
               }}
               className={`w-full h-10 rounded-full text-base font-medium transition-colors cursor-pointer ${
                 plan.popular
-                  ? "bg-foreground text-background hover:opacity-75 active:opacity-50"
+                  ? "bg-foreground text-background hover:opacity-90 active:opacity-60"
                   : "bg-secondary text-foreground hover:bg-secondary border border-border/80 dark:border-none"
               }`}
             >

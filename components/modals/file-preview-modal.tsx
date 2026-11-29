@@ -145,14 +145,14 @@ function FilePreview({
             <code>{textContent}</code>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <FileText className="w-10 h-10 opacity-50" />
+              <FileText className="w-10 h-10 opacity-60" />
               <span>Preview not available for this text file.</span>
               {fileUrl && (
                 <a
                   href={fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-75 active:opacity-50"
+                  className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:opacity-60"
                 >
                   Open in new tab
                 </a>

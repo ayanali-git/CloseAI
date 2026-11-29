@@ -577,7 +577,7 @@ export function PlusMenuContent({
   const isUltra = tierIndex === 4;
   const currentTier = TIERS[tierIndex] || TIERS[4];
   const guestLoginLabel = (
-    <span className="ml-auto block shrink-0 cursor-pointer text-xs sm:text-sm font-medium no-underline hover:opacity-75 sm:hidden sm:group-data-[highlighted]:block">
+    <span className="ml-auto block shrink-0 cursor-pointer text-xs sm:text-sm font-medium no-underline hover:opacity-90 sm:hidden sm:group-data-[highlighted]:block">
       Log in
     </span>
   );
@@ -893,7 +893,7 @@ export function PlusMenuContent({
         className={cn(
           "group flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium transition-colors outline-none whitespace-nowrap text-left",
           disableAttach
-            ? "cursor-not-allowed opacity-50 select-none text-muted-foreground"
+            ? "cursor-not-allowed opacity-60 select-none text-muted-foreground"
             : "cursor-pointer text-foreground"
         )}
       >
@@ -910,7 +910,7 @@ export function PlusMenuContent({
       <PlusMenuItem
         onSelect={(e) => e.preventDefault()}
         onClick={(e) => e.preventDefault()}
-        className="group flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-not-allowed opacity-50 text-foreground transition-colors outline-none whitespace-nowrap text-left"
+        className="group flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-not-allowed opacity-60 text-foreground transition-colors outline-none whitespace-nowrap text-left"
       >
         <ImageIcon className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground transition-colors shrink-0" />
         <AnimatedComingSoonText
@@ -925,7 +925,7 @@ export function PlusMenuContent({
       <PlusMenuItem
         onSelect={(e) => e.preventDefault()}
         onClick={(e) => e.preventDefault()}
-        className="group flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-not-allowed opacity-50 text-foreground transition-colors outline-none whitespace-nowrap text-left"
+        className="group flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-not-allowed opacity-60 text-foreground transition-colors outline-none whitespace-nowrap text-left"
       >
         <Globe className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground transition-colors shrink-0" />
         <AnimatedComingSoonText

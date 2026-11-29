@@ -712,10 +712,10 @@ export function MarketingHeader() {
                   className={cn(
                     "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0 ml-4 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 ring-offset-background",
                     searchQuery.trim().length > 0
-                      ? "bg-foreground text-background cursor-pointer hover:opacity-75 active:opacity-50"
+                      ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
                       : user
-                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-50"
-                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-50"
+                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
                   )}
                   aria-label="Submit search"
                 >
@@ -833,7 +833,7 @@ export function MarketingHeader() {
                       href="/company/contact"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-75 active:opacity-50 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
+                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
                     >
                       <span>Contact us</span>
                       <AnimatedArrowUpRight size={20} />
@@ -877,7 +877,7 @@ export function MarketingHeader() {
               }}
               className="flex items-center gap-2 -ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-75">
+              <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">
                 CloseAI
               </span>
             </Link>
@@ -929,7 +929,7 @@ export function MarketingHeader() {
                     "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "research"
-                      ? "w-5 h-5 opacity-50 pointer-events-auto"
+                      ? "w-5 h-5 opacity-60 pointer-events-auto"
                       : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
                   )}
                 >
@@ -982,7 +982,7 @@ export function MarketingHeader() {
                     "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "products"
-                      ? "w-5 h-5 opacity-50 pointer-events-auto"
+                      ? "w-5 h-5 opacity-60 pointer-events-auto"
                       : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
                   )}
                 >
@@ -1035,7 +1035,7 @@ export function MarketingHeader() {
                     "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "business"
-                      ? "w-5 h-5 opacity-50 pointer-events-auto"
+                      ? "w-5 h-5 opacity-60 pointer-events-auto"
                       : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
                   )}
                 >
@@ -1090,7 +1090,7 @@ export function MarketingHeader() {
                     "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "developers"
-                      ? "w-5 h-5 opacity-50 pointer-events-auto"
+                      ? "w-5 h-5 opacity-60 pointer-events-auto"
                       : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
                   )}
                 >
@@ -1143,7 +1143,7 @@ export function MarketingHeader() {
                     "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "company"
-                      ? "w-5 h-5 opacity-50 pointer-events-auto"
+                      ? "w-5 h-5 opacity-60 pointer-events-auto"
                       : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
                   )}
                 >
@@ -1185,7 +1185,7 @@ export function MarketingHeader() {
                   setActiveMenu(null);
                   setIsSearchOpen(!isSearchOpen);
                 }}
-                className="w-10 h-10 rounded-full hover:opacity-75 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="w-10 h-10 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
                 <AnimatedSearchClose isOpen={isSearchOpen} size={20} />
@@ -1218,7 +1218,7 @@ export function MarketingHeader() {
                 <button
                   type="button"
                   onClick={() => setLogoutModalOpen(true)}
-                  className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-75 active:opacity-50 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                  className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
                 >
                   <span>Log out</span>
                 </button>
@@ -1227,7 +1227,7 @@ export function MarketingHeader() {
               <>
                 <Link
                   href="/company/contact"
-                  className="text-[15px] hover:opacity-75 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                   Talk to us
                 </Link>
@@ -1243,7 +1243,7 @@ export function MarketingHeader() {
                 <button
                   type="button"
                   onClick={() => openLoginModal()}
-                  className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-75 active:opacity-50 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
+                  className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
                   >
                   <span>Log in</span>
                 </button>
@@ -1267,8 +1267,8 @@ export function MarketingHeader() {
                         });
                       }}
                       className={cn(
-                        "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background hover:opacity-75 active:opacity-50",
-                        loginDropdownOpen && "opacity-75"
+                        "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
+                        loginDropdownOpen && "opacity-90"
                       )}
                     >
                       <span>Log in</span>
@@ -1295,7 +1295,7 @@ export function MarketingHeader() {
                           <button
                             type="button"
                             onClick={(e) => e.preventDefault()}
-                            className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-50"
+                            className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
                           >
                             <AnimatedComingSoonText
                               label="API platform"
@@ -1930,7 +1930,7 @@ export function MarketingHeader() {
                   {/* Top Back Navigation Button */}
                   <button
                     onClick={() => setMobileSubMenu(null)}
-                    className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-75 transition-colors cursor-pointer mb-6"
+                    className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
                   >
                     <ArrowLeft className="w-5 h-5 stroke-[2]" />
                     <span>Home</span>
@@ -2318,13 +2318,13 @@ export function MarketingHeader() {
                               setMobileSubMenu(null);
                               openLoginModal();
                             }}
-                            className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:opacity-75 transition-colors py-1 cursor-pointer w-full outline-none"
+                            className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:opacity-90 transition-colors py-1 cursor-pointer w-full outline-none"
                           >
                             CloseAI chat
                           </button>
                           <button
                             type="button"
-                            className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground py-1 cursor-not-allowed opacity-50 w-full outline-none"
+                            className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground py-1 cursor-not-allowed opacity-60 w-full outline-none"
                           >
                             <AnimatedComingSoonText
                               label="API platform"

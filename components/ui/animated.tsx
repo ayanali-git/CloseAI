@@ -1098,7 +1098,7 @@ export const AnimatedCheckbox = React.forwardRef<
       ref={ref}
       checked={checked}
       className={cn(
-        "peer shrink-0 rounded-[5px] border border-border bg-secondary ring-offset-background focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-foreground data-[state=checked]:text-background data-[state=checked]:border-foreground transition-colors cursor-pointer overflow-hidden",
+        "peer shrink-0 rounded-[5px] border border-border bg-secondary ring-offset-background focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:bg-foreground data-[state=checked]:text-background data-[state=checked]:border-foreground transition-colors cursor-pointer overflow-hidden",
         className
       )}
       style={{ width: size, height: size }}

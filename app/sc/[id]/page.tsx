@@ -364,7 +364,7 @@ export default function PublicSharedChatPage() {
         >
           <Link
             href="/"
-            className="flex items-center gap-2 hover:opacity-75 transition-colors shrink-0"
+            className="flex items-center gap-2 hover:opacity-90 transition-colors shrink-0"
           >
             <span className="font-semibold text-xl tracking-tight text-foreground">
               CloseAI
@@ -397,7 +397,7 @@ export default function PublicSharedChatPage() {
                     disabled={isSharing}
                     onClick={handleShareClick}
                     className={cn(
-                      "group h-10 w-10 border text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-50 disabled:pointer-events-auto disabled:cursor-not-allowed select-none",
+                      "group h-10 w-10 border text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none",
                       isGuest
                         ? "rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
                         : "rounded-sm xl:rounded-full bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"

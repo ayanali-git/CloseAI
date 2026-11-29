@@ -134,7 +134,7 @@ export function PlansPanel() {
           type="button"
           onClick={handleManage}
           disabled={loading === "manage"}
-          className="h-10 px-4 rounded-sm border border-border/80 text-sm text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-50 transition-all select-none"
+          className="h-10 px-4 rounded-sm border border-border/80 text-sm text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-60 transition-all select-none"
         >
           {loading === "manage" ? (
             <Loader className="w-5 h-5 animate-spin inline" />
@@ -193,7 +193,7 @@ export function PlansPanel() {
                 <button
                   type="button"
                   disabled
-                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-50"
+                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-60"
                 >
                   {isCurrent ? "Current plan" : "Free plan"}
                 </button>
@@ -201,7 +201,7 @@ export function PlansPanel() {
                 <button
                   type="button"
                   disabled
-                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-50"
+                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-60"
                 >
                   Included in Ultra Pro
                 </button>
@@ -210,7 +210,7 @@ export function PlansPanel() {
                   type="button"
                   onClick={() => handleUpgrade(plan.id)}
                   disabled={loading !== null}
-                  className="w-full h-10 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-75 active:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-50 flex items-center justify-center transition-all select-none"
+                  className="w-full h-10 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-60 flex items-center justify-center transition-all select-none"
                 >
                   {loading === plan.id ? (
                     <Loader className="w-5 h-5 animate-spin" />

@@ -39,7 +39,7 @@ export default function CareersPage() {
 
   const getOpacity = (hoveredIndex: number | null, i: number) => {
     if (hoveredIndex === null) return 'opacity-100';
-    return hoveredIndex === i ? 'opacity-100' : 'opacity-50';
+    return hoveredIndex === i ? 'opacity-100' : 'opacity-60';
   };
 
   return (
@@ -67,7 +67,7 @@ export default function CareersPage() {
 
           <Button
             asChild
-            className="group rounded-full h-10 px-4 bg-foreground text-background hover:opacity-75 active:opacity-50 transition-all cursor-pointer inline-flex items-center justify-center font-medium text-base"
+            className="group rounded-full h-10 px-4 bg-foreground text-background hover:opacity-90 active:opacity-60 transition-all cursor-pointer inline-flex items-center justify-center font-medium text-base"
           >
             <Link
               href="/company/careers/open-roles"
@@ -472,16 +472,14 @@ export default function CareersPage() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Button
             asChild
-            className="group rounded-full h-10 px-4 gap-0.5 text-base font-medium bg-foreground text-background hover:opacity-75 active:opacity-50 transition-all cursor-pointer inline-flex items-center gap-2"
+            className="group rounded-full h-10 px-4 gap-0.5 text-base font-medium bg-foreground text-background hover:opacity-90 active:opacity-60 transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Link
               href="/company/careers/open-roles"
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2"
             >
               <span>Open roles</span>
-              <AnimatedArrowUpRight size={20} />
+              {/* <AnimatedArrowUpRight size={20} /> */}
             </Link>
           </Button>
         </div>

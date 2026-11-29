@@ -739,7 +739,7 @@ export function MessageList({
             <ImagePreview
               src={src}
               alt={alt || "Image preview"}
-              className="block rounded-xl border border-border/60 max-h-[420px] object-contain cursor-pointer hover:opacity-75 transition-colors"
+              className="block rounded-xl border border-border/60 max-h-[420px] object-contain cursor-pointer hover:opacity-90 transition-colors"
             />
           </div>
         );
@@ -1039,8 +1039,8 @@ export function MessageList({
                             className={cn(
                               "px-4 py-1.5 rounded-full text-[15px] font-medium transition-all select-none",
                               !isUnchangedOrEmpty && !isTyping
-                                ? "bg-bubble-foreground text-bubble hover:opacity-75 active:opacity-50 cursor-pointer"
-                                : "bg-bubble-foreground/20 text-bubble-foreground/40 cursor-not-allowed opacity-50"
+                                ? "bg-bubble-foreground text-bubble hover:opacity-90 active:opacity-60 cursor-pointer"
+                                : "bg-bubble-foreground/20 text-bubble-foreground/40 cursor-not-allowed opacity-60"
                             )}
                           >
                             Send
@@ -1380,7 +1380,7 @@ export function MessageList({
                                   onClick={() => handleFeedback(msgId, "up")}
                                 disabled={loadingFeedbackId === `${msgId}-up`}
                                 className={cn(
-                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-auto disabled:cursor-not-allowed",
+                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
                                   feedback[msgId] === "up"
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -1415,7 +1415,7 @@ export function MessageList({
                                 onClick={() => handleFeedback(msgId, "down")}
                                 disabled={loadingFeedbackId === `${msgId}-down`}
                                 className={cn(
-                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-50 disabled:pointer-events-auto disabled:cursor-not-allowed",
+                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
                                   feedback[msgId] === "down"
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -1555,8 +1555,8 @@ export function MessageList({
                                         className={cn(
                                           "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors",
                                           (changePrompts[msgId] || "").trim()
-                                            ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-75 active:opacity-50"
-                                            : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-50"
+                                            ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
+                                            : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
                                         )}
                                         aria-label="Send change request"
                                       >
@@ -1583,7 +1583,7 @@ export function MessageList({
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     onClick={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-50 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
                                   >
                                     <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <AnimatedComingSoonText
@@ -1714,8 +1714,8 @@ export function MessageList({
                                                   (
                                                     changePrompts[msgId] || ""
                                                   ).trim()
-                                                    ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-75 active:opacity-50"
-                                                    : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-50"
+                                                    ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
+                                                    : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
                                                 )}
                                                 aria-label="Send change request"
                                               >
@@ -1741,7 +1741,7 @@ export function MessageList({
                                           <DropdownMenuItem
                                             onSelect={(e) => e.preventDefault()}
                                             onClick={(e) => e.preventDefault()}
-                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-50 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
                                           >
                                             <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                             <AnimatedComingSoonText
@@ -1757,7 +1757,7 @@ export function MessageList({
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     onClick={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-50 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
                                   >
                                     <BookOpen className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <AnimatedComingSoonText

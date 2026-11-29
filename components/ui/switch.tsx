@@ -19,7 +19,7 @@ const Switch = React.forwardRef<
         "peer inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border p-0.5 my-0.5",
         "transition-colors duration-200 ease-in-out motion-reduce:transition-none",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed disabled:opacity-60",
         "data-[state=checked]:bg-primary data-[state=unchecked]:bg-input hover:data-[state=unchecked]:bg-input/80",
         "focus-visible:ring-offset-white",
         isGuest

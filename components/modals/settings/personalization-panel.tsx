@@ -105,7 +105,7 @@ export function PersonalizationPanel() {
           placeholder="Anything CloseAI should know about you or how you like replies."
           rows={5}
           className={cn(
-            "flex w-full rounded-2xl rounded-br-[4px] border border-input bg-secondary px-3 py-2 text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-y min-h-[120px] max-h-[240px] transition-colors",
+            "flex w-full rounded-2xl rounded-br-[4px] border border-input bg-secondary px-3 py-2 text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 resize-y min-h-[120px] max-h-[240px] transition-colors",
             isGuest
               ? "border-border/80 dark:border-white/10"
               : "border-border/80 dark:border-none"
@@ -129,7 +129,7 @@ export function PersonalizationPanel() {
         type="button"
         onClick={handleSave}
         disabled={saving || !dirty}
-        className="w-full h-10 rounded-full bg-foreground text-background font-medium text-sm hover:opacity-75 active:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-all select-none"
+        className="w-full h-10 rounded-full bg-foreground text-background font-medium text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-all select-none"
       >
         {saving ? <Loader className="w-5 h-5 animate-spin" /> : "Save"}
       </button>
