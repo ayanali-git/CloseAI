@@ -397,10 +397,10 @@ export default function PublicSharedChatPage() {
                     disabled={isSharing}
                     onClick={handleShareClick}
                     className={cn(
-                      "group h-10 w-10 border text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none",
+                      "group h-10 w-10 border text-foreground flex items-center justify-center rounded-full text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none",
                       isGuest
-                        ? "rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
-                        : "rounded-sm xl:rounded-full bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
+                        ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
+                        : "bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
                     )}
                   >
                     {isSharing ? (
@@ -429,7 +429,7 @@ export default function PublicSharedChatPage() {
                     }
                   }}
                   className={cn(
-                    "group h-10 w-10 rounded-sm xl:rounded-full border text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
+                    "group h-10 w-10 rounded-full border text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
                     isGuest
                       ? "rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
                       : "rounded-sm bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
