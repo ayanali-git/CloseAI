@@ -6,7 +6,7 @@ import {
     getOrCreateCustomer,
     createCheckoutSession
 } from '@/lib/stripe';
-import { getAppUrl } from '@/lib/url';
+import { resolveStripeReturnUrls } from '@/lib/url';
 
 export async function POST(request: NextRequest) {
     try {
@@ -15,10 +15,10 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { plan, interval } = await request.json();
+        const { plan, interval, returnPath } = await request.json();
 
         // Validate plan
-        if (!plan || !['pro', 'ultra'].includes(plan)) {
+        if (!plan || !['plus', 'pro'].includes(plan)) {
             return NextResponse.json({ error: 'Invalid plan' }, { status: 400 });
         }
 
@@ -46,14 +46,14 @@ export async function POST(request: NextRequest) {
             .update({ customer_id: customerId })
             .eq('id', user.id);
 
-        // Create checkout session
-        const appUrl = getAppUrl(request);
+        // Create checkout session returning directly to the active #settings/plans modal
+        const { successUrl, cancelUrl } = resolveStripeReturnUrls(request, returnPath);
         const session = await createCheckoutSession(
             customerId,
             priceId,
             user.id,
-            `${appUrl}/product/plans?success=true&session_id={CHECKOUT_SESSION_ID}`,
-            `${appUrl}/product/plans?canceled=true`
+            successUrl,
+            cancelUrl
         );
 
         return NextResponse.json({ url: session.url });

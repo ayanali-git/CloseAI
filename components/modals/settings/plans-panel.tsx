@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { Check, Loader } from "lucide-react";
+import { Button, LoadingButtonLabel } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
+import { Code2, FileSearch, FileUp, FlaskConical, Globe, Headphones, Image as ImageIcon, Images, MessageCircle, MessagesSquare, SlidersHorizontal, Users, Zap } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
+import { normalizePlanId } from "@/lib/plans";
 import toast from "@/lib/toast";
 
 const PLANS = [
@@ -13,49 +15,114 @@ const PLANS = [
     name: "Free",
     monthlyPrice: 0,
     yearlyPrice: 0,
-    description: "Core intelligence for everyday questions.",
+    headline: "Try CloseAI",
+    description: "Intelligence for everyday tasks",
     features: [
-      "10 AI conversations / day",
-      "5 image generations / day",
-      "Basic file analysis",
+      [MessageCircle, "10 conversations a day"],
+      [Globe, "Search the web and revisit past chats"],
+      [FileUp, "Upload files for basic analysis"],
+      [ImageIcon, "Create up to 5 images a day"],
+    ],
+  },
+  {
+    id: "plus",
+    name: "Plus",
+    monthlyPrice: 99,
+    yearlyPrice: 999,
+    headline: "Advanced capabilities",
+    description: "Advanced reasoning for deeper work",
+    features: [
+      [MessagesSquare, "Unlimited conversations with priority responses"],
+      [FileSearch, "Analyze complex documents and code"],
+      [Images, "Create up to 100 images a day"],
+      [SlidersHorizontal, "Set custom instructions for your chats"],
+      [FlaskConical, "Get early access to reasoning models"],
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    monthlyPrice: 99,
-    yearlyPrice: 999,
-    description: "Unlimited chats and faster responses.",
-    features: [
-      "Unlimited AI conversations",
-      "100 image generations / day",
-      "Priority inference speed",
-    ],
-  },
-  {
-    id: "ultra",
-    name: "Ultra Pro",
     monthlyPrice: 199,
     yearlyPrice: 1999,
-    description: "Maximum limits and team workspaces.",
+    headline: "Frontier intelligence",
+    description: "Maximum access for demanding projects",
     features: [
-      "Everything in Pro",
-      "Unlimited image generations",
-      "Dedicated support",
+      [Zap, "Get the fastest responses"],
+      [Images, "Create unlimited images"],
+      [Users, "Collaborate in shared workspaces"],
+      [Code2, "Build with the developer API"],
+      [Headphones, "Reach dedicated support around the clock"],
     ],
   },
 ] as const;
 
 export function PlansPanel() {
-  const { user, token } = useAuth();
+  const { user, token, loading: authLoading } = useAuth();
   const {
     plan: currentPlan,
     interval: currentInterval,
     hasActiveSubscription,
     loading: subLoading,
+    refreshSubscription,
   } = useSubscription();
-  const [isYearly, setIsYearly] = useState(currentInterval === "yearly");
+  const [yearlySelection, setYearlySelection] = useState<boolean | null>(null);
+  const isYearly = yearlySelection ?? (!hasActiveSubscription || currentInterval === "yearly");
   const [loading, setLoading] = useState<string | null>(null);
+  const handledStripeReturnRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || authLoading || handledStripeReturnRef.current) return;
+    const url = new URL(window.location.href);
+    const isSuccess = url.searchParams.get("success") === "true";
+    const sessionId = url.searchParams.get("session_id");
+    const isCanceled = url.searchParams.get("canceled") === "true";
+
+    if (!isSuccess && !isCanceled) return;
+    handledStripeReturnRef.current = true;
+
+    const cleanReturnUrl = () => {
+      url.searchParams.delete("success");
+      url.searchParams.delete("session_id");
+      url.searchParams.delete("canceled");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    };
+
+    if (isCanceled) {
+      cleanReturnUrl();
+      toast.info("Checkout canceled");
+      return;
+    }
+
+    if (isSuccess && sessionId && user) {
+      (async () => {
+        try {
+          const headers: Record<string, string> = {};
+          if (token) headers.Authorization = `Bearer ${token}`;
+          const res = await fetch(
+            `/api/stripe/verify-session?session_id=${encodeURIComponent(sessionId)}`,
+            { headers }
+          );
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Failed to verify subscription");
+          }
+          await refreshSubscription();
+          toast.success("Plan updated");
+        } catch (err: any) {
+          toast.error(err.message || "Failed to verify subscription");
+        } finally {
+          cleanReturnUrl();
+        }
+      })();
+    } else {
+      cleanReturnUrl();
+    }
+  }, [authLoading, user, token, refreshSubscription]);
+
+  const getReturnPath = () =>
+    typeof window !== "undefined"
+      ? `${window.location.pathname}${window.location.search}`
+      : "/c";
 
   const handleUpgrade = async (planId: string) => {
     if (!user) {
@@ -74,6 +141,7 @@ export function PlansPanel() {
         body: JSON.stringify({
           plan: planId,
           interval: isYearly ? "yearly" : "monthly",
+          returnPath: getReturnPath(),
         }),
       });
       const data = await response.json();
@@ -89,9 +157,15 @@ export function PlansPanel() {
     if (!user) return;
     setLoading("manage");
     try {
-      const headers: Record<string, string> = {};
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
       if (token) headers.Authorization = `Bearer ${token}`;
-      const response = await fetch("/api/stripe/portal", { method: "POST", headers });
+      const response = await fetch("/api/stripe/portal", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ returnPath: getReturnPath() }),
+      });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to open subscription portal");
       window.location.href = data.url;
@@ -103,123 +177,144 @@ export function PlansPanel() {
 
   if (subLoading) {
     return (
-      <div className="space-y-3 pt-2">
-        <div className="h-8 w-40 rounded-2xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-        <div className="h-24 rounded-2xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-        <div className="h-24 rounded-2xl bg-secondary dark:bg-neutral-800/60 animate-pulse" />
-        <div className="h-24 rounded-2xl bg-secondary dark:bg-neutral-800/50 animate-pulse" />
+      <div aria-label="Loading plans" aria-busy="true" className="space-y-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="h-4 w-14 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+            <div className="h-6 w-11 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
+            <div className="h-4 w-11 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+          </div>
+          <div className="h-10 w-28 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
+        </div>
+
+        <div className="flex flex-col gap-4">
+          {PLANS.map((plan) => {
+            const isPlus = plan.name === "Plus";
+            return (
+              <div
+                key={plan.id}
+                className={`flex min-w-0 flex-col gap-4 rounded-3xl border p-5 ${
+                  isPlus
+                    ? "plan-plus-card"
+                    : "border-border/80 bg-transparent dark:border-white/10"
+                }`}
+              >
+                <div className="h-5 w-12 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+                <div>
+                  <div className="h-6 w-48 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+                  <div className="mt-2 h-4 w-56 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+                </div>
+                <div className="h-10 w-full animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
+                <div className="h-7 w-28 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+                <div className="space-y-3 py-1">
+                  {plan.features.map(([, feature]) => (
+                    <div key={feature} className="flex items-center gap-3">
+                      <div className="h-4 w-4 shrink-0 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
+                      <div className="h-4 w-3/4 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+                    </div>
+                  ))}
+                </div>
+                <div className="pt-2">
+                  <div className="h-3.5 w-48 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/50" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5 pt-2.5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Choose a plan that fits how you work.
-        </p>
-        <div className="flex items-center gap-2 shrink-0 py-1">
-          <span className={`text-sm ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>
-            Monthly
-          </span>
-          <Switch checked={isYearly} onCheckedChange={setIsYearly} />
-          <span className={`text-sm ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>
-            Yearly
-          </span>
+    <div className="space-y-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm">
+          <span className={isYearly ? "text-muted-foreground" : "text-foreground"}>Monthly</span>
+          <Switch aria-label="Yearly billing" checked={isYearly} onCheckedChange={setYearlySelection} />
+          <span className={isYearly ? "text-foreground" : "text-muted-foreground"}>Yearly</span>
         </div>
+        {hasActiveSubscription && (
+          <Button
+            type="button"
+            onClick={handleManage}
+            disabled={loading !== null}
+            aria-busy={loading === "manage"}
+            className="rounded-full bg-foreground text-sm text-background disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50"
+          >
+            <LoadingButtonLabel loading={loading === "manage"}>Manage plan</LoadingButtonLabel>
+          </Button>
+        )}
       </div>
 
-      {hasActiveSubscription ? (
-        <button
-          type="button"
-          onClick={handleManage}
-          disabled={loading === "manage"}
-          className="h-10 px-4 rounded-sm border border-border/80 text-sm text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-60 transition-all select-none"
-        >
-          {loading === "manage" ? (
-            <Loader className="w-5 h-5 animate-spin inline" />
-          ) : (
-            "Manage subscription"
-          )}
-        </button>
-      ) : null}
-
-      <div className="space-y-3">
+      <div className="flex flex-col gap-4">
         {PLANS.map((plan) => {
-          const isCurrent =
-            currentPlan === plan.id &&
-            (plan.id === "free"
-              ? !hasActiveSubscription || currentPlan === "free"
-              : isYearly
-              ? currentInterval === "yearly"
-              : currentInterval !== "yearly");
+          const isPlus = plan.name === "Plus";
+          const normalizedCurrentPlan = normalizePlanId(currentPlan);
+          const isCurrent = normalizedCurrentPlan === plan.id &&
+            (plan.id === "free" || currentInterval === (isYearly ? "yearly" : "monthly"));
+          const included = normalizedCurrentPlan === "pro" && isPlus;
+          const canUpgrade = plan.id !== "free" && !isCurrent && !included;
           const price = isYearly ? plan.yearlyPrice : plan.monthlyPrice;
 
+          let action = `Upgrade to ${plan.name}`;
+          if (isCurrent) action = "Your current plan";
+          else if (included) action = "Included in Pro";
+          else if (plan.id === "free") action = "Free plan";
+
           return (
-            <div
+            <article
               key={plan.id}
-              className="rounded-2xl border border-border/80 dark:border-none p-4 space-y-3"
+              aria-label={plan.name}
+              className={`flex min-w-0 flex-col gap-4 rounded-3xl border p-5 ${
+                isPlus
+                  ? "plan-plus-card"
+                  : "border-border/80 bg-transparent dark:border-white/10"
+              }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[15px] font-medium text-foreground">
-                    {plan.name}{" "}
-                    {isCurrent ? (
-                      <span className="text-xs text-muted-foreground font-normal">
-                      · Current
-                      </span>
-                    ) : null}
-                  </p>
-                  <p className="text-sm text-muted-foreground mt-0.5">{plan.description}</p>
-                </div>
-                <p className="text-[15px] font-medium text-foreground shrink-0">
-                  ₹{price}
-                  {plan.id !== "free" ? (
-                    <span className="text-sm text-muted-foreground font-normal">
-                      /{isYearly ? "yr" : "mo"}
-                    </span>
-                  ) : null}
-                </p>
+              <h4 className="text-base font-semibold">{plan.name}</h4>
+              <div>
+                <p className="text-[1.375rem] font-semibold leading-tight tracking-tight">{plan.headline}</p>
+                <p className="mt-2 text-sm leading-5 text-muted-foreground">{plan.description}</p>
               </div>
-              <ul className="space-y-1.5">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2 text-sm text-foreground">
-                    <Check className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <Button
+                type="button"
+                variant={canUpgrade ? "default" : "outline"}
+                disabled={!canUpgrade || loading !== null}
+                aria-busy={loading === plan.id}
+                onClick={() => handleUpgrade(plan.id)}
+                className={`h-10 w-full rounded-full text-base disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50 ${
+                  !canUpgrade
+                    ? "border-border/80 dark:border-white/10 bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
+                    : isPlus
+                    ? "plan-plus-btn"
+                    : "bg-foreground text-background"
+                }`}
+              >
+                <LoadingButtonLabel loading={loading === plan.id}>{action}</LoadingButtonLabel>
+              </Button>
+              <p className="flex flex-wrap items-baseline gap-x-1.5">
+                {plan.id === "pro" || plan.id === "plus" ? <span className="text-sm font-medium text-muted-foreground">From</span> : null}
+                <span className="text-2xl font-medium tracking-tight">₹{price.toLocaleString("en-IN")}</span>
+                <span className="text-sm font-medium text-muted-foreground">/{isYearly ? "year" : "month"}</span>
+              </p>
+              <ul aria-label={`${plan.name} features`} className="space-y-3 py-1">
+                {plan.features.map(([Icon, feature]) => (
+                  <li key={feature} className="flex items-start gap-3 text-sm leading-5">
+                    <Icon aria-hidden="true" size={17} strokeWidth={1.65} className={`mt-0.5 shrink-0 ${isPlus ? "plan-plus-icon" : "text-muted-foreground"}`} />
                     {feature}
                   </li>
                 ))}
               </ul>
-              {isCurrent || plan.id === "free" ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-60"
-                >
-                  {isCurrent ? "Current plan" : "Free plan"}
-                </button>
-              ) : currentPlan === "ultra" && plan.id === "pro" ? (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full h-10 rounded-full border border-border/80 text-sm text-muted-foreground cursor-not-allowed opacity-60"
-                >
-                  Included in Ultra Pro
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleUpgrade(plan.id)}
-                  disabled={loading !== null}
-                  className="w-full h-10 rounded-full bg-foreground text-background text-sm font-medium hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-background cursor-pointer disabled:opacity-60 flex items-center justify-center transition-all select-none"
-                >
-                  {loading === plan.id ? (
-                    <Loader className="w-5 h-5 animate-spin" />
-                  ) : (
-                    `Upgrade to ${plan.name}`
-                  )}
-                </button>
-              )}
-            </div>
+              <footer className="pt-2 text-xs leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a:hover]:opacity-90">
+                {plan.id === "free" ? (
+                  <>Have an existing plan? See <a href="/support/help">billing help</a>.</>
+                ) : isPlus ? (
+                  <>Includes everything in Free. <a href="/product/plans#comparison-plans">Compare plans</a>.</>
+                ) : (
+                  <>Includes everything in Plus. <a href="/support/terms">Acceptable policy</a>.</>
+                )}
+              </footer>
+            </article>
           );
         })}
       </div>

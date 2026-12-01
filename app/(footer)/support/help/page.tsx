@@ -60,7 +60,7 @@ const FAQS: FAQItem[] = [
     id: 7,
     question: "What should I do if I experience slow responses or errors?",
     answer:
-      "If you experience intermittent delays or a temporary 429 rate limit error, wait a few seconds and retry your request. You can also check our status page for any scheduled maintenance. For mission-critical workloads, upgrading to Pro or Ultra Pro provides priority compute routing and dedicated high-throughput pipelines.",
+      "If you experience intermittent delays or a temporary 429 rate limit error, wait a few seconds and retry your request. You can also check our status page for any scheduled maintenance. For mission-critical workloads, upgrading to Plus or Pro provides priority compute routing and dedicated high-throughput pipelines.",
     category: "troubleshooting",
   },
   {

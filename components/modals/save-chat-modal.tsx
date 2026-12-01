@@ -1,8 +1,9 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import React, { useState } from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Bookmark, Loader } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { MessageAttachmentItem } from "@/components/chat/message-attachment";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { cn } from "@/lib/utils";
@@ -122,27 +123,20 @@ export function SaveChatModal({
             disabled={isSaving}
             onClick={handleSave}
             className={cn(
-              "w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:pointer-events-none",
+              "w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed",
               isGuest
                 ? "dark:focus-visible:ring-offset-[#303030]"
                 : "dark:focus-visible:ring-offset-card"
             )}
           >
-            {isSaving ? (
-              <>
-                <Loader className="w-5 h-5 animate-spin text-background" />
-                <span>Saving chat</span>
-              </>
-            ) : (
-              "Save chat"
-            )}
+            <LoadingButtonLabel loading={isSaving}>Save chat</LoadingButtonLabel>
           </button>
           <button
             type="button"
             disabled={isSaving}
             onClick={() => onOpenChange(false)}
             className={cn(
-              "w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none disabled:opacity-60",
+              "w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed",
               isGuest
                 ? "dark:focus-visible:ring-offset-[#303030]"
                 : "dark:focus-visible:ring-offset-card"

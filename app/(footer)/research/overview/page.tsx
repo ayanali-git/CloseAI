@@ -55,7 +55,7 @@ export default function ResearchOverviewPage() {
       </div>
 
       {/* Hero Research Spotlight */}
-      <div className="rounded-sm border border-border/80 dark:border-white/10 bg-background p-8 sm:p-12 mb-16">
+      <div className="bg-background rounded-sm border border-border/80 dark:border-white/10 p-8 sm:p-12 mb-16">
         <div className="flex items-center gap-2 mb-4">
           <span className="text-base font-semibold uppercase tracking-wider text-foreground">
             Featured Breakthrough

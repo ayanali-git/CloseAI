@@ -1,4 +1,5 @@
 import { supabaseAdmin as supabase } from './supabase-server';
+import { normalizePlanId } from './plans';
 
 export interface Subscription {
   id: string;
@@ -99,15 +100,15 @@ class SubscriptionService {
   }
 
   getUsageLimits(plan: string): UsageLimits {
-    switch (plan) {
-      case 'pro':
+    switch (normalizePlanId(plan)) {
+      case 'plus':
         return {
           dailyMessages: -1, // Unlimited
           dailyImageGenerations: 100,
           maxFileSize: 50 * 1024 * 1024, // 50MB
           canUploadFiles: true,
         };
-      case 'ultra':
+      case 'pro':
         return {
           dailyMessages: -1, // Unlimited
           dailyImageGenerations: -1, // Unlimited

@@ -44,7 +44,7 @@ function ChatWorkPill() {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setShowComingSoon(false);
       }}
-      className="pointer-events-auto mx-1 flex h-10 w-80 min-w-0 items-stretch rounded-full bg-white dark:bg-[#101010] border border-border/80 dark:border-none text-sm font-normal"
+      className="pointer-events-auto mx-1 flex h-10 w-60 min-w-0 items-stretch rounded-full bg-white dark:bg-[#101010] border border-border/80 dark:border-none text-sm font-normal"
     >
       {[
         ["Chat", "Coming", "Ask questions with your files, images, and more"],
@@ -61,7 +61,7 @@ function ChatWorkPill() {
                 setShowComingSoon(true);
               }}
               className={cn(
-                "flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-ring xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                "flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                 label === "Chat"
                   ? "bg-secondary text-foreground"
                   : "text-muted-foreground"
@@ -438,15 +438,15 @@ function NewChatContent() {
                           <button
                             type="button"
                             className={cn(
-                              "group h-10 px-2.5 sm:px-3 gap-1 hover:text-foreground flex items-center justify-center text-xs sm:text-[13px] font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-ring xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                              "group h-10 px-2 sm:px-3 rounded-full gap-1 text-foreground flex items-center justify-center text-xs sm:text-[13px] font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                               isPersonalizedMenuOpen
-                                ? "text-foreground"
-                                : "text-muted-foreground"
+                                ? "bg-secondary"
+                                : "hover:bg-secondary"
                             )}
                             aria-label={isPersonalized ? "Personalized" : "Unpersonalized"}
                           >
                             <span>Personalization</span>
-                            <ChevronDown className="w-3.5 h-3.5 stroke-[2] shrink-0" />
+                            <ChevronDown className="w-3.5 h-3.5 stroke-[2] shrink-0 text-muted-foreground group-hover:text-foreground" />
                           </button>
                         </DropdownMenuTrigger>
                       </TooltipTrigger>
@@ -507,7 +507,7 @@ function NewChatContent() {
                       type="button"
                       onClick={handleToggleTemporaryChat}
                       className={cn(
-                        "group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-ring xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                        "group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                         isTemporary
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:text-foreground"

@@ -93,3 +93,40 @@ export function getProductionDomain(): string {
     return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
   }
 }
+
+/**
+ * Resolves safe Stripe Checkout and Billing Portal return URLs targeting `#settings/plans`
+ * on the active page path (defaulting to `/c`).
+ */
+export function resolveStripeReturnUrls(request: Request, returnPath?: unknown) {
+  const base = getAppUrl(request);
+  let safePath = '/c';
+
+  if (typeof returnPath === 'string') {
+    const trimmed = returnPath.trim().split('#')[0];
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+      safePath = trimmed || '/c';
+    }
+  }
+
+  const baseUrl = new URL(safePath, base);
+  baseUrl.searchParams.delete('success');
+  baseUrl.searchParams.delete('canceled');
+  baseUrl.searchParams.delete('session_id');
+  baseUrl.hash = '#settings/plans';
+
+  const portalUrl = baseUrl.toString();
+
+  const cancelObj = new URL(baseUrl.toString());
+  cancelObj.searchParams.set('canceled', 'true');
+  cancelObj.hash = '#settings/plans';
+  const cancelUrl = cancelObj.toString();
+
+  const successObj = new URL(baseUrl.toString());
+  successObj.searchParams.set('success', 'true');
+  successObj.hash = '';
+  // Keep `{CHECKOUT_SESSION_ID}` unencoded so Stripe substitutes the session ID.
+  const successUrl = `${successObj.toString()}&session_id={CHECKOUT_SESSION_ID}#settings/plans`;
+
+  return { portalUrl, successUrl, cancelUrl };
+}

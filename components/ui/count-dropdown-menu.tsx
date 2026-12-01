@@ -229,7 +229,7 @@ export function CountDropdownMenu({
               >
                 <div
                   className=
-                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
+                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-foreground focus-within:ring-offset-2 focus-within:ring-offset-white"
                 >
                   <button
                     type="button"

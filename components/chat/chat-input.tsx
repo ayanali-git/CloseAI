@@ -952,7 +952,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
               : "h-10 sm:h-10 px-2.5 sm:px-5 gap-2 text-[13px] sm:text-[14px] font-medium",
             pillButtonFocusRing,
             thinkMode
-              ? "bg-send-btn text-send-btn-foreground hover:opacity-90"
+              ? "think-active-pill"
               : "text-muted-foreground",
             !thinkMode && (isGuest ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground" : "hover:bg-secondary hover:text-foreground")
           )}

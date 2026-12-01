@@ -329,7 +329,7 @@ function PreviewRail({
                 }}
                 onClick={(event) => onNavigate(event, heading.id)}
                 className={cn(
-                  "relative flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
+                  "relative flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
                   isHorizontal
                     ? "h-13 w-full min-w-2 items-end justify-center"
                     : "h-5 w-5 items-center justify-end"

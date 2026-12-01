@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Asterisk, Mail, MapPin, Loader } from "lucide-react";
+import { ArrowUpRight, Asterisk, Mail, MapPin } from "lucide-react";
 import { AnimatedArrow, AnimatedArrowUpRight } from "@/components/ui/animated";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButtonLabel } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
@@ -26,7 +26,7 @@ export default function ContactPage() {
 
   const fieldBorderClass = user ? "border-border/80" : "border-border/80 dark:border-white/10";
   const contactLinkClass = cn(
-    "w-full group flex items-center justify-between p-4 bg-card hover:bg-secondary border border-border/80 dark:border-none rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",
+    "w-full group flex items-center justify-between p-4 bg-card hover:bg-secondary border border-border/80 dark:border-none rounded-2xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
     user ? "dark:hover:bg-[#202020]" : "dark:hover:bg-[#404040]"
   );
 
@@ -212,15 +212,9 @@ export default function ContactPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:pointer-events-auto disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? (
-                <Loader className="w-5 h-5 animate-spin" />
-              ) : (
-                <>
-                  <span>Send message</span>
-                </>
-              )}
+              <LoadingButtonLabel loading={isSubmitting}>Send message</LoadingButtonLabel>
             </Button>
           </form>
         </div>

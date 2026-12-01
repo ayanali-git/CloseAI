@@ -9,6 +9,7 @@ import { Copy, Check, X } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { useSubscription } from "@/components/subscription-provider";
+import { formatPlanLabel } from "@/lib/plans";
 import {
   AvatarShapeId,
   AvatarShapeDefs,
@@ -56,8 +57,7 @@ export function ShareProfileModal({
   const [copied, setCopied] = useState(false);
 
   const derivedPlanLabel =
-    planLabelProp ??
-    (plan === "ultra" ? "Ultra Pro" : plan === "pro" ? "Pro" : "Free");
+    planLabelProp ?? formatPlanLabel(plan);
 
   const productionAppUrl = getProductionAppUrl();
   const productionDomain = getProductionDomain();

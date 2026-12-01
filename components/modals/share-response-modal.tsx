@@ -167,7 +167,7 @@ function CodeBlock({
           px-4 py-2
           bg-transparent
           text-xs font-sans
-          text-neutral-600 dark:text-neutral-300
+          text-muted-foreground
           select-none
           rounded-t-2xl sm:rounded-t-3xl
         "

@@ -31,6 +31,13 @@
     --send-btn: 0 0% 0%;
     --send-btn-foreground: 0 0% 100%;
     --emerald: 160 84% 39%;
+    --plan-plus-border: 0 0% 0% / 0.18;
+    --plan-plus-from: 0 0% 100%;
+    --plan-plus-to: 0 0% 90%;
+    --plan-plus-btn-bg: 0 0% 0%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 0 0% 14%;
+    --plan-plus-icon: 0 0% 15%;
   }
 
   html.contrast-more {
@@ -84,6 +91,13 @@
     --send-btn: 0 0% 100%;
     --send-btn-foreground: 0 0% 0%;
     --emerald: 160 84% 39%;
+    --plan-plus-border: 0 0% 100% / 0.24;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 0 0% 21%;
+    --plan-plus-btn-bg: 0 0% 100%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 0 0% 88%;
+    --plan-plus-icon: 0 0% 88%;
   }
 
   .dark [data-marketing-guest="true"] {
@@ -107,6 +121,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 204 88% 49%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 217 91% 60% / 0.6;
+    --plan-plus-from: 214 100% 99%;
+    --plan-plus-to: 214 95% 89%;
+    --plan-plus-btn-bg: 221 83% 53%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 224 76% 48%;
+    --plan-plus-icon: 221 83% 53%;
   }
 
   html.dark[data-accent="blue"], .dark[data-accent="blue"], .dark [data-accent="blue"] {
@@ -115,6 +136,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 204 88% 49%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 217 91% 60% / 0.6;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 210 47% 29%;
+    --plan-plus-btn-bg: 221 83% 53%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 224 76% 48%;
+    --plan-plus-icon: 212 96% 78%;
   }
 
   /* Green Accent — (#b2e030) */
@@ -124,6 +152,13 @@
     --bubble-foreground: 0 0% 0%;
     --send-btn: 75 74% 53%;
     --send-btn-foreground: 0 0% 0%;
+    --plan-plus-border: 75 74% 40% / 0.55;
+    --plan-plus-from: 78 85% 98%;
+    --plan-plus-to: 76 76% 85%;
+    --plan-plus-btn-bg: 75 74% 48%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 75 74% 42%;
+    --plan-plus-icon: 75 78% 30%;
   }
 
   html.dark[data-accent="green"], .dark[data-accent="green"], .dark [data-accent="green"] {
@@ -132,6 +167,13 @@
     --bubble-foreground: 0 0% 0%;
     --send-btn: 75 74% 53%;
     --send-btn-foreground: 0 0% 0%;
+    --plan-plus-border: 75 74% 53% / 0.5;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 76 38% 21%;
+    --plan-plus-btn-bg: 75 74% 53%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 75 74% 46%;
+    --plan-plus-icon: 75 82% 68%;
   }
 
   /* Purple Accent — (#e03fd8) */
@@ -141,6 +183,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 303 78% 56%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 303 78% 56% / 0.55;
+    --plan-plus-from: 303 85% 99%;
+    --plan-plus-to: 303 76% 89%;
+    --plan-plus-btn-bg: 303 72% 48%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 303 72% 42%;
+    --plan-plus-icon: 303 72% 44%;
   }
 
   html.dark[data-accent="purple"], .dark[data-accent="purple"], .dark [data-accent="purple"] {
@@ -149,6 +198,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 303 78% 56%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 303 78% 56% / 0.5;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 303 38% 23%;
+    --plan-plus-btn-bg: 303 78% 56%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 303 78% 49%;
+    --plan-plus-icon: 303 82% 76%;
   }
 
   /* Yellow Accent — (#f0b810) */
@@ -158,6 +214,13 @@
     --bubble-foreground: 0 0% 0%;
     --send-btn: 45 89% 50%;
     --send-btn-foreground: 0 0% 0%;
+    --plan-plus-border: 45 89% 42% / 0.55;
+    --plan-plus-from: 46 95% 98%;
+    --plan-plus-to: 45 90% 85%;
+    --plan-plus-btn-bg: 45 89% 50%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 45 89% 44%;
+    --plan-plus-icon: 42 90% 34%;
   }
 
   html.dark[data-accent="yellow"], .dark[data-accent="yellow"], .dark [data-accent="yellow"] {
@@ -166,6 +229,13 @@
     --bubble-foreground: 0 0% 0%;
     --send-btn: 45 89% 50%;
     --send-btn-foreground: 0 0% 0%;
+    --plan-plus-border: 45 89% 50% / 0.5;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 45 45% 21%;
+    --plan-plus-btn-bg: 45 89% 50%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 45 89% 44%;
+    --plan-plus-icon: 45 92% 68%;
   }
 
   /* Pink Accent — (#f0507b) */
@@ -175,6 +245,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 344 85% 63%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 344 85% 60% / 0.55;
+    --plan-plus-from: 344 90% 99%;
+    --plan-plus-to: 344 82% 89%;
+    --plan-plus-btn-bg: 344 78% 55%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 344 78% 48%;
+    --plan-plus-icon: 344 78% 48%;
   }
 
   html.dark[data-accent="pink"], .dark[data-accent="pink"], .dark [data-accent="pink"] {
@@ -183,6 +260,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 344 85% 63%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 344 85% 63% / 0.5;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 344 40% 24%;
+    --plan-plus-btn-bg: 344 85% 63%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 344 85% 56%;
+    --plan-plus-icon: 344 88% 76%;
   }
 
   /* White Accent (Default) */
@@ -191,6 +275,13 @@
     --bubble-foreground: 0 0% 0%;
     --send-btn: 0 0% 0%;
     --send-btn-foreground: 0 0% 100%;
+    --plan-plus-border: 0 0% 0% / 0.18;
+    --plan-plus-from: 0 0% 100%;
+    --plan-plus-to: 0 0% 90%;
+    --plan-plus-btn-bg: 0 0% 0%;
+    --plan-plus-btn-fg: 0 0% 100%;
+    --plan-plus-btn-hover: 0 0% 14%;
+    --plan-plus-icon: 0 0% 15%;
   }
 
   html.dark[data-accent="white"], .dark[data-accent="white"], .dark [data-accent="white"] {
@@ -198,6 +289,13 @@
     --bubble-foreground: 0 0% 100%;
     --send-btn: 0 0% 100%;
     --send-btn-foreground: 0 0% 0%;
+    --plan-plus-border: 0 0% 100% / 0.24;
+    --plan-plus-from: 210 6% 14%;
+    --plan-plus-to: 0 0% 21%;
+    --plan-plus-btn-bg: 0 0% 100%;
+    --plan-plus-btn-fg: 0 0% 0%;
+    --plan-plus-btn-hover: 0 0% 88%;
+    --plan-plus-icon: 0 0% 88%;
   }
 
   html.dark[data-accent="white"] [data-guest="true"],
@@ -758,6 +856,7 @@ html:not(.dark) .token.important {
 
   .overflow-marquee[data-marquee-active],
   [data-plus-menu-item][data-highlighted] > .overflow-marquee,
+  [data-account-row]:is(:hover, :focus-visible, [data-highlighted]) .overflow-marquee,
   .group:not([data-plus-menu-item]):is(:hover, :focus-visible) > .overflow-marquee,
   .group:hover > button > .overflow-marquee {
     --marquee-mask-animation: chat-title-marquee-mask;
@@ -902,4 +1001,85 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
   .border-bubble {
     border-color: hsl(var(--border-bubble));
   }
+}
+
+.plan-plus-card {
+  border-color: hsl(var(--plan-plus-border));
+  background-image: linear-gradient(to bottom, hsl(var(--plan-plus-from)), hsl(var(--plan-plus-to)));
+}
+
+.plan-plus-th {
+  border-color: hsl(var(--plan-plus-border));
+  border-bottom-color: rgb(0 0 0 / 0.1);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--plan-plus-from)),
+    color-mix(in srgb, hsl(var(--plan-plus-from)) 88%, hsl(var(--plan-plus-to)))
+  );
+}
+
+.dark .plan-plus-th {
+  border-bottom-color: rgb(255 255 255 / 0.1);
+}
+
+.plan-plus-bottom-cap {
+  border-color: hsl(var(--plan-plus-border));
+}
+
+.plan-plus-bottom-mask-left {
+  background-image: radial-gradient(circle at 100% 0%, transparent 23.8px, hsl(var(--background)) 24.2px);
+}
+
+.plan-plus-bottom-mask-right {
+  background-image: radial-gradient(circle at 0% 0%, transparent 23.8px, hsl(var(--background)) 24.2px);
+}
+
+.plan-plus-btn {
+  background-color: hsl(var(--plan-plus-btn-bg));
+  color: hsl(var(--plan-plus-btn-fg));
+}
+
+.plan-plus-btn:not(:disabled):hover {
+  background-color: hsl(var(--plan-plus-btn-hover));
+}
+
+.plan-plus-icon {
+  color: hsl(var(--plan-plus-icon));
+}
+
+.think-active-pill {
+  background-color: hsl(var(--plan-plus-icon) / 0.14);
+  color: hsl(var(--plan-plus-icon));
+}
+
+.think-active-pill:hover {
+  background-color: hsl(var(--plan-plus-icon) / 0.2);
+}
+
+.dark .think-active-pill {
+  background-color: hsl(var(--plan-plus-icon) / 0.18);
+}
+
+.dark .think-active-pill:hover {
+  background-color: hsl(var(--plan-plus-icon) / 0.24);
+}
+
+.profile-hover-bg:hover,
+.profile-hover-bg:focus,
+.profile-hover-bg[data-highlighted],
+.profile-hover-bg[data-state="open"],
+.profile-hover-bg-active {
+  background-color: hsl(var(--plan-plus-icon) / 0.14);
+}
+
+.dark .profile-hover-bg:hover,
+.dark .profile-hover-bg:focus,
+.dark .profile-hover-bg[data-highlighted],
+.dark .profile-hover-bg[data-state="open"],
+.dark .profile-hover-bg-active {
+  background-color: hsl(var(--plan-plus-icon) / 0.18);
+}
+
+.profile-name-accent {
+  color: hsl(var(--plan-plus-icon));
 }

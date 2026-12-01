@@ -6,6 +6,7 @@ import { Loader, Pencil } from "lucide-react";
 import { ProfileImageModal } from "@/components/modals/profile-image-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
+import { formatPlanLabel } from "@/lib/plans";
 import { supabase } from "@/lib/supabase";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -576,8 +577,7 @@ export function ProfilePanel({
 
   const activeSavedUsername = (savedUsername || initialUsername || user?.user_metadata?.user_name || user?.email?.split("@")[0] || "user").trim();
   const displayName = (savedName || initialName || activeSavedUsername).trim();
-  const planLabel =
-    plan === "ultra" ? "Ultra Pro" : plan === "pro" ? "Pro" : "Free";
+  const planLabel = formatPlanLabel(plan);
   const usersubtitle = `@${activeSavedUsername} · ${planLabel}`;
 
   const avatarShape =

@@ -262,7 +262,7 @@ export function LangDropdownMenu({
         "group flex items-center text-base gap-2 px-4 py-3 rounded-full select-none",
         "bg-background text-foreground",
         "whitespace-nowrap cursor-pointer border border-border/80 dark:border-white/10 hover:bg-secondary",
-        "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors",
+        "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors",
         isOpen && "opacity-0 invisible pointer-events-none",
         className
       )}
@@ -297,8 +297,8 @@ export function LangDropdownMenu({
 
             {/* Bottom-anchored Container overlapping the trigger button */}
             {(() => {
-              const UPPER_GAP = 5;
-              const MIDDLE_GAP = 5;
+              const UPPER_GAP = 10;
+              const MIDDLE_GAP = 10;
               const SEARCHBAR_HEIGHT = 48;
               const bottomOffset = triggerRect
                 ? Math.max(20, Math.round(window.innerHeight - triggerRect.bottom - (SEARCHBAR_HEIGHT - triggerRect.height) / 2))
@@ -365,7 +365,7 @@ export function LangDropdownMenu({
                       className={cn(
                         "p-3 rounded-full flex items-center justify-center cursor-pointer transition-colors",
                         "text-muted-foreground hover:text-foreground hover:bg-secondary",
-                        "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         isGuest ? "dark:hover:bg-[#404040]" : "dark:hover:bg-[#202020]"
                       )}
                       aria-label="Close language selector"

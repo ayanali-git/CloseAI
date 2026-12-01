@@ -185,12 +185,13 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     category: "Products",
     title: "Subscription Plans",
     description:
-      "Flexible plans for individuals, teams, and enterprises including Free, Pro, and Ultra Pro tiers.",
+      "Flexible plans for individuals, teams, and enterprises including Free, Plus, and Pro tiers.",
     url: "/product/plans",
     keywords: [
       "pricing",
+      "free",
+      "plus",
       "pro",
-      "ultra",
       "plans",
       "subscription",
       "cost",
@@ -395,6 +396,16 @@ export function MarketingHeader() {
   const logoRef = useRef<HTMLAnchorElement>(null);
   const foundationRef = useRef<HTMLAnchorElement>(null);
   const [foundationOffset, setFoundationOffset] = useState<number | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const showHeaderBorder = scrolled && !activeMenu && !isSearchOpen && !mobileNavOpen;
 
   const updateFoundationOffset = () => {
     if (logoRef.current && foundationRef.current) {
@@ -459,7 +470,7 @@ export function MarketingHeader() {
 
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
-  const isLocked = isSearchOpen || mobileNavOpen;
+  const isLocked = isSearchOpen || mobileNavOpen || Boolean(activeMenu);
 
   const searchResults = React.useMemo(() => {
     const q = submittedQuery.trim().toLowerCase();
@@ -558,7 +569,7 @@ export function MarketingHeader() {
     }
   }, []);
 
-  // Lock background scroll when search, mobile nav, or login dropdown is open.
+  // Lock background scroll when search, mobile nav, or mega menu is open.
   // Runs synchronously before paint so the browser paints the exact compensation on frame 1.
   useIsomorphicLayoutEffect(() => {
     if (!isLocked) return;
@@ -818,7 +829,7 @@ export function MarketingHeader() {
 
                   <div className="flex flex-wrap items-center gap-4 pt-2">
                     <button
-                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center text-[15px] font-normal transition-all cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center text-[15px] font-normal transition-all cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <Link
                         href={user ? "/c" : "/gc"}
@@ -833,7 +844,7 @@ export function MarketingHeader() {
                       href="/company/contact"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
+                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
                     >
                       <span>Contact us</span>
                       <AnimatedArrowUpRight size={20} />
@@ -860,7 +871,13 @@ export function MarketingHeader() {
         }}
         onMouseLeave={handleMouseLeave}
       >
-        <div className="max-w-[1500px] mx-auto px-6 sm:px-8 h-14 flex items-center justify-between relative">
+        <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
+          <div
+            className={cn(
+              "h-14 flex items-center justify-between relative border-b transition-colors duration-200",
+              showHeaderBorder ? "border-border/80" : "border-transparent"
+            )}
+          >
           {/* Left Brand Logo & Main Nav Items */}
           <div className="flex items-center gap-8">
             <Link
@@ -875,7 +892,7 @@ export function MarketingHeader() {
                 setHoveredNav(null);
                 setIsSearchOpen(false);
               }}
-              className="flex items-center gap-2 -ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="flex items-center gap-2 -ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">
                 CloseAI
@@ -901,7 +918,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("research")
                   )}
                 >
@@ -926,7 +943,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "research"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -954,7 +971,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("products")
                   )}
                 >
@@ -979,7 +996,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "products"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1007,7 +1024,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("business")
                   )}
                 >
@@ -1032,7 +1049,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "business"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1060,7 +1077,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("developers")
                   )}
                 >
@@ -1087,7 +1104,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "developers"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1115,7 +1132,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("company")
                   )}
                 >
@@ -1140,7 +1157,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "company"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1168,7 +1185,7 @@ export function MarketingHeader() {
                   setIsSearchOpen(false);
                 }}
                 className={cn(
-                  "text-[15px] transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "text-[15px] transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
                   getNavButtonColor("foundation")
                 )}
               >
@@ -1185,7 +1202,7 @@ export function MarketingHeader() {
                   setActiveMenu(null);
                   setIsSearchOpen(!isSearchOpen);
                 }}
-                className="w-10 h-10 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="w-10 h-10 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
                 <AnimatedSearchClose isOpen={isSearchOpen} size={20} />
@@ -1210,7 +1227,7 @@ export function MarketingHeader() {
               <>
                 <Link
                   href="/c"
-                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                 >
                   <span>CloseAI chat</span>
                 </Link>
@@ -1218,7 +1235,7 @@ export function MarketingHeader() {
                 <button
                   type="button"
                   onClick={() => setLogoutModalOpen(true)}
-                  className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                  className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                 >
                   <span>Log out</span>
                 </button>
@@ -1227,7 +1244,7 @@ export function MarketingHeader() {
               <>
                 <Link
                   href="/company/contact"
-                  className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 >
                   Talk to us
                 </Link>
@@ -1235,7 +1252,7 @@ export function MarketingHeader() {
                 <button
                   type="button"
                   onClick={() => openLoginModal()}
-                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
+                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                 >
                   <span>Sign up for free</span>
                 </button>
@@ -1243,7 +1260,7 @@ export function MarketingHeader() {
                 <button
                   type="button"
                   onClick={() => openLoginModal()}
-                  className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background select-none"
+                  className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
                   >
                   <span>Log in</span>
                 </button>
@@ -1267,7 +1284,7 @@ export function MarketingHeader() {
                         });
                       }}
                       className={cn(
-                        "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
+                        "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
                         loginDropdownOpen && "opacity-90"
                       )}
                     >
@@ -1317,7 +1334,7 @@ export function MarketingHeader() {
                 setIsSearchOpen(!isSearchOpen);
                 setMobileNavOpen(false);
               }}
-              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
               aria-label={isSearchOpen ? "Close search" : "Open search"}
             >
               <AnimatedSearchClose isOpen={isSearchOpen} size={20} />
@@ -1329,11 +1346,12 @@ export function MarketingHeader() {
                 setMobileNavOpen(!mobileNavOpen);
                 setMobileSubMenu(null);
               }}
-              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
               aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
             >
               <AnimatedPanelToggle open={mobileNavOpen} size={20} />
             </button>
+          </div>
           </div>
         </div>
 
@@ -1348,7 +1366,8 @@ export function MarketingHeader() {
             }}
             onMouseLeave={handleMouseLeave}
           >
-            <div className="max-w-[1500px] mx-auto px-6 sm:px-8 py-10 nav-dropdown-group">
+            <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
+              <div className="py-10 border-b border-border/80 nav-dropdown-group">
               {/* RESEARCH MEGA MENU */}
               {activeMenu === "research" && (
                 <div
@@ -1602,7 +1621,7 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/product/plans"
+                          href="/foundation"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
@@ -1806,6 +1825,7 @@ export function MarketingHeader() {
                   </div>
                 </div>
               )}
+              </div>
             </div>
           </div>
         )}
@@ -2136,7 +2156,7 @@ export function MarketingHeader() {
                             },
                             {
                               label: "Academy & Guides",
-                              href: "/product/plans",
+                              href: "/foundation",
                             },
                           ].map((adv, i) => (
                             <Link

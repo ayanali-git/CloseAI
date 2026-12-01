@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerAuthUser, supabaseAdmin } from '@/lib/supabase-server';
 import { createPortalSession } from '@/lib/stripe';
-import { getAppUrl } from '@/lib/url';
+import { resolveStripeReturnUrls } from '@/lib/url';
 
 export async function POST(request: NextRequest) {
     try {
@@ -9,6 +9,8 @@ export async function POST(request: NextRequest) {
         if (authError || !user) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
+
+        const body = await request.json().catch(() => ({}));
 
         // Get customer ID from profile
         const { data: profile, error: profileError } = await supabaseAdmin
@@ -24,11 +26,11 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Create portal session
-        const appUrl = getAppUrl(request);
+        // Create portal session returning directly to the active #settings/plans modal
+        const { portalUrl } = resolveStripeReturnUrls(request, body?.returnPath);
         const session = await createPortalSession(
             profile.customer_id,
-            `${appUrl}/product/plans`
+            portalUrl
         );
 
         return NextResponse.json({ url: session.url });

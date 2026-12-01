@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
+import { formatPlanLabel } from "@/lib/plans";
 import { AnimatedPlusMinus } from "@/components/ui/animated";
 import { LoginModal } from "@/components/modals/log-in-modal";
 import { LogoutModal } from "@/components/modals/log-out-modal";
@@ -18,8 +19,7 @@ export function AccountPanel() {
     return <SettingsPanelSkeleton />;
   }
 
-  const planLabel =
-    plan === "ultra" ? "Ultra Pro" : plan === "pro" ? "Pro" : "Free";
+  const planLabel = formatPlanLabel(plan);
   const created = user?.created_at
     ? new Date(user.created_at).toLocaleDateString(undefined, {
         year: "numeric",
@@ -48,10 +48,10 @@ export function AccountPanel() {
         <button
           type="button"
           onClick={() => setLoginOpen(true)}
-          className="inline-flex items-center gap-1 text-[15px] text-muted-foreground hover:text-foreground hover:bg-secondary outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] rounded-sm px-3 py-2 cursor-pointer transition-colors"
+          className="group inline-flex items-center gap-1 text-[15px] text-foreground hover:bg-secondary outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] rounded-sm px-3 py-2 cursor-pointer transition-colors"
         >
           Add
-          <AnimatedPlusMinus size={20} open={loginOpen} />
+          <AnimatedPlusMinus size={20} open={loginOpen} className="text-muted-foreground group-hover:text-foreground" />
         </button>
       </SettingsRow>
 

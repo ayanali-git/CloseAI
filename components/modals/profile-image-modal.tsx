@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import React, { useRef, useState, useEffect } from "react";
 import { Camera, Loader, AlertTriangle } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -195,19 +196,16 @@ export function ProfileImageModal({
             type="button"
             onClick={selectedFile ? handleSave : () => fileInputRef.current?.click()}
             disabled={loading}
-            className="w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 transition-all cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 transition-all cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
           >
-            {loading ? (
-              <Loader className="w-5 h-5 animate-spin mr-2" />
-            ) : null}
-            {selectedFile ? "Update photo" : "Choose photo"}
+            <LoadingButtonLabel loading={loading}>{selectedFile ? "Update photo" : "Choose photo"}</LoadingButtonLabel>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             disabled={loading}
-            className="w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary transition-all cursor-pointer select-none"
+            className="w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary transition-all cursor-pointer select-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
           >
             Cancel
           </button>

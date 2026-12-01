@@ -6,25 +6,33 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
     typescript: true,
 });
 
+const hasDedicatedPlusEnv = Boolean(
+    process.env.STRIPE_PLUS_MONTHLY_PRICE_ID || process.env.STRIPE_PLUS_YEARLY_PRICE_ID
+);
+
 // Plan price IDs mapping
 export const PLAN_PRICES = {
-    pro: {
-        monthly: process.env.STRIPE_PRO_MONTHLY_PRICE_ID!,
-        yearly: process.env.STRIPE_PRO_YEARLY_PRICE_ID!,
+    plus: {
+        monthly: (process.env.STRIPE_PLUS_MONTHLY_PRICE_ID || process.env.STRIPE_PRO_MONTHLY_PRICE_ID)!,
+        yearly: (process.env.STRIPE_PLUS_YEARLY_PRICE_ID || process.env.STRIPE_PRO_YEARLY_PRICE_ID)!,
     },
-    ultra: {
-        monthly: process.env.STRIPE_ULTRA_PRO_MONTHLY_PRICE_ID!,
-        yearly: process.env.STRIPE_ULTRA_PRO_YEARLY_PRICE_ID!,
+    pro: {
+        monthly: (hasDedicatedPlusEnv
+            ? process.env.STRIPE_PRO_MONTHLY_PRICE_ID || process.env.STRIPE_ULTRA_PRO_MONTHLY_PRICE_ID
+            : process.env.STRIPE_ULTRA_PRO_MONTHLY_PRICE_ID)!,
+        yearly: (hasDedicatedPlusEnv
+            ? process.env.STRIPE_PRO_YEARLY_PRICE_ID || process.env.STRIPE_ULTRA_PRO_YEARLY_PRICE_ID
+            : process.env.STRIPE_ULTRA_PRO_YEARLY_PRICE_ID)!,
     },
 } as const;
 
 // Get plan name from price ID
 export function getPlanFromPriceId(priceId: string): string {
+    if (priceId === PLAN_PRICES.plus.monthly || priceId === PLAN_PRICES.plus.yearly) {
+        return 'plus';
+    }
     if (priceId === PLAN_PRICES.pro.monthly || priceId === PLAN_PRICES.pro.yearly) {
         return 'pro';
-    }
-    if (priceId === PLAN_PRICES.ultra.monthly || priceId === PLAN_PRICES.ultra.yearly) {
-        return 'ultra';
     }
     return 'free';
 }

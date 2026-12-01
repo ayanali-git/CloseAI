@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -7,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { X, Loader } from "lucide-react";
+import { X } from "lucide-react";
 import { AnimatedArrowUpRight, AnimatedPlusCheck } from "@/components/ui/animated";
 
 export const REPORT_BUG_CATEGORIES = [
@@ -159,7 +160,7 @@ export function ReportBugModal({
                     ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                     : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                   isSelected
-                    ? "bg-foreground text-background border-foreground dark:bg-white dark:text-neutral-900 dark:border-white"
+                    ? "bg-foreground text-background border-foreground dark:bg-white dark:text-background dark:border-white"
                     : cn(
                         isGuest
                           ? "text-foreground border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040]"
@@ -174,7 +175,7 @@ export function ReportBugModal({
                   className={cn(
                     "shrink-0 transition-colors",
                     isSelected
-                      ? "text-background dark:text-neutral-900"
+                      ? "text-foreground dark:text-background"
                       : "text-muted-foreground group-hover:text-foreground"
                   )}
                 />
@@ -247,18 +248,12 @@ export function ReportBugModal({
                   )
                 : cn(
                     "cursor-pointer hover:opacity-90 active:opacity-60",
-                    "bg-foreground text-background dark:bg-white dark:text-neutral-900"
+                    "bg-foreground text-foreground dark:bg-white dark:text-background"
                   )
             )}
             style={{ outline: "none" }}
           >
-            {isSubmitting ? (
-              <>
-                <Loader className="w-5 h-5 animate-spin" />
-              </>
-            ) : (
-              <span>Submit feedback</span>
-            )}
+            <LoadingButtonLabel loading={isSubmitting}>Submit feedback</LoadingButtonLabel>
           </button>
         </div>
       </div>

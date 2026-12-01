@@ -1,7 +1,8 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import React, { useState, useEffect, useRef } from "react";
-import { AlertTriangle, X, Loader } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
@@ -181,17 +182,13 @@ export function LogoutModal({
               disabled={isLoggingOut}
               onClick={handleConfirm}
               className={cn(
-                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 disabled:opacity-60 disabled:pointer-events-none border border-transparent focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 transition-all cursor-pointer select-none gap-2",
+                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed border border-transparent focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 transition-all cursor-pointer select-none gap-2",
                 isGuest
                   ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                   : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
               )}
             >
-              {isLoggingOut ? (
-                <Loader className="w-5 h-5 animate-spin text-background" />
-              ) : (
-                "Log out"
-              )}
+              <LoadingButtonLabel loading={isLoggingOut}>Log out</LoadingButtonLabel>
             </button>
           </div>
         </div>
@@ -254,24 +251,20 @@ export function LogoutModal({
               disabled={isLoggingOut}
               onClick={handleConfirm}
               className={cn(
-                "w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none transition-all cursor-pointer select-none flex items-center justify-center",
+                "w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer select-none flex items-center justify-center",
                 isGuest
                   ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                   : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
               )}
             >
-              {isLoggingOut ? (
-                <Loader className="w-5 h-5 animate-spin text-background" />
-              ) : (
-                "Log out"
-              )}
+              <LoadingButtonLabel loading={isLoggingOut}>Log out</LoadingButtonLabel>
             </button>
             <button
               type="button"
               disabled={isLoggingOut}
               onClick={() => onOpenChange(false)}
               className={cn(
-                "w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none transition-all cursor-pointer select-none",
+                "w-full h-10 rounded-full border border-border/80 bg-transparent text-foreground font-normal text-sm hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-all cursor-pointer select-none",
                 isGuest
                   ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                   : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"

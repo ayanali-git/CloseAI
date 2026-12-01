@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import React, {
   useState,
   useEffect,
@@ -456,7 +457,7 @@ function DrawerCloseTrigger({
       }}
       aria-label="Close drawer"
       className={cn(
-        "drawer__close-trigger p-3 rounded-sm bg-background border border-border/80 dark:border-none text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "drawer__close-trigger p-3 rounded-sm bg-background border border-border/80 dark:border-none text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
         className
       )}
       {...props}
@@ -600,7 +601,7 @@ function FileItemRow({
     <button
       type="button"
       onClick={onSelect}
-      className="group w-full flex items-center gap-3.5 px-3 py-1.5 rounded-sm hover:bg-secondary dark:hover:bg-[#202020] active:bg-secondary dark:active:bg-[#202020]/80 transition-colors text-left cursor-pointer outline-none focus:outline-none focus-visible:ring-1.5 focus-visible:ring-ring"
+      className="group w-full flex items-center gap-3.5 px-3 py-1.5 rounded-sm hover:bg-secondary dark:hover:bg-[#202020] active:bg-secondary dark:active:bg-[#202020]/80 transition-colors text-left cursor-pointer outline-none focus:outline-none focus-visible:ring-1.5 focus-visible:ring-foreground"
       title={`${fileName}`}
     >
       {/* File Icon Squircle */}
@@ -1385,7 +1386,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none"
+                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>
@@ -1393,13 +1394,9 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
-                      {saving ? (
-                        <Loader className="w-5 h-5 animate-spin text-background" />
-                      ) : (
-                        "Save"
-                      )}
+                      <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>
                   </div>
                 </div>
@@ -1430,7 +1427,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none"
+                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>
@@ -1438,13 +1435,9 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
-                      {saving ? (
-                        <Loader className="w-5 h-5 animate-spin text-background" />
-                      ) : (
-                        "Save"
-                      )}
+                      <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>
                   </div>
                 </div>

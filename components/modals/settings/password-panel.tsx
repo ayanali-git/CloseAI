@@ -1,7 +1,7 @@
 "use client";
 
+import { LoadingButtonLabel } from "@/components/ui/button";
 import { useState } from "react";
-import { Loader } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
@@ -72,13 +72,9 @@ export function PasswordPanel() {
       <button
         type="submit"
         disabled={saving || !newPassword || !confirmPassword}
-        className="w-full h-10 rounded-full bg-foreground text-background font-medium text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-all select-none"
+        className="w-full h-10 rounded-full bg-foreground text-background font-medium text-sm hover:opacity-90 active:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-all select-none"
       >
-        {saving ? (
-          <Loader className="w-5 h-5 animate-spin" />
-        ) : (
-          "Update password"
-        )}
+        <LoadingButtonLabel loading={saving}>Update password</LoadingButtonLabel>
       </button>
     </form>
   );
