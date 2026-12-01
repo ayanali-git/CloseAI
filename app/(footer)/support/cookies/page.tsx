@@ -2,7 +2,7 @@
 
 export default function CookiesPage() {
   return (
-    <div className="py-12 sm:py-16 w-full max-w-3xl mx-auto min-w-0">
+    <div className="py-12 sm:py-16 w-full min-w-0">
       <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">Cookie Policy</h1>
       <div className="text-base sm:text-base text-muted-foreground mb-8 sm:mb-12">Last updated: August 23, 2026</div>
 

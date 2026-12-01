@@ -4,7 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 
 export default function StatusPage() {
   return (
-    <div className="py-12 sm:py-16 w-full max-w-4xl mx-auto min-w-0">
+    <div className="py-12 sm:py-16 w-full min-w-0">
       <header className="mb-10 sm:mb-12">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">System Status</h1>
         <p className="text-base sm:text-xl text-muted-foreground">

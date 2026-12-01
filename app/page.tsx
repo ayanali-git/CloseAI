@@ -467,7 +467,8 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------------- */}
         {/* LATEST NEWS & UPDATES (2-column horizontal card layout) */}
         {/* ---------------------------------------------------------------- */}
-        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto py-12 border-t border-border/80">
+        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto">
+          <div className="py-12 border-t border-border/80">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               Recent News
@@ -565,12 +566,14 @@ export default function LandingPage() {
               </Link>
             ))}
           </div>
+          </div>
         </section>
 
         {/* ---------------------------------------------------------------- */}
         {/* FRONTIER RESEARCH SHOWCASE (3-column square cards)  */}
         {/* ---------------------------------------------------------------- */}
-        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto py-12 border-t border-border/80">
+        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto">
+          <div className="py-12 border-t border-border/80">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               Latest Research
@@ -648,12 +651,14 @@ export default function LandingPage() {
               </Link>
             ))}
           </div>
+          </div>
         </section>
 
         {/* ---------------------------------------------------------------- */}
         {/* BUSINESS & ENTERPRISE PARTNERS (3-column square cards) */}
         {/* ---------------------------------------------------------------- */}
-        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto py-12 border-t border-border/80">
+        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto">
+          <div className="py-12 border-t border-border/80">
           <div className="flex items-center justify-between mb-8">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
               CloseAI for Business
@@ -730,6 +735,7 @@ export default function LandingPage() {
                 </div>
               </Link>
             ))}
+          </div>
           </div>
         </section>
 

@@ -686,7 +686,7 @@ export function MarketingHeader() {
       {/* FULLSCREEN SEARCH OVERLAY */}
       {isSearchOpen && (
         <div
-          className="fixed inset-0 top-14 z-40 bg-background overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] px-6 sm:px-8 py-12 sm:py-16 select-none"
+          className="fixed inset-0 top-14 z-40 bg-background overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] py-12 sm:py-16 select-none"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               const rect = e.currentTarget.getBoundingClientRect();
@@ -700,7 +700,7 @@ export function MarketingHeader() {
             }
           }}
         >
-          <div className="w-full max-w-3xl mx-auto space-y-10">
+          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 space-y-10">
             {/* Search Input Bar */}
             <form onSubmit={handleSearchSubmit} className="w-full">
               <div className="w-full flex items-center justify-between border-b border-border/80 pb-4">
@@ -789,7 +789,7 @@ export function MarketingHeader() {
                             {item.title}
                           </h3>
 
-                          <p className="text-base text-muted-foreground/80 group-hover:text-muted-foreground mt-1.5 leading-relaxed max-w-2xl transition-colors">
+                          <p className="text-base text-muted-foreground/80 group-hover:text-muted-foreground mt-1.5 leading-relaxed transition-colors">
                             {item.description}
                           </p>
                         </div>
@@ -811,7 +811,7 @@ export function MarketingHeader() {
                     We suggest
                   </p>
 
-                  <div className="space-y-4 text-base sm:text-lg leading-relaxed max-w-3xl">
+                  <div className="space-y-4 text-base sm:text-lg leading-relaxed">
                     <p className="text-foreground">
                       It looks like your question goes beyond what we can assist
                       with here. Advanced search is designed to help you find
@@ -1835,7 +1835,7 @@ export function MarketingHeader() {
         {/* ---------------------------------------------------------------- */}
         {mobileNavOpen && (
           <div
-            className="xl:hidden fixed inset-y-0 left-0 top-14 bg-background border-b border-border p-6 flex flex-col justify-between overflow-y-auto overscroll-contain scrollbar-none z-50 select-none"
+            className="xl:hidden fixed inset-y-0 left-0 top-14 bg-background border-b border-border px-6 sm:px-8 py-6 flex flex-col justify-between overflow-y-auto overscroll-contain scrollbar-none z-50 select-none"
             style={{
               right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
               width:

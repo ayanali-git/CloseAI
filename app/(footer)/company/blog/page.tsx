@@ -29,7 +29,7 @@ export default function BlogPage() {
   ];
 
   return (
-    <div className="py-12 sm:py-16 w-full max-w-4xl mx-auto min-w-0">
+    <div className="py-12 sm:py-16 w-full min-w-0">
       <header className="mb-12 sm:mb-16">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">Blog</h1>
         <p className="text-base sm:text-xl text-muted-foreground">The latest news, announcements, and research from the closeAI team.</p>

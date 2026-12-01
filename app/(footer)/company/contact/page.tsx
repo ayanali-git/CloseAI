@@ -112,7 +112,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="py-12 sm:py-16 w-full max-w-4xl mx-auto min-w-0 px-4">
+    <div className="py-12 sm:py-16 w-full min-w-0">
       <header className="mb-12 sm:mb-16">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">
           Contact Us

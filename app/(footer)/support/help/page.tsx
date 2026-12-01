@@ -226,7 +226,7 @@ export default function HelpPage() {
   };
 
   return (
-    <div className="py-12 sm:py-16 w-full max-w-4xl mx-auto min-w-0 select-none">
+    <div className="py-12 sm:py-16 w-full min-w-0 select-none">
       <header className="mb-10 sm:mb-12 text-center">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">
           How can we help?

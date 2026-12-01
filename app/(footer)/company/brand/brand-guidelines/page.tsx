@@ -70,7 +70,7 @@ export default function CompanyBrandGuidelinesPage() {
   ];
 
   return (
-    <div className="py-12 sm:py-20 w-full max-w-5xl mx-auto min-w-0 select-none">
+    <div className="py-12 sm:py-20 w-full min-w-0 select-none">
       {/* 1. HERO HEADER (SARVAM AI CLEAN HEADER - NO BACK BUTTON) */}
       <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
         <p className="text-xs sm:text-sm font-semibold text-muted-foreground tracking-widest uppercase mb-3">

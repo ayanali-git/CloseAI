@@ -26,7 +26,7 @@ export default function FoundationPage() {
   ];
 
   return (
-    <div className="py-20 max-w-5xl mx-auto select-none">
+    <div className="py-20 w-full min-w-0 select-none">
       {/* Header */}
       <div className="max-w-3xl mb-16">
         <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-3">

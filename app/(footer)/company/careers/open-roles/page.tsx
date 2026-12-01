@@ -73,7 +73,7 @@ export default function OpenRolesPage() {
   }, [searchQuery, selectedTeam, selectedLocation]);
 
   return (
-    <div className="py-12 sm:py-20 w-full max-w-4xl mx-auto min-w-0 select-none">
+    <div className="py-12 sm:py-20 w-full min-w-0 select-none">
       <header className="mb-10 sm:mb-14 text-center">
         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-3">
           Careers

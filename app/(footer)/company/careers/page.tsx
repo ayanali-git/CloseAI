@@ -43,7 +43,7 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="py-12 sm:py-20 w-full max-w-5xl mx-auto min-w-0 select-none">
+    <div className="py-12 sm:py-20 w-full min-w-0 select-none">
       {/* 1. HERO SECTION */}
       <section className="max-w-3xl mx-auto text-center mb-16 sm:mb-24">
         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-4">
