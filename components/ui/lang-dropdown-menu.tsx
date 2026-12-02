@@ -281,9 +281,9 @@ export function LangDropdownMenu({
 
             {/* Bottom-anchored Container overlapping the trigger button */}
             {(() => {
-              const UPPER_GAP = 10;
-              const MIDDLE_GAP = 10;
-              const SEARCHBAR_HEIGHT = 48;
+              const UPPER_GAP = 5;
+              const MIDDLE_GAP = 5;
+              const SEARCHBAR_HEIGHT = 50;
               const bottomOffset = triggerRect
                 ? Math.max(20, Math.round(window.innerHeight - triggerRect.bottom - (SEARCHBAR_HEIGHT - triggerRect.height) / 2))
                 : 20;

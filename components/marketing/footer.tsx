@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
 import { Globe, ArrowUpRight, Copy, Copyright } from "lucide-react";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
@@ -9,13 +11,35 @@ import { useAuth } from "@/hooks/use-auth";
 
 export function Footer() {
   const { user } = useAuth();
+  const [showFooterBorder, setShowFooterBorder] = useState(false);
+
+  useEffect(() => {
+    const update = () => {
+      const root = document.documentElement;
+      setShowFooterBorder(root.scrollHeight - root.clientHeight - window.scrollY > 1);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
-    <footer className="w-full bg-background text-foreground pt-10 pb-5 select-none">
+    <footer className="w-full bg-background text-foreground pb-5 select-none">
       <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
-        {/* Multi-Tier 5-Column Links Grid matching */}
-        <div className="footer-group grid grid-cols-2 md:grid-cols-3 lg:flex lg:justify-between gap-8 pb-16 border-b border-border/80">
-          {/* Column 1: Research & Latest Advancements */}
-          <div className="space-y-8">
+        <div
+          className={cn(
+            "footer-group grid w-full grid-cols-2 gap-x-4 gap-y-8 border-y border-b-border/80 pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
+            showFooterBorder ? "border-t-border/80" : "border-t-transparent"
+          )}
+        >
+          <div className="min-w-0 max-w-full space-y-8">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Research
@@ -87,10 +111,32 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-          </div>
 
-          {/* Column 2: Products & API Platform */}
-          <div className="space-y-8">
+            <div className="space-y-3">
+              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+                Safety
+              </h4>
+              <ul className="space-y-2.5 text-base">
+                <li>
+                  <Link
+                    href="/research/safety"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Security & Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/research/safety"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Trust & Transparency
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="min-w-0 max-w-full space-y-8 justify-self-end lg:justify-self-center">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Products
@@ -182,10 +228,27 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-          </div>
 
-          {/* Column 3: Business & Developers */}
-          <div className="space-y-8">
+            <div className="space-y-3">
+              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+                Support
+              </h4>
+              <ul className="space-y-2.5 text-base">
+                <li>
+                  <Link
+                    href="/support/help"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    <span>Help Center</span>
+                    <AnimatedArrowUpRight className="w-5 h-5 stroke-[2]" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Business
@@ -280,9 +343,7 @@ export function Footer() {
               </ul>
             </div>
           </div>
-
-          {/* Column 4: Company, More & Support */}
-          <div className="space-y-8">
+          <div className="min-w-0 max-w-full space-y-8 justify-self-end">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Company
@@ -363,51 +424,6 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-          </div>
-
-          {/* Column 5: Safety, Terms & Policies */}
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
-                Safety
-              </h4>
-              <ul className="space-y-2.5 text-base">
-                <li>
-                  <Link
-                    href="/research/safety"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Safety Approach
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research/safety"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>Deployment Safety</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research/safety"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Security & Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research/safety"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Trust & Transparency
-                  </Link>
-                </li>
-              </ul>
-            </div>
 
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
@@ -432,32 +448,12 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-
-            <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
-                Support
-              </h4>
-              <ul className="space-y-2.5 text-base">
-                <li>
-                  <Link
-                    href="/support/help"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>Help Center</span>
-                    <AnimatedArrowUpRight className="w-5 h-5 stroke-[2]" />
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
         </div>
 
-        {/* Bottom Bar: Copyright, Center Language, & Social Links (Single divider above) */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-base text-muted-foreground">
+        <div className="pt-8 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] text-base text-muted-foreground">
           {/* Left: Social Links with ArrowUpRight Icons */}
-          <div className="footer-group flex flex-wrap text-base items-center justify-center md:justify-start gap-x-5 gap-y-2">
+          <div className="footer-group grid grid-cols-[repeat(2,auto)] items-center justify-between gap-x-2 gap-y-2 text-base min-[360px]:grid-cols-[repeat(4,auto)] min-[460px]:flex min-[460px]:flex-wrap lg:justify-start lg:gap-x-5">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
@@ -498,14 +494,13 @@ export function Footer() {
               href="https://linktr.ee/ayanali_tree"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              className="col-span-full justify-self-center text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <span>Linktree</span>
               <AnimatedArrowUpRight className="w-5 h-5 stroke-[2]" />
             </a>
           </div>
-          {/* Left: Brand & Copyright */}
-          <div className="flex flex-wrap items-center justify-center text-base md:justify-start gap-x-1 text-center md:text-left">
+          <div className="flex items-center justify-center gap-x-1 text-center">
             <Copyright className="w-4 h-4 mt-0.5" />
             <span className="text-muted-foreground">
               2026 CloseAI. All rights reserved.
@@ -513,7 +508,7 @@ export function Footer() {
           </div>
 
           {/* Right: Language Switcher */}
-          <div className="flex items-center justify-center">
+          <div className="justify-self-center lg:justify-self-end">
             <LangDropdownMenu />
           </div>
         </div>

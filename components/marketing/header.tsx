@@ -1847,7 +1847,7 @@ export function MarketingHeader() {
             <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 grow shrink-0 flex flex-col">
               {mobileSubMenu === null ? (
                 /* LEVEL 1: MAIN NAVIGATION LIST (Image 3) */
-                <div className="grow shrink-0 py-6 border-b border-border/80 flex flex-col justify-between">
+                <div className="grow shrink-0 py-6 flex flex-col justify-between">
                 <div className="space-y-4 pt-2 nav-dropdown-group">
                   <button
                     onClick={() => setMobileSubMenu("research")}
@@ -1946,7 +1946,7 @@ export function MarketingHeader() {
               </div>
             ) : (
               /* LEVEL 2: CATEGORY SUBMENU (Image 5) */
-              <div className="grow shrink-0 py-6 border-b border-border/80 flex flex-col justify-between">
+              <div className="grow shrink-0 py-6 flex flex-col justify-between">
                 <div className="space-y-6">
                   {/* Top Back Navigation Button */}
                   <button
