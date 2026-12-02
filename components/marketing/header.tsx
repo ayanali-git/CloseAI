@@ -1835,7 +1835,7 @@ export function MarketingHeader() {
         {/* ---------------------------------------------------------------- */}
         {mobileNavOpen && (
           <div
-            className="xl:hidden fixed inset-y-0 left-0 top-14 bg-background border-b border-border px-6 sm:px-8 py-6 flex flex-col justify-between overflow-y-auto overscroll-contain scrollbar-none z-50 select-none"
+            className="xl:hidden fixed inset-y-0 left-0 top-14 bg-background flex flex-col overflow-y-auto overscroll-contain scrollbar-none z-50 select-none"
             style={{
               right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
               width:
@@ -1844,9 +1844,10 @@ export function MarketingHeader() {
                   : "100%",
             }}
           >
-            {mobileSubMenu === null ? (
-              /* LEVEL 1: MAIN NAVIGATION LIST (Image 3) */
-              <div className="flex flex-col justify-between h-full">
+            <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 grow shrink-0 flex flex-col">
+              {mobileSubMenu === null ? (
+                /* LEVEL 1: MAIN NAVIGATION LIST (Image 3) */
+                <div className="grow shrink-0 py-6 border-b border-border/80 flex flex-col justify-between">
                 <div className="space-y-4 pt-2 nav-dropdown-group">
                   <button
                     onClick={() => setMobileSubMenu("research")}
@@ -1945,7 +1946,7 @@ export function MarketingHeader() {
               </div>
             ) : (
               /* LEVEL 2: CATEGORY SUBMENU (Image 5) */
-              <div className="flex flex-col h-full justify-between">
+              <div className="grow shrink-0 py-6 border-b border-border/80 flex flex-col justify-between">
                 <div className="space-y-6">
                   {/* Top Back Navigation Button */}
                   <button
@@ -2358,6 +2359,7 @@ export function MarketingHeader() {
                 </div>
               </div>
             )}
+            </div>
           </div>
         )}
       </header>

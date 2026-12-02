@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="w-full bg-background text-foreground pt-10 pb-5 select-none">
       <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
         {/* Multi-Tier 5-Column Links Grid matching */}
-        <div className="footer-group grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-12 pb-16 border-b border-border/80">
+        <div className="footer-group grid grid-cols-2 md:grid-cols-3 lg:flex lg:justify-between gap-8 pb-16 border-b border-border/80">
           {/* Column 1: Research & Latest Advancements */}
           <div className="space-y-8">
             <div className="space-y-3">
@@ -456,8 +456,8 @@ export function Footer() {
 
         {/* Bottom Bar: Copyright, Center Language, & Social Links (Single divider above) */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-base text-muted-foreground">
-          {/* Center: Social Links with ArrowUpRight Icons */}
-          <div className="footer-group flex flex-wrap text-base items-center justify-center md:justify-end gap-x-5 gap-y-2">
+          {/* Left: Social Links with ArrowUpRight Icons */}
+          <div className="footer-group flex flex-wrap text-base items-center justify-center md:justify-start gap-x-5 gap-y-2">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"

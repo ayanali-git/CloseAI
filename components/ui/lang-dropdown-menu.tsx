@@ -2,12 +2,10 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Globe, X, Check } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
-import { SWIPE_SETTLE, useMobilePanelLayout, useSwipeDismiss } from "@/lib/touch";
 import languagesData from "@/data/languages.json";
 import {
   getLanguagePref,
@@ -99,9 +97,6 @@ export function LangDropdownMenu({
 
   const isControlledOpen = controlledOpen !== undefined;
   const isOpen = isControlledOpen ? controlledOpen : internalOpen;
-  const isMobile = useMobilePanelLayout();
-  const reduceMotion = useReducedMotion();
-  const panelRef = React.useRef<HTMLDivElement>(null);
 
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const [triggerRect, setTriggerRect] = React.useState<{
@@ -136,15 +131,6 @@ export function LangDropdownMenu({
     },
     [isControlledOpen, setControlledOpen]
   );
-
-  const { offset, backdropOpacity, bind } = useSwipeDismiss({
-    direction: "down",
-    enabled: isOpen && isMobile,
-    panelRef,
-    onRelease: ({ shouldDismiss }) => {
-      if (shouldDismiss) handleOpenChange(false);
-    },
-  });
 
   // Sync language with preferences and listen for updates; default to "en-IN"
   React.useEffect(() => {
@@ -285,13 +271,11 @@ export function LangDropdownMenu({
       {trigger}
 
       {mounted &&
+        isOpen &&
         createPortal(
-          <AnimatePresence>
-          {isOpen && (
-          <div key="language-picker" className="fixed inset-0 z-[100] select-none">
-            <motion.div
+          <div className="fixed inset-0 z-[100] select-none">
+            <div
               className="fixed inset-0 bg-background/80 cursor-default"
-              style={{ opacity: isMobile ? backdropOpacity : 1 }}
               onClick={() => handleOpenChange(false)}
             />
 
@@ -309,56 +293,44 @@ export function LangDropdownMenu({
 
               return (
                 <div
-                  className="fixed z-[100] flex flex-col items-center pointer-events-none px-4 max-xl:overflow-hidden"
+                  className="fixed inset-x-0 z-[100] pointer-events-none"
                   style={{
                     bottom: `${bottomOffset}px`,
-                    left: triggerRect
-                      ? `${Math.round(triggerRect.left + triggerRect.width / 2)}px`
-                      : "50%",
-                    transform: "translateX(-50%)",
-                    width: "100%",
-                    maxWidth: "380px",
+                    paddingRight: "var(--scrollbar-compensation, 0px)",
                   }}
                 >
-                  <motion.div
-                    ref={panelRef}
-                    initial={isMobile && !reduceMotion ? { y: "100%" } : false}
-                    animate={{ y: "0%" }}
-                    exit={{ y: isMobile ? "100%" : "0%" }}
-                    transition={isMobile && !reduceMotion ? SWIPE_SETTLE : { duration: 0 }}
-                    className="w-full flex flex-col pointer-events-auto"
-                    style={{ gap: `${MIDDLE_GAP}px`, y: offset }}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Select language"
-                  >
-                    {/* Top Box: Languages List Card */}
+                  <div className="max-w-[1500px] mx-auto px-6 sm:px-8 flex justify-center md:justify-end">
                     <div
-                      className={cn(
-                        "flex flex-col rounded-3xl overflow-hidden",
-                        "bg-white border border-border/80 dark:border-none",
-                        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
-                        
-                      )}
-                      style={{
-                        height: `${maxTopBoxHeight}px`,
-                        maxHeight: `${maxTopBoxHeight}px`,
-                      }}
+                      className="w-full max-w-[348px] flex flex-col pointer-events-auto"
+                      style={{ gap: `${MIDDLE_GAP}px` }}
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label="Select language"
                     >
-                  {/* Header */}
-                  <div
-                    {...bind}
-                    className={cn(
-                      "relative flex items-center justify-between px-5 py-4 border-b shrink-0 transition-colors duration-200 max-xl:touch-none max-xl:cursor-grab max-xl:active:cursor-grabbing",
-                      isListScrolled
-                        ? "border-border/80 dark:border-white/10"
-                        : "border-transparent"
-                    )}
-                  >
-                    <div aria-hidden="true" className="absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground xl:hidden" />
-                    <h2 className="text-xl font-semibold text-foreground">
-                      Select language
-                    </h2>
+                      {/* Top Box: Languages List Card */}
+                      <div
+                        className={cn(
+                          "flex flex-col rounded-3xl overflow-hidden",
+                          "bg-white border border-border/80 dark:border-none",
+                          isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
+                        )}
+                        style={{
+                          height: `${maxTopBoxHeight}px`,
+                          maxHeight: `${maxTopBoxHeight}px`,
+                        }}
+                      >
+                        {/* Header */}
+                        <div
+                          className={cn(
+                            "flex items-center justify-between px-5 py-4 border-b shrink-0 transition-colors duration-200",
+                            isListScrolled
+                              ? "border-border/80 dark:border-white/10"
+                              : "border-transparent"
+                          )}
+                        >
+                          <h2 className="text-xl font-semibold text-foreground">
+                            Select language
+                          </h2>
                     <button
                       type="button"
                       onClick={() => handleOpenChange(false)}
@@ -487,13 +459,12 @@ export function LangDropdownMenu({
                     className="w-full px-4 py-3 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
                   />
                 </div>
-              </motion.div>
-            </div>
-          );
-        })()}
-          </div>
-          )}
-          </AnimatePresence>,
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>,
           document.body
         )}
     </>
