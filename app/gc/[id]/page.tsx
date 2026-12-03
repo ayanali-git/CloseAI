@@ -626,7 +626,7 @@ export default function GuestChatSessionPage() {
               </Tooltip>
 
               {/* New chat button — small screen devices only */}
-              {/* <Tooltip>
+              <Tooltip>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
@@ -651,16 +651,16 @@ export default function GuestChatSessionPage() {
                 >
                   New Chat
                 </TooltipContent>
-              </Tooltip> */}
+              </Tooltip>
             </div>
           </div>
 
           {/* Center Brand Text — properly centered on small screens */}
-          {/* <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
+          <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
             <span className="bg-background rounded-full h-10 px-4 flex items-center justify-center font-medium text-2xl tracking-tight text-foreground select-none">
-              CloseAI
+              <span className="leading-none -translate-y-px supports-[text-box:trim-both_cap_alphabetic]:translate-y-0 [text-box:trim-both_cap_alphabetic]">CloseAI</span>
             </span>
-          </div> */}
+          </div>
 
             {/* CloseAI with ChevronDown and Popover — small screen devices only (xl:hidden) */}
             {/* <div className="xl:hidden group -ml-1">
@@ -732,13 +732,13 @@ export default function GuestChatSessionPage() {
           {/* Right area */}
           <div className="flex items-center pointer-events-auto pr-3 sm:pr-0">
             <div className="flex items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => handleOpenLogin()}
                 className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none shrink-0"
               >
                 Sign up for free
-              </button>
+              </button> */}
 
               <button
                 type="button"

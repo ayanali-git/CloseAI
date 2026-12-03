@@ -343,22 +343,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     isWelcomeScreen || pathname === "/c" || pathname === "/gc"
   );
 
-  const [isMobileScreen, setIsMobileScreen] = useState(() => {
-    if (typeof window !== "undefined") {
-      return window.innerWidth < 640;
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobileScreen(window.innerWidth < 640);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
   useEffect(() => {
     if (typeof window !== "undefined") {
       const checkTemp = () => {
@@ -430,11 +414,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     ((message || "").includes("\n") && (message || "").trim().length >= 80) ||
     isFullyExpanded;
 
-  // Check if content dynamically requires multiline layout
-  const isGuestMobileTyping = Boolean(
-    isGuest && isMobileScreen && message && message.length > 0
-  );
-
   const isTextMultiLine = Boolean(
     message && (message.includes("\n") || isMultiLine)
   );
@@ -442,8 +421,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   const isExpandedLayout =
     isFullyExpanded ||
     uploadedFiles.length > 0 ||
-    isTextMultiLine ||
-    isGuestMobileTyping;
+    isTextMultiLine;
 
   // Dynamic max height based on viewport
   const getDynamicMaxHeight = useCallback(() => {
@@ -1106,13 +1084,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           "focus-within:text-foreground dark:focus-within:text-foreground",
           isExpandedLayout
             ? "rounded-[25px] sm:rounded-3xl"
-            : isGuest
-            ? "rounded-[25px]"
             : "rounded-[25px] sm:rounded-[25px]",
           isExpandedLayout
             ? "pt-2.5 px-3 pb-2.5 sm:pt-3 sm:px-3 sm:pb-3"
-            : isGuest
-            ? "px-1 py-1 min-h-[50px] flex items-center"
             : "pt-2.5 px-3 pb-2.5 sm:px-1 sm:py-1 sm:min-h-[50px] sm:flex sm:items-center",
           isDragActive && "ring-2 ring-primary border-primary"
         )}
@@ -1273,54 +1247,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
               </div>
             </div>
           </div>
-        ) : isGuest ? (
-          /* Single-line Layout for Guests: 1 row rounded-full */
-          <div className="flex items-center gap-1 sm:gap-x-2 w-full">
-            <div className="flex items-center shrink-0 pl-0.5 sm:pl-1">
-              {renderPlusButton()}
-              {renderSmallScreenThinkGroup()}
-            </div>
-
-            <div
-              className="flex-1 min-w-0 px-1 sm:px-0 flex items-center cursor-text"
-              onClick={() => textareaRef.current?.focus()}
-            >
-              <textarea
-                ref={textareaRef}
-                autoFocus={autoFocus}
-                value={message}
-                onChange={(e) => {
-                  cursorPositionRef.current = e.target.selectionEnd;
-                  const val = e.target.value;
-                  onMessageChange(val);
-                  if (val.includes("\n") || e.target.scrollHeight > 38) {
-                    setIsMultiLine(true);
-                  }
-                }}
-                onSelect={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
-                onClick={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
-                onKeyUp={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
-                onKeyDown={handleKeyDown}
-                onPaste={handlePaste}
-                placeholder={placeholder}
-                rows={1}
-                disabled={isTyping || isUploading}
-                className="w-full min-w-0 bg-transparent border-0 px-0.5 sm:px-1 py-0 text-[16px] sm:text-[16.5px] placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-0 resize-none h-[26px] leading-[26px] overflow-hidden scrollbar-none select-text"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-2 shrink-0 pr-0.5 sm:pr-1">
-              {renderRightActions()}
-            </div>
-          </div>
         ) : (
-          /* Authenticated Users: 2-row layout on small screens, 1-row rounded-full on desktop */
+          /* 2-row layout on small screens, 1-row rounded-full on desktop */
           <div className="grid grid-cols-2 gap-y-1.5 w-full sm:flex sm:items-center sm:gap-1 sm:gap-x-2">
             <div className="col-start-1 row-start-2 flex items-center justify-self-start pl-0.5 sm:pl-1 sm:order-1 sm:shrink-0">
               {renderPlusButton()}

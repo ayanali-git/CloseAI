@@ -356,10 +356,10 @@ export default function PublicSharedChatPage() {
       <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
         <div
           className={cn(
-            "flex items-center gap-2 sm:gap-2.5 min-w-0 pointer-events-auto ml-3 mr-3 sm:ml-0.5 h-10 px-3 bg-background border select-none",
+            "flex items-center gap-2 sm:gap-2.5 min-w-0 pointer-events-auto ml-3 mr-3 sm:ml-0.5 h-10 px-3 bg-background rounded-full border select-none",
             isGuest
-              ? "rounded-full border-border/80 dark:border-none"
-              : "rounded-sm border-border/80 dark:border-none"
+              ? "border-border/80 dark:border-none"
+              : "border-border/80 dark:border-none"
           )}
         >
           <Link
