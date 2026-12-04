@@ -71,12 +71,9 @@ export default function CareersPage() {
           >
             <Link
               href="/company/careers/open-roles"
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2"
             >
               <span>Open roles</span>
-              <AnimatedArrowUpRight size={20} />
             </Link>
           </Button>
         </div>
@@ -319,7 +316,7 @@ export default function CareersPage() {
               >
                 <Link href="/research/overview">
                   <span>Explore research</span>
-                  <AnimatedArrow size={16} />
+                  <AnimatedArrow size={20} />
                 </Link>
               </Button>
             </div>
@@ -365,7 +362,7 @@ export default function CareersPage() {
               >
                 <Link href="/research/safety">
                   <span>Explore safety</span>
-                  <AnimatedArrow size={16} />
+                  <AnimatedArrow size={20} />
                 </Link>
               </Button>
             </div>
@@ -380,7 +377,7 @@ export default function CareersPage() {
             Life at CloseAI
           </h2>
           <Link
-            href="/company/blog"
+            href="/company/blogs"
             className="group inline-flex items-center text-base font-semibold text-foreground tracking-tight"
           >
             <span>View all</span>
@@ -479,7 +476,6 @@ export default function CareersPage() {
               className="inline-flex items-center justify-center gap-2"
             >
               <span>Open roles</span>
-              {/* <AnimatedArrowUpRight size={20} /> */}
             </Link>
           </Button>
         </div>

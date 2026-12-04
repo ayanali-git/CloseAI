@@ -71,7 +71,7 @@ function SharedHeaderTitleMarquee({
       <div className={cn(sharedHeaderTitleClassName, "flex items-center overflow-hidden")}>
         <div
           style={{ width: "var(--shared-title-w, 180px)" }}
-          className="h-4 rounded-md bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
+          className="h-4 rounded-sm bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
         />
       </div>
     );

@@ -1,0 +1,456 @@
+'use client';
+
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { withSearchSelections } from '@/lib/url';
+import { useAuth } from '@/hooks/use-auth';
+import { AnimatedChevronDown } from '@/components/ui/animated';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
+import { posts, displayDate, coverUrl, topics, years, toCategorySlug, categoryFromSlug } from './posts';
+
+const categories = ['All', ...topics];
+const filterGroups = { Topic: topics, Year: years };
+type Filters = Record<keyof typeof filterGroups, string[]>;
+type Post = (typeof posts)[number];
+
+const focusRingClass =
+  'outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors [@media(hover:hover)]:hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base ${focusRingClass}`;
+const panelClass = 'z-30 select-none rounded-xl !border !border-border/80 !bg-background backdrop-blur-none dark:!border-white/10';
+const pageSize = 9;
+const checkboxClass =
+  'shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none';
+const radioClass =
+  'shrink-0 border-muted-foreground bg-background text-foreground transition-[border-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-background data-[state=checked]:text-foreground motion-reduce:transition-none';
+const optionClass =
+  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm [@media(hover:hover)]:hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
+
+function parseParamList(value: string | string[] | undefined) {
+  return [value]
+    .flat()
+    .flatMap(item => (item ? item.split(',') : []))
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
+function BlogCover({ title, wide = false }: { title: string; wide?: boolean }) {
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
+
+  return (
+    <div className={cn('relative overflow-hidden rounded-sm bg-secondary', wide ? 'aspect-video sm:aspect-[20/9]' : 'aspect-square')}>
+      {status === 'loading' && <Skeleton aria-hidden="true" className="absolute inset-0" />}
+      <Image
+        unoptimized
+        src={coverUrl(title)}
+        alt=""
+        width={wide ? 1440 : 512}
+        height={wide ? 648 : 512}
+        onLoad={() => setStatus('loaded')}
+        onError={() => setStatus('failed')}
+        className={cn(
+          'h-full w-full object-cover motion-safe:transition-[opacity,transform] motion-safe:duration-300',
+          status === 'loaded' ? 'opacity-100' : 'opacity-0',
+          !wide && 'motion-safe:group-hover:scale-[1.025]'
+        )}
+      />
+    </div>
+  );
+}
+
+function BlogPostView({ post }: { post: Post }) {
+  const { user } = useAuth();
+  const isGuest = !user;
+
+  return (
+    <div className="w-full min-w-0 py-12 text-foreground sm:py-20">
+      <article>
+        <div className="mx-auto max-w-3xl">
+          <div className="flex gap-3 text-sm">
+            <span>{post.category}</span>
+            <time className="text-muted-foreground" dateTime={post.date}>
+              {displayDate(post.date)}
+            </time>
+          </div>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">{post.title}</h1>
+          <p className="mt-6 text-xl leading-relaxed">{post.intro}</p>
+        </div>
+        <div className="my-8 w-full sm:my-12">
+          <BlogCover key={post.slug} title={post.title} wide />
+        </div>
+        <div className="mx-auto max-w-3xl">
+          <p className="text-lg leading-relaxed">{post.body}</p>
+        </div>
+      </article>
+      <section
+        aria-label="Post details"
+        className="mt-20 rounded-sm bg-card border border-border/80 dark:border-none p-10 sm:p-20 flex flex-col items-center"
+      >
+        <div className="mx-auto max-w-3xl">
+          <div className="flex flex-wrap gap-2">
+            {topics.map(topic => (
+              <Link
+                key={topic}
+                href={`/company/blogs/${toCategorySlug(topic)}`}
+                className={cn(
+                  'inline-flex items-center rounded-full px-3.5 py-1.5 text-md font-normal text-muted-foreground transition-colors [@media(hover:hover)]:hover:bg-secondary',
+                  focusRingClass,
+                  isGuest
+                    ? 'dark:bg-[#303030] dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:focus-visible:ring-offset-[#303030]'
+                    : 'dark:bg-[#101010] dark:hover:bg-[#202020] dark:active:bg-[#202020] dark:focus-visible:ring-offset-[#101010]'
+                )}
+              >
+                {topic}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-8 sm:mt-10">
+            <p className="text-md text-muted-foreground">Author</p>
+            <p className="mt-2 text-md font-normal text-foreground">CloseAI Team</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function BlogsIndexView({
+  category,
+  searchParams,
+}: {
+  category?: string;
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const router = useRouter();
+  const rawTopics = parseParamList(searchParams.topic);
+  const rawYears = parseParamList(searchParams.year);
+  const filters: Filters = {
+    Topic: topics.filter(topic => rawTopics.includes(toCategorySlug(topic)) || rawTopics.includes(topic)),
+    Year: years.filter(year => rawYears.includes(year)),
+  };
+  const [draft, setDraft] = useState<Filters>(filters);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const sort = searchParams.sort === 'oldest' ? 'oldest' : 'newest';
+  const [sortOpen, setSortOpen] = useState(false);
+  const openedByPointer = useRef(false);
+  const categoryRow = useRef<HTMLDivElement>(null);
+  const controlsRow = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const [controlsWidth, setControlsWidth] = useState<number>();
+
+  useEffect(() => {
+    const row = categoryRow.current;
+    if (!row) return;
+    function updateEdges() {
+      if (!row) return;
+      setEdges({
+        left: row.scrollLeft > 6,
+        right: row.scrollLeft + row.clientWidth < row.scrollWidth - 7,
+      });
+    }
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(row);
+    if (row.firstElementChild) observer.observe(row.firstElementChild);
+    row.addEventListener('scroll', updateEdges, { passive: true });
+    return () => {
+      observer.disconnect();
+      row.removeEventListener('scroll', updateEdges);
+    };
+  }, []);
+
+  useEffect(() => {
+    const row = controlsRow.current;
+    if (!row) return;
+    const updateWidth = () => setControlsWidth(row.getBoundingClientRect().width);
+    updateWidth();
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const row = categoryRow.current;
+    if (!row) return;
+    const active = row.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    const left = active.offsetLeft - 6;
+    const right = active.offsetLeft + active.offsetWidth + 6;
+    if (left < row.scrollLeft) {
+      row.scrollLeft = left;
+    } else if (right > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = right - row.clientWidth;
+    }
+  }, [category, filters.Topic.length]);
+
+  const [limit, setLimit] = useState(pageSize);
+  useEffect(() => { setLimit(pageSize); }, [category, searchParams.topic, searchParams.year, sort]);
+
+  function applyFilters(next: Filters) {
+    const topicSlugs = next.Topic.map(toCategorySlug);
+    const targetPath = topicSlugs.length ? '/company/blogs' : undefined;
+    router.push(withSearchSelections({ topic: topicSlugs, year: next.Year }, targetPath), { scroll: false });
+  }
+
+  function categoryHref(item: string) {
+    const queryParams = new URLSearchParams();
+    if (filters.Year.length) queryParams.set('year', filters.Year.join(','));
+    if (searchParams.sort === 'oldest' || searchParams.sort === 'newest') {
+      queryParams.set('sort', String(searchParams.sort));
+    }
+    const query = queryParams.toString();
+    const base = item === 'All' ? '/company/blogs' : `/company/blogs/${toCategorySlug(item)}`;
+    return query ? `${base}?${query}` : base;
+  }
+
+  function handlePopoverAutoFocus(event: Event) {
+    if (!openedByPointer.current) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  const popoverWidthStyle = controlsWidth ? { width: controlsWidth } : undefined;
+
+  const matching = posts
+    .filter(
+      post =>
+        (!category || post.category === category) &&
+        (!filters.Topic.length || filters.Topic.includes(post.category)) &&
+        (!filters.Year.length || filters.Year.includes(post.date.slice(0, 4)))
+    )
+    .sort((a, b) => (sort === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+
+  return (
+    <div className="w-full min-w-0 py-12 text-foreground sm:py-20">
+      <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Blogs</h1>
+      <div className="mt-6 grid grid-cols-1 items-center gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative min-w-0">
+          <div ref={categoryRow} className="no-scrollbar -mx-1.5 -my-1.5 overflow-x-auto px-1.5 py-1.5">
+            <nav aria-label="Blog categories" className="flex w-max items-center gap-1.5">
+              {categories.map(item => {
+                const isActive = category ? item === category : item === 'All' && !filters.Topic.length;
+                return (
+                  <Link
+                    key={item}
+                    href={categoryHref(item)}
+                    scroll={false}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-normal transition-colors sm:text-base',
+                      focusRingClass,
+                      isActive
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary active:text-foreground'
+                    )}
+                  >
+                    {item}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+          {edges.left && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-y-1.5 -left-1.5 w-[34px]"
+              style={{ background: 'linear-gradient(to right, hsl(var(--background)) 6px, transparent)' }}
+            />
+          )}
+          {edges.right && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-y-1.5 -right-1.5 w-[34px]"
+              style={{ background: 'linear-gradient(to left, hsl(var(--background)) 6px, transparent)' }}
+            />
+          )}
+        </div>
+        <div ref={controlsRow} className="grid grid-cols-2 gap-3 sm:col-start-2 lg:col-start-3">
+          <Popover
+            open={filterOpen}
+            onOpenChange={open => {
+              if (open) setDraft(filters);
+              setFilterOpen(open);
+            }}
+          >
+            <PopoverTrigger asChild>
+              <button
+                className={triggerClass}
+                type="button"
+                onPointerDown={() => {
+                  openedByPointer.current = true;
+                }}
+                onKeyDown={() => {
+                  openedByPointer.current = false;
+                }}
+              >
+                Filter
+                <AnimatedChevronDown
+                  open={filterOpen}
+                  disableHover
+                  size={20}
+                  className="shrink-0 text-muted-foreground group-hover:text-foreground"
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label="Filter blogs"
+              align="start"
+              sideOffset={8}
+              collisionPadding={12}
+              onOpenAutoFocus={handlePopoverAutoFocus}
+              style={popoverWidthStyle}
+              className={`${panelClass} w-[min(26rem,calc(100vw-3rem))] p-3`}
+            >
+              <form
+                onSubmit={event => {
+                  event.preventDefault();
+                  applyFilters(draft);
+                  setFilterOpen(false);
+                }}
+              >
+                <div className="grid grid-cols-2">
+                  {(Object.keys(filterGroups) as (keyof Filters)[]).map((group, index) => (
+                    <div
+                      key={group}
+                      className={
+                        index === 0
+                          ? 'min-w-0 pr-3'
+                          : 'min-w-0 border-l border-border/80 pl-3'
+                      }
+                    >
+                      <fieldset className="min-w-0">
+                        <legend className="px-2 pb-1 text-sm text-muted-foreground">{group}</legend>
+                        <div className="max-h-52 overflow-y-auto">
+                          {filterGroups[group].map(option => (
+                            <label key={option} className={optionClass}>
+                              <Checkbox
+                                className={checkboxClass}
+                                aria-label={option}
+                                checked={draft[group].includes(option)}
+                                onCheckedChange={checked => {
+                                  setDraft(previous => ({
+                                    ...previous,
+                                    [group]:
+                                      checked === true
+                                        ? [...previous[group], option]
+                                        : previous[group].filter(value => value !== option),
+                                  }));
+                                }}
+                              />
+                              {option}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 flex justify-end gap-2 border-t border-border/80 pt-3">
+                  <Button type="button" variant="ghost" className="rounded-full text-sm font-normal" onClick={() => setFilterOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" className="rounded-full bg-foreground text-sm font-normal text-background">
+                    Apply
+                  </Button>
+                </div>
+              </form>
+            </PopoverContent>
+          </Popover>
+          <Popover open={sortOpen} onOpenChange={setSortOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                className={triggerClass}
+                onPointerDown={() => {
+                  openedByPointer.current = true;
+                }}
+                onKeyDown={() => {
+                  openedByPointer.current = false;
+                }}
+              >
+                Sort
+                <AnimatedChevronDown
+                  open={sortOpen}
+                  disableHover
+                  size={20}
+                  className="shrink-0 text-muted-foreground group-hover:text-foreground"
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              aria-label="Sort blogs"
+              align="end"
+              sideOffset={8}
+              collisionPadding={12}
+              onOpenAutoFocus={handlePopoverAutoFocus}
+              style={popoverWidthStyle}
+              className={`${panelClass} w-[min(26rem,calc(100vw-3rem))] p-1.5`}
+            >
+              <RadioGroup
+                aria-label="Sort order"
+                className="gap-0"
+                value={sort}
+                onValueChange={value => router.push(withSearchSelections({ sort: [value] }), { scroll: false })}
+              >
+                {['Newest', 'Oldest'].map(label => (
+                  <label key={label} className={optionClass}>
+                    <RadioGroupItem aria-label={label} value={label.toLowerCase()} className={radioClass} />
+                    {label}
+                  </label>
+                ))}
+              </RadioGroup>
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
+      <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-y-16">
+        {matching.slice(0, limit).map(post => (
+          <article key={post.slug}>
+            <Link href={`/company/blogs/${post.slug}`} className="group block rounded-sm">
+              <BlogCover key={sort} title={post.title} />
+              <h2 className="mt-4 text-xl font-semibold leading-snug tracking-tight">{post.title}</h2>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+                <span className="font-medium">{post.category}</span>
+                <time className="text-muted-foreground" dateTime={post.date}>
+                  {displayDate(post.date)}
+                </time>
+              </div>
+            </Link>
+          </article>
+        ))}
+      </div>
+      {!matching.length && <p className="mt-10 text-muted-foreground">No blogs match these filters.</p>}
+      {limit < matching.length && (
+        <div className="mt-12 text-center">
+          <Button
+            className="rounded-full bg-foreground text-background"
+            onClick={() => setLimit(count => count + (count === pageSize ? pageSize : 3))}
+          >
+            Load more
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function BlogsPage({
+  params,
+  searchParams,
+}: {
+  params?: { slug?: string };
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const slug = params?.slug;
+  const post = slug ? posts.find(item => item.slug === slug) : undefined;
+  if (post) return <BlogPostView post={post} />;
+
+  const category = slug ? categoryFromSlug(slug) : undefined;
+  return <BlogsIndexView category={category} searchParams={searchParams} />;
+}

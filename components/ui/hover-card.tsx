@@ -95,7 +95,7 @@ const HoverCardContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 w-64 rounded-md border bg-popover p-4 text-popover-foreground outline-none transition-none animate-none duration-0 !transition-none !animate-none !duration-0',
+          'z-50 w-64 rounded-sm border bg-popover p-4 text-popover-foreground outline-none transition-none animate-none duration-0 !transition-none !animate-none !duration-0',
           className
         )}
         style={{ animation: 'none', transition: 'none', ...style }}

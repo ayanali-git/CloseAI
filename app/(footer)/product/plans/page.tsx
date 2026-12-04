@@ -113,14 +113,20 @@ function PlanButton({ name, compact, onClick }: {
     <Button
       type="button"
       onClick={onClick}
-      className={`group gap-1 rounded-full font-medium ${
+      className={`group rounded-full font-medium ${
         name === 'Plus' ? 'plan-plus-btn' : 'bg-foreground text-background'
       } ${
-        compact ? 'h-10 px-2 sm:px-4 text-xs sm:text-sm' : 'h-10 w-full text-base'
+        compact
+          ? 'h-8 w-full px-1.5 text-[11px] sm:h-10 sm:w-auto sm:gap-1 sm:px-4 sm:text-sm'
+          : 'h-10 w-full text-base'
       }`}
     >
       Get {name}
-      <ArrowIcon size={20} aria-hidden="true" className={compact ? 'hidden sm:inline-flex' : ''} />
+      <ArrowIcon
+        size={20}
+        aria-hidden="true"
+        className={compact ? 'ml-0 max-sm:max-h-3 max-sm:max-w-3 sm:ml-1.5' : undefined}
+      />
     </Button>
   );
 }
@@ -196,13 +202,13 @@ export default function PlansPage() {
           <div className="inline-flex items-stretch rounded-full border border-border/80 bg-background gap-1 p-1 text-sm font-medium">
             <Button asChild className="h-10 gap-2 rounded-full bg-foreground px-3 text-sm text-background sm:min-w-[11rem] sm:px-6">
               <a href="#individual-plans" aria-current="page">
-                <UserRound size={16} aria-hidden="true" />
+                <UserRound size={20} aria-hidden="true" />
                 Individual
               </a>
             </Button>
             <Button asChild variant="ghost" className="group h-10 gap-2 rounded-full px-3 text-sm hover:bg-secondary sm:min-w-[11rem] sm:px-6">
               <Link href="/business/enterprise">
-                <UsersRound size={16} aria-hidden="true" className="text-muted-foreground group-hover:text-foreground" />
+                <UsersRound size={20} aria-hidden="true" className="text-muted-foreground group-hover:text-foreground" />
                 Enterprise
               </Link>
             </Button>
@@ -246,7 +252,7 @@ export default function PlansPage() {
               <ul aria-label={`${plan.name} features`} className={`space-y-3 ${index === 0 ? 'mt-6 md:mt-4' : 'mt-4'}`}>
                 {plan.features.map(([, feature]) => (
                   <li key={feature} className="flex items-start gap-3 text-sm leading-5">
-                    <Check size={16} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${plan.name === 'Plus' ? 'plan-plus-icon' : 'text-muted-foreground'}`} aria-hidden="true" />
+                    <Check size={20} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${plan.name === 'Plus' ? 'plan-plus-icon' : 'text-muted-foreground'}`} aria-hidden="true" />
                     {feature}
                   </li>
                 ))}
@@ -263,16 +269,16 @@ export default function PlansPage() {
         <h2 id="comparison-plans" className="mb-8 scroll-mt-20 text-center text-3xl font-semibold tracking-tight sm:mb-12 sm:text-4xl">
           Compare features across plans
         </h2>
-        <div ref={tableWrapperRef} className="relative mx-auto w-full max-w-4xl">
+        <div ref={tableWrapperRef} className="relative w-full">
           <div
             aria-hidden="true"
             style={plusColRect ? { left: plusColRect.left, width: plusColRect.width } : undefined}
-            className="plan-plus-card pointer-events-none absolute inset-y-0 left-[calc(32%+(100%-32%)/3)] w-[calc((100%-32%)/3)] rounded-3xl border sm:left-[calc(37%+(100%-37%)/3)] sm:w-[calc((100%-37%)/3)]"
+            className="plan-plus-card pointer-events-none absolute inset-y-0 left-[calc(28%+(100%-28%)/3)] w-[calc((100%-28%)/3)] rounded-3xl border sm:left-[calc(37%+(100%-37%)/3)] sm:w-[calc((100%-37%)/3)]"
           />
           <div
             aria-hidden="true"
             style={plusColRect ? { left: plusColRect.left, width: plusColRect.width } : undefined}
-            className="pointer-events-none absolute bottom-0 left-[calc(32%+(100%-32%)/3)] z-30 h-6 w-[calc((100%-32%)/3)] sm:left-[calc(37%+(100%-37%)/3)] sm:w-[calc((100%-37%)/3)]"
+            className="pointer-events-none absolute bottom-0 left-[calc(28%+(100%-28%)/3)] z-30 h-6 w-[calc((100%-28%)/3)] sm:left-[calc(37%+(100%-37%)/3)] sm:w-[calc((100%-37%)/3)]"
           >
             <div className="plan-plus-bottom-mask-left absolute bottom-0 left-0 h-6 w-6" />
             <div className="plan-plus-bottom-mask-right absolute bottom-0 right-0 h-6 w-6" />
@@ -281,7 +287,7 @@ export default function PlansPage() {
           </div>
           <table aria-labelledby="comparison-plans" className="relative w-full table-fixed border-separate border-spacing-0 text-sm">
             <colgroup>
-              <col className="w-[32%] sm:w-[37%]" />
+              <col className="w-[28%] sm:w-[37%]" />
               <col span={plans.length} />
             </colgroup>
             <thead className="sticky top-14 z-20">
@@ -290,7 +296,7 @@ export default function PlansPage() {
                 {plans.map((plan) =>
                   plan.name === 'Plus' ? (
                     <th ref={plusThRef} key={plan.name} scope="col" className="bg-background p-0 align-bottom">
-                      <div className="plan-plus-th rounded-t-3xl border-x border-t border-b py-3 text-center sm:py-4">
+                      <div className="plan-plus-th rounded-t-3xl border-x border-t border-b px-1 py-3 text-center sm:px-2 sm:py-4">
                         <span className="mb-2 block text-base font-semibold sm:text-lg">{plan.name}</span>
                         <PlanButton name={plan.name} compact onClick={() => handlePlanClick(plan.name)} />
                       </div>
@@ -299,7 +305,7 @@ export default function PlansPage() {
                     <th
                       key={plan.name}
                       scope="col"
-                      className="border-t border-t-transparent border-b border-b-black/10 dark:border-b-white/10 bg-background py-3 text-center sm:py-4"
+                      className="border-t border-t-transparent border-b border-b-black/10 dark:border-b-white/10 bg-background px-1 py-3 text-center sm:px-2 sm:py-4"
                     >
                       <span className="mb-2 block text-base font-semibold sm:text-lg">{plan.name}</span>
                       <PlanButton name={plan.name} compact onClick={() => handlePlanClick(plan.name)} />
@@ -347,7 +353,7 @@ export default function PlansPage() {
         </div>
       </section>
 
-      <aside aria-label="Pricing notes" className="mx-auto mt-16 space-y-4 text-center text-sm text-muted-foreground italic leading-relaxed sm:mt-20 [&_a:hover]:opacity-90 [&_a]:text-foreground [&_p]:scroll-mt-20">
+      <aside aria-label="Pricing notes" className="mx-auto mt-16 w-full space-y-4 text-center text-sm text-muted-foreground italic leading-relaxed sm:mt-20 [&_a:hover]:opacity-90 [&_a]:text-foreground [&_p]:scroll-mt-20">
         <p id="pricing-note-1">
           *Chat usage is subject to our <Link href="/support/terms">Acceptable policy</Link>. Images have separate daily limits, as shown above.
         </p>

@@ -379,7 +379,7 @@ export function ThinkReasoning({
         <AnimatedChevron
           open={open}
           orientation="right-down"
-          size={18}
+          size={20}
           disableHover
           data-state={open ? "open" : "closed"}
           className="text-muted-foreground group-hover:text-foreground group-data-[state=open]:text-foreground data-[state=open]:text-foreground shrink-0 transition-colors"

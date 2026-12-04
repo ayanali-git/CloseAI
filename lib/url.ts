@@ -1,3 +1,13 @@
+export function withSearchSelections(updates: Record<string, string[]>, pathname?: string) {
+  const url = new URL(window.location.href);
+  if (pathname !== undefined) url.pathname = pathname;
+  for (const [name, values] of Object.entries(updates)) {
+    url.searchParams.delete(name);
+    if (values.length) url.searchParams.set(name, values.join(','));
+  }
+  return url.pathname + url.search + url.hash;
+}
+
 /**
  * Resolves the canonical application base URL reliably across both client and server,
  * handling local development, Vercel deployments, custom domains, and reverse proxies.

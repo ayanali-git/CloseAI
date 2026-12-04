@@ -601,7 +601,7 @@ export function ShareResponseModal({
                     return (
                       <code
                         className={cn(
-                          "px-1.5 py-0.5 rounded-md font-mono text-[15px] font-normal select-text text-foreground",
+                          "px-1.5 py-0.5 rounded-sm font-mono text-[15px] font-normal select-text text-foreground",
                           isGuest
                             ? "bg-white dark:bg-[#303030]"
                             : "bg-white dark:bg-[#101010]"

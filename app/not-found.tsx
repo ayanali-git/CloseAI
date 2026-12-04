@@ -311,9 +311,12 @@ export default function NotFound() {
             
             <Link
               href="/company/contact"
+              target="_blank"
+              rel="noopener noreferrer"
               className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer inline-flex items-center gap-0.5 justify-center text-center leading-none"
             >
               Contact us
+              <AnimatedArrowUpRight size={20} />
             </Link>
           </div>
         </div>

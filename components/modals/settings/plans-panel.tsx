@@ -180,9 +180,9 @@ export function PlansPanel() {
       <div aria-label="Loading plans" aria-busy="true" className="space-y-5 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="h-4 w-14 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+            <div className="h-4 w-14 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/80" />
             <div className="h-6 w-11 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
-            <div className="h-4 w-11 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+            <div className="h-4 w-11 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/60" />
           </div>
           <div className="h-10 w-28 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
         </div>
@@ -199,23 +199,23 @@ export function PlansPanel() {
                     : "border-border/80 bg-transparent dark:border-white/10"
                 }`}
               >
-                <div className="h-5 w-12 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+                <div className="h-5 w-12 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/80" />
                 <div>
-                  <div className="h-6 w-48 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
-                  <div className="mt-2 h-4 w-56 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+                  <div className="h-6 w-48 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/80" />
+                  <div className="mt-2 h-4 w-56 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/60" />
                 </div>
                 <div className="h-10 w-full animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
-                <div className="h-7 w-28 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/80" />
+                <div className="h-7 w-28 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/80" />
                 <div className="space-y-3 py-1">
                   {plan.features.map(([, feature]) => (
                     <div key={feature} className="flex items-center gap-3">
                       <div className="h-4 w-4 shrink-0 animate-pulse rounded-full bg-secondary dark:bg-neutral-800/80" />
-                      <div className="h-4 w-3/4 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/60" />
+                      <div className="h-4 w-3/4 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/60" />
                     </div>
                   ))}
                 </div>
                 <div className="pt-2">
-                  <div className="h-3.5 w-48 animate-pulse rounded-md bg-secondary dark:bg-neutral-800/50" />
+                  <div className="h-3.5 w-48 animate-pulse rounded-sm bg-secondary dark:bg-neutral-800/50" />
                 </div>
               </div>
             );
@@ -300,7 +300,7 @@ export function PlansPanel() {
               <ul aria-label={`${plan.name} features`} className="space-y-3 py-1">
                 {plan.features.map(([Icon, feature]) => (
                   <li key={feature} className="flex items-start gap-3 text-sm leading-5">
-                    <Icon aria-hidden="true" size={17} strokeWidth={1.65} className={`mt-0.5 shrink-0 ${isPlus ? "plan-plus-icon" : "text-muted-foreground"}`} />
+                    <Icon aria-hidden="true" size={20} strokeWidth={1.65} className={`mt-0.5 shrink-0 ${isPlus ? "plan-plus-icon" : "text-muted-foreground"}`} />
                     {feature}
                   </li>
                 ))}

@@ -1088,7 +1088,7 @@ export const AnimatedCheckbox = React.forwardRef<
   const shortOffset = useTransform(
     spring,
     [0, 0.5, 1],
-    [shortLen, shortLen, 0]
+    [shortLen, 0, 0]
   );
   const longOffset = useTransform(spring, [0, 0.5, 1], [longLen, longLen, 0]);
   const checkOpacity = useTransform(spring, [0, 0.15, 1], [0, 1, 1]);

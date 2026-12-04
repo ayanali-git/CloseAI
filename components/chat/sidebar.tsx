@@ -768,7 +768,7 @@ export function Sidebar({
 
       {/* <DropdownMenuItem asChild>
         <Link
-          href="/company/blog"
+          href="/company/blogs"
           className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-normal cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] data-[highlighted]:bg-secondary dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 transition-colors outline-none whitespace-nowrap text-left group"
         >
           <PenLine className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
@@ -928,7 +928,7 @@ export function Sidebar({
           </DropdownMenuItem>
           {/* <DropdownMenuItem asChild>
             <Link
-              href="/company/blog"
+              href="/company/blogs"
               onClick={() => {
                 setAccountMenuOpen(false);
                 if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
@@ -1233,7 +1233,7 @@ export function Sidebar({
               </DropdownMenuItem>
               {/* <DropdownMenuItem asChild>
                 <Link
-                  href="/company/blog"
+                  href="/company/blogs"
                   className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-xl text-base"
                 >
                   <PenLine className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
@@ -1342,7 +1342,7 @@ export function Sidebar({
           </DropdownMenuItem>
           {/* <DropdownMenuItem asChild>
             <Link
-              href="/company/blog"
+              href="/company/blogs"
               onClick={() => {
                 setMobileGuestSettingsMenuOpen(false);
                 if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
@@ -1568,7 +1568,7 @@ export function Sidebar({
           className={cn(
             "absolute -right-[3px] top-0 bottom-0 w-[6px] z-30 transition-colors max-xl:hidden",
             isAuthenticated
-              ? "hover:bg-foreground/15 cursor-ew-resize !cursor-ew-resize"
+              ? "hover:bg-secondary cursor-ew-resize !cursor-ew-resize"
               : "pointer-events-none cursor-default"
           )}
         />
@@ -2180,83 +2180,44 @@ export function Sidebar({
                   "gap-1 xl:gap-0.5"
                 )}
               >
-                {user ? (
-                  <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
-                        onClick={handleOpenSearchModal}
-                      >
-                        <Search className="w-5 h-5" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="bottom"
-                      sideOffset={5}
-                      className="text-base"
-                    >
-                      Search chats
-                    </TooltipContent>
-                  </Tooltip>
-                ) : (
-                  <>
-                    {/* Big Screen Devices: Desktop Search Button for Guest Mode */}
-                    <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hidden xl:inline-flex w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
-                          onClick={() => {
-                            handleOpenSearchModal();
-                          }}
-                        >
-                          <Search className="w-5 h-5" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent
-                        side="bottom"
-                        sideOffset={5}
-                        className="text-base"
-                      >
-                        Search chats
-                      </TooltipContent>
-                    </Tooltip>
-
-                    {/* Small Screen Devices: Search chats button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        handleOpenLoginModal({
-                          description: "To continue with Web search chats",
-                        });
-                      }}
-                      className="xl:hidden w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                {/* Desktop Search Button (mobile search lives next to Settings in the bottom dock) */}
+                <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       aria-label="Search chats"
+                      className="hidden xl:inline-flex w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                      onClick={handleOpenSearchModal}
                     >
-                      <Search className="w-5 h-5 shrink-0" />
-                    </button>
+                      <Search className="w-5 h-5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    sideOffset={5}
+                    className="text-base"
+                  >
+                    Search chats
+                  </TooltipContent>
+                </Tooltip>
 
-                    {/* Small Screen Devices: Sidebar Close Button */}
-                    {/* <button
-                      type="button"
-                      onClick={(e) => {
-                        (e.currentTarget as HTMLElement)?.blur();
-                        setIsCloseBtnHovered(false);
-                        setIsLogoHovered(false);
-                        setIsBorderHovered(false);
-                        setIsEmptySpaceHovered(false);
-                        onToggle();
-                      }}
-                      className="xl:hidden w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
-                      aria-label="Close sidebar"
-                    >
-                      <X className="w-5 h-5 shrink-0" />
-                    </button> */}
-                  </>
-                )}
+                {/* Small Screen Devices: Sidebar Close Button */}
+                {/* <button
+                  type="button"
+                  onClick={(e) => {
+                    (e.currentTarget as HTMLElement)?.blur();
+                    setIsCloseBtnHovered(false);
+                    setIsLogoHovered(false);
+                    setIsBorderHovered(false);
+                    setIsEmptySpaceHovered(false);
+                    onToggle();
+                  }}
+                  className="xl:hidden w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                  aria-label="Close sidebar"
+                >
+                  <X className="w-5 h-5 shrink-0" />
+                </button> */}
 
                 <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
                   <TooltipTrigger asChild>
@@ -2743,14 +2704,23 @@ export function Sidebar({
                         <span>New chat</span>
                       </button>
 
-                      {/* Settings Button */}
-                      <div className="flex items-center justify-between gap-3">
-                        {/* Settings Button (triggers dropdown menu, ghost button like search button) */}
+                      {/* Search Button */}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleOpenSearchModal}
+                          className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                          aria-label="Search chats"
+                        >
+                          <Search className="w-5 h-5 shrink-0" />
+                        </button>
+
+                        {/* Settings Button */}
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
                             className={cn(
-                              "w-10 h-10 rounded-sm text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0",
+                              "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0",
                               mobileAccountMenuOpen && "bg-secondary text-foreground"
                             )}
                             aria-label="Account menu"
@@ -2902,8 +2872,18 @@ export function Sidebar({
                         <span>New chat</span>
                       </button>
 
-                      {/* Settings Button */}
+                      {/* Search Button */}
                       <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={handleOpenSearchModal}
+                          className="w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                          aria-label="Search chats"
+                        >
+                          <Search className="w-5 h-5 shrink-0" />
+                        </button>
+
+                        {/* Settings Button */}
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"

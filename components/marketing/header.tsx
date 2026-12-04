@@ -1481,7 +1481,6 @@ export function MarketingHeader() {
                           className="text-2xl font-medium text-foreground transition-colors"
                         >
                           <span>CloseAI Chat</span>
-                          {/* <AnimatedArrowUpRight className="w-5 h-5 transition-colors" /> */}
                         </Link>
                       </li>
                       <li>
@@ -1709,7 +1708,7 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/company/blog"
+                          href="/company/blogs"
                           onClick={() => setActiveMenu(null)}
                           className="inline-flex items-center text-foreground transition-colors"
                         >
@@ -1718,11 +1717,11 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/company/blog"
+                          href="/company/blogs"
                           onClick={() => setActiveMenu(null)}
                           className="inline-flex items-center text-foreground transition-colors"
                         >
-                          <span>Developer Blog</span>
+                          <span>Developer Blogs</span>
                         </Link>
                       </li>
                       <li>
@@ -2040,7 +2039,6 @@ export function MarketingHeader() {
                             className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
                           >
                             <span>CloseAI Chat</span>
-                            {/* <AnimatedArrowUpRight className="w-5 h-5 transition-colors" /> */}
                           </Link>
                           <Link
                             href="/product/features"
@@ -2227,11 +2225,11 @@ export function MarketingHeader() {
                             },
                             {
                               label: "Developer Showcase",
-                              href: "/company/blog",
+                              href: "/company/blogs",
                             },
                             {
-                              label: "Developer Blog",
-                              href: "/company/blog",
+                              label: "Developer Blogs",
+                              href: "/company/blogs",
                             },
                             {
                               label: "Community & Discord",

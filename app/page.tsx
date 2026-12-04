@@ -474,7 +474,7 @@ export default function LandingPage() {
               Recent News
             </h2>
             <Link
-              href="/company/blog"
+              href="/company/blogs"
               className="group inline-flex items-center text-base font-semibold text-foreground tracking-tight"
             >
               <span>View more</span>
@@ -531,7 +531,7 @@ export default function LandingPage() {
             ].map((news, i) => (
               <Link
                 key={i}
-                href="/company/blog"
+                href="/company/blogs"
                 onMouseEnter={() => setHoveredNews(i)}
                 onMouseLeave={() => setHoveredNews(null)}
                 className={cn(
@@ -758,7 +758,6 @@ export default function LandingPage() {
               >
                 <Link href={user ? "/c" : "/gc"} className="flex items-center">
                   <span>Chat now</span>
-                  {/* <AnimatedArrowUpRight size={20} /> */}
                 </Link>
               </Button>
             </div>

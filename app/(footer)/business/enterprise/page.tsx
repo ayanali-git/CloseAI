@@ -53,7 +53,6 @@ export default function EnterprisePage() {
           <Button asChild className="group rounded-full h-10 px-4 font-medium bg-foreground text-background hover:opacity-75 active:opacity-50 cursor-pointer">
             <Link href="/product/plans" className="inline-flex items-center justify-center">
               <span>View plans</span>
-              <AnimatedArrow size={20} />
             </Link>
           </Button>
         </div>
@@ -91,7 +90,6 @@ export default function EnterprisePage() {
         <Button asChild className="group rounded-full h-10 px-4 gap-0.5 text-base font-medium bg-foreground text-background hover:opacity-75 active:opacity-50 cursor-pointer">
           <Link href="/company/contact" className="flex items-center">
             <span>Schedule now</span>
-            {/* <AnimatedArrow size={20} /> */}
           </Link>
         </Button>
       </div>

@@ -33,7 +33,10 @@ import {
   type SettingsSection,
 } from "@/lib/settings-hash";
 import { applyStoredAppearance } from "@/lib/user-preferences";
-import { NativeDropdownMenu, type DropdownOption } from "@/components/ui/native-dropdown-menu";
+import {
+  NativeDropdownMenu,
+  type DropdownOption,
+} from "@/components/ui/native-dropdown-menu";
 import { cn } from "@/lib/utils";
 import { NAV } from "@/lib/settings-panel";
 
@@ -77,6 +80,7 @@ export function SettingsModal({
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState("");
   const [isSearchTabFocused, setIsSearchTabFocused] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const isSearchKeyboardNavRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -178,7 +182,8 @@ export function SettingsModal({
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    if (touchStartXRef.current === null || touchStartYRef.current === null)
+      return;
     const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
     const deltaY = e.changedTouches[0].clientY - touchStartYRef.current;
     touchStartXRef.current = null;
@@ -317,7 +322,7 @@ export function SettingsModal({
                   >
                     <AnimatedSearchClose
                       isOpen={Boolean(query.trim())}
-                      size={16}
+                      size={20}
                     />
                   </button>
                   <input
@@ -326,38 +331,18 @@ export function SettingsModal({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Tab" && !isSearchTabFocused && !e.shiftKey) {
-                        e.preventDefault();
-                        setIsSearchTabFocused(true);
-                        return;
+                      if (e.key === "Escape") {
+                        setSearchQuery("");
                       }
-                      if (e.key === "Escape" && query) {
-                        e.stopPropagation();
-                        setQuery("");
-                      }
-                    }}
-                    onFocus={() => {
-                      if (isSearchKeyboardNavRef.current) {
-                        setIsSearchTabFocused(true);
-                      }
-                    }}
-                    onBlur={() => {
-                      setIsSearchTabFocused(false);
-                    }}
-                    onMouseDown={() => {
-                      isSearchKeyboardNavRef.current = false;
-                      setIsSearchTabFocused(false);
                     }}
                     placeholder="Search settings"
                     aria-label="Search settings"
                     // 16px on small screens so iOS Safari doesn't zoom the page on focus
                     className={cn(
                       "w-full h-10 rounded-full bg-transparent border pl-10 pr-4 text-base min-[1280px]:text-[15px] placeholder:text-foreground outline-none focus:outline-none transition-colors",
-                      isSearchTabFocused &&
-                        "ring-2 ring-black dark:ring-white ring-offset-2 ring-offset-white dark:ring-offset-[#202020]",
                       isGuest
                         ? "border-border/80 dark:border-white/10"
-                        : "border-border/80",
+                        : "border-border/80"
                     )}
                   />
                 </div>
@@ -405,9 +390,7 @@ export function SettingsModal({
                         ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                         : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                       "focus-visible:z-10 transition-colors",
-                      isMobile
-                        ? "py-3"
-                        : "py-2",
+                      isMobile ? "py-3" : "py-2",
                       selected
                         ? // Selected row: same lighter bg as the dropdown highlight
                           cn("bg-secondary text-foreground", darkSelected)
@@ -468,7 +451,9 @@ export function SettingsModal({
             <div
               className={cn(
                 "shrink-0 flex items-center gap-2 px-4 min-[1280px]:px-6 pt-2 min-[1280px]:pt-4 pb-3 border-b transition-colors duration-200",
-                showHeaderBorder ? "border-border/80 dark:border-white/10" : "border-transparent"
+                showHeaderBorder
+                  ? "border-border/80 dark:border-white/10"
+                  : "border-transparent"
               )}
             >
               <h3 className="text-lg font-semibold tracking-tight text-foreground flex-1">

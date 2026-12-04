@@ -2,6 +2,8 @@
 
 import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { withSearchSelections } from '@/lib/url';
 import { Check } from 'lucide-react';
 import {
   AnimatedArrowUpRight,
@@ -45,11 +47,12 @@ const LOCATIONS = [
 // No static mock data currently
 const ROLES_DATA: RoleItem[] = [];
 
-export default function OpenRolesPage() {
+export default function OpenRolesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTeam, setSelectedTeam] = useState('All teams');
-  const [selectedLocation, setSelectedLocation] = useState('All locations');
+  const selectedTeam = TEAMS.find(team => team === searchParams.team) ?? TEAMS[0];
+  const selectedLocation = LOCATIONS.find(location => location === searchParams.location) ?? LOCATIONS[0];
   const [teamOpen, setTeamOpen] = useState(false);
   const [locOpen, setLocOpen] = useState(false);
 
@@ -125,7 +128,7 @@ export default function OpenRolesPage() {
                 }
               }}
               placeholder="Search roles"
-              className="w-full pl-12 pr-4 h-10 bg-background border border-border/80 dark:border-white/10 rounded-full text-base text-foreground placeholder:text-foreground transition-all outline-none focus:outline-none"
+              className="w-full pl-12 pr-4 h-10 bg-background border border-border/80 dark:border-white/10 rounded-full text-base text-foreground placeholder:text-foreground transition-colors outline-none focus:outline-none"
             />
           </div>
 
@@ -147,13 +150,13 @@ export default function OpenRolesPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
+              className="z-30 w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
             >
               {TEAMS.map((team) => (
                 <DropdownMenuItem
                   key={team}
                   onClick={() => {
-                    setSelectedTeam(team);
+                    router.push(withSearchSelections({ team: team === TEAMS[0] ? [] : [team] }), { scroll: false });
                     setTeamOpen(false);
                   }}
                   className="flex items-center justify-between cursor-pointer text-sm py-2 px-3 text-foreground rounded-xl hover:!bg-secondary dark:hover:!bg-secondary focus:!bg-secondary dark:focus:!bg-secondary data-[highlighted]:!bg-secondary dark:data-[highlighted]:!bg-secondary transition-colors"
@@ -185,13 +188,13 @@ export default function OpenRolesPage() {
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"
-              className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
+              className="z-30 w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
             >
               {LOCATIONS.map((loc) => (
                 <DropdownMenuItem
                   key={loc}
                   onClick={() => {
-                    setSelectedLocation(loc);
+                    router.push(withSearchSelections({ location: loc === LOCATIONS[0] ? [] : [loc] }), { scroll: false });
                     setLocOpen(false);
                   }}
                   className="flex items-center justify-between cursor-pointer text-sm py-2 px-3 text-foreground rounded-xl hover:!bg-secondary dark:hover:!bg-secondary focus:!bg-secondary dark:focus:!bg-secondary data-[highlighted]:!bg-secondary dark:data-[highlighted]:!bg-secondary transition-colors"

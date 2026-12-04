@@ -72,7 +72,6 @@ export default function FoundationPage() {
         <Button asChild className="group rounded-full h-10 px-4 gap-0.5 text-base font-medium bg-foreground text-background hover:opacity-90 active:opacity-60 cursor-pointer">
           <Link href="/company/contact" className="flex items-center">
             <span>Submit now</span>
-            {/* <AnimatedArrow size={20} /> */}
           </Link>
         </Button>
       </div>

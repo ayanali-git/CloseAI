@@ -88,7 +88,6 @@ export default function SafetyPage() {
             className="inline-flex items-center justify-center"
           >
             <span>Explore now</span>
-            {/* <AnimatedArrow size={20} /> */}
           </Link>
         </Button>
       </div>

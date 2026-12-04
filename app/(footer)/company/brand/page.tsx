@@ -64,12 +64,9 @@ export default function CompanyBrandPage() {
           >
             <Link
               href="/company/brand/brand-guidelines"
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2"
             >
               <span>Brand guidelines</span>
-              <AnimatedArrowUpRight size={20} />
             </Link>
           </Button>
         </div>
@@ -336,7 +333,6 @@ export default function CompanyBrandPage() {
               className="inline-flex items-center justify-center gap-2"
             >
               <span>Brand guidelines</span>
-              {/* <AnimatedArrowUpRight size={20} /> */}
             </Link>
           </Button>
         </div>
