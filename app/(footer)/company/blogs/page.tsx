@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -22,7 +22,7 @@ type Post = (typeof posts)[number];
 
 const focusRingClass =
   'outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors [@media(hover:hover)]:hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base ${focusRingClass}`;
+const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base ${focusRingClass}`;
 const panelClass = 'z-30 select-none rounded-xl !border !border-border/80 !bg-background backdrop-blur-none dark:!border-white/10';
 const pageSize = 9;
 const checkboxClass =
@@ -30,7 +30,39 @@ const checkboxClass =
 const radioClass =
   'shrink-0 border-muted-foreground bg-background text-foreground transition-[border-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-background data-[state=checked]:text-foreground motion-reduce:transition-none';
 const optionClass =
-  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm [@media(hover:hover)]:hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
+  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+function FilterScrollArea({ children }: { children: ReactNode }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+
+    const updateScrollable = () => {
+      viewport.toggleAttribute('data-scrollable', viewport.scrollHeight > viewport.clientHeight + 1);
+    };
+
+    updateScrollable();
+    const observer = new ResizeObserver(updateScrollable);
+    observer.observe(viewport);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={viewportRef}
+      className="max-h-52 overflow-x-hidden overflow-y-auto max-sm:data-[scrollable]:pr-1.5"
+    >
+      <div ref={contentRef}>{children}</div>
+    </div>
+  );
+}
 
 function parseParamList(value: string | string[] | undefined) {
   return [value]
@@ -99,7 +131,7 @@ function BlogPostView({ post }: { post: Post }) {
                 key={topic}
                 href={`/company/blogs/${toCategorySlug(topic)}`}
                 className={cn(
-                  'inline-flex items-center rounded-full px-3.5 py-1.5 text-md font-normal text-muted-foreground transition-colors [@media(hover:hover)]:hover:bg-secondary',
+                  'inline-flex items-center rounded-full px-3.5 py-1.5 text-md font-normal text-muted-foreground transition-colors hover:bg-secondary',
                   focusRingClass,
                   isGuest
                     ? 'dark:bg-[#303030] dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:focus-visible:ring-offset-[#303030]'
@@ -246,7 +278,7 @@ function BlogsIndexView({
                       focusRingClass,
                       isActive
                         ? 'bg-foreground text-background'
-                        : 'text-muted-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary active:text-foreground'
+                        : 'text-muted-foreground hover:bg-secondary'
                     )}
                   >
                     {item}
@@ -326,7 +358,7 @@ function BlogsIndexView({
                     >
                       <fieldset className="min-w-0">
                         <legend className="px-2 pb-1 text-sm text-muted-foreground">{group}</legend>
-                        <div className="max-h-52 overflow-y-auto">
+                        <FilterScrollArea>
                           {filterGroups[group].map(option => (
                             <label key={option} className={optionClass}>
                               <Checkbox
@@ -346,7 +378,7 @@ function BlogsIndexView({
                               {option}
                             </label>
                           ))}
-                        </div>
+                        </FilterScrollArea>
                       </fieldset>
                     </div>
                   ))}

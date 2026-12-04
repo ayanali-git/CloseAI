@@ -35,7 +35,7 @@ export function Footer() {
       <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
         <div
           className={cn(
-            "footer-group grid w-full grid-cols-2 gap-x-4 gap-y-8 border-y border-b-border/80 pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
+            "footer-group grid w-full grid-cols-[minmax(0,1fr)_fit-content(calc(50%_-_0.5rem))] gap-x-4 gap-y-8 border-y border-b-border/80 pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
             showFooterBorder ? "border-t-border/80" : "border-t-transparent"
           )}
         >
@@ -136,7 +136,7 @@ export function Footer() {
               </ul>
             </div>
           </div>
-          <div className="min-w-0 max-w-full space-y-8 justify-self-end lg:justify-self-center">
+          <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Products
@@ -340,7 +340,7 @@ export function Footer() {
               </ul>
             </div>
           </div>
-          <div className="min-w-0 max-w-full space-y-8 justify-self-end">
+          <div className="min-w-0 max-w-full space-y-8 lg:justify-self-end">
             <div className="space-y-3">
               <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
                 Company

@@ -1699,15 +1699,6 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/product/api-docs"
-                          onClick={() => setActiveMenu(null)}
-                          className="inline-flex items-center text-foreground transition-colors"
-                        >
-                          <span>Cookbook & Recipes</span>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
                           href="/company/blogs"
                           onClick={() => setActiveMenu(null)}
                           className="inline-flex items-center text-foreground transition-colors"
@@ -2217,10 +2208,6 @@ export function MarketingHeader() {
                           {[
                             {
                               label: "Use Cases",
-                              href: "/product/api-docs",
-                            },
-                            {
-                              label: "Cookbook & Recipes",
                               href: "/product/api-docs",
                             },
                             {
