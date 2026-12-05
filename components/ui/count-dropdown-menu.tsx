@@ -164,7 +164,10 @@ export function CountDropdownMenu({
         className={cn(
           "group w-full h-10 rounded-full bg-background border border-border/80 dark:border-none px-4",
           "flex items-center gap-3 text-left cursor-pointer select-none",
-          "transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0",
+          "transition-all outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+          isGuest
+            ? "dark:focus-visible:ring-offset-[#303030]"
+            : "dark:focus-visible:ring-offset-[#101010]",
           className
         )}
         style={{ outline: "none" }}
@@ -229,7 +232,7 @@ export function CountDropdownMenu({
               >
                 <div
                   className=
-                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-foreground focus-within:ring-offset-2 focus-within:ring-offset-white"
+                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 >
                   <button
                     type="button"

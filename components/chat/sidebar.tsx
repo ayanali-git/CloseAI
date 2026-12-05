@@ -528,7 +528,7 @@ export function Sidebar({
     setMobileHelpMenuOpen(false);
     if (!user) {
       handleOpenLoginModal({
-        description: "To continue with Search chats",
+        description: "To continue with Search anything",
       });
       return;
     }
@@ -1630,8 +1630,8 @@ export function Sidebar({
                     >
                       {isAuthenticated && !shouldShowPanelIcon ? (
                         <CloseAIIcon
-                          size={26}
-                          className="w-5 h-5 pointer-events-none"
+                          size={30}
+                          className="w-5 h-5 hover:opacity-90 transition-colors"
                         />
                       ) : (
                         <PanelRight
@@ -1679,7 +1679,7 @@ export function Sidebar({
                   </TooltipContent>
                 </Tooltip>
 
-                {/* Search chats */}
+                {/* Search anything */}
                 {/* <Tooltip open={isOpen || isAnyModalOpen ? false : undefined}>
                   <TooltipTrigger asChild>
                     <button
@@ -1689,7 +1689,7 @@ export function Sidebar({
                         handleOpenSearchModal();
                       }}
                       className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                      aria-label="Search chats"
+                      aria-label="Search anything"
                     >
                       <Search className="w-5 h-5" />
                     </button>
@@ -1699,7 +1699,7 @@ export function Sidebar({
                     sideOffset={5}
                     className="text-base"
                   >
-                    Search chats
+                    Search anything
                   </TooltipContent>
                 </Tooltip> */}
 
@@ -2186,7 +2186,7 @@ export function Sidebar({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Search chats"
+                      aria-label="Search anything"
                       className="hidden xl:inline-flex w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       onClick={handleOpenSearchModal}
                     >
@@ -2198,7 +2198,7 @@ export function Sidebar({
                     sideOffset={5}
                     className="text-base"
                   >
-                    Search chats
+                    Search anything
                   </TooltipContent>
                 </Tooltip>
 
@@ -2262,7 +2262,7 @@ export function Sidebar({
                 <div className="relative group mb-1">
                   <input
                     type="text"
-                    placeholder="Search chats"
+                    placeholder="Search anything"
                     value={searchQuery}
                   />
                 </div>
@@ -2710,7 +2710,7 @@ export function Sidebar({
                           type="button"
                           onClick={handleOpenSearchModal}
                           className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
-                          aria-label="Search chats"
+                          aria-label="Search anything"
                         >
                           <Search className="w-5 h-5 shrink-0" />
                         </button>
@@ -2878,7 +2878,7 @@ export function Sidebar({
                           type="button"
                           onClick={handleOpenSearchModal}
                           className="w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
-                          aria-label="Search chats"
+                          aria-label="Search anything"
                         >
                           <Search className="w-5 h-5 shrink-0" />
                         </button>
@@ -2953,7 +2953,7 @@ export function Sidebar({
         }}
       />
 
-      {/* Search Chats Modal */}
+      {/* Search anything Modal */}
       <SearchModal
         open={showSearchModal}
         onOpenChange={(open) => {
@@ -2969,7 +2969,7 @@ export function Sidebar({
         isGuest={!user}
         onOpenLoginModal={() =>
           handleOpenLoginModal({
-            description: "To continue with Web search chats",
+            description: "To continue with Web Search anything",
           })
         }
       />

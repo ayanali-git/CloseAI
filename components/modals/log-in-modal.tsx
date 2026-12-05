@@ -252,8 +252,8 @@ export function LoginModal({
           type="button"
           onClick={() => onOpenChange(false)}
           className={cn(
-            "hidden min-[1280px]:flex absolute top-0 right-0 p-3 items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0",
-            "focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
+            "hidden min-[1280px]:flex absolute top-0 right-0 w-10 h-10 items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0",
+            "focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
             isGuest
               ? "rounded-full hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
               : "rounded-sm hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
@@ -276,7 +276,7 @@ export function LoginModal({
 
         {/* OAuth Error Alert Banner */}
         {authError && (
-          <div className="p-3.5 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-start gap-3 relative animate-in fade-in duration-200">
+          <div className="p-3 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive flex items-start gap-3 relative animate-in fade-in duration-200">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div className="flex-1 text-sm leading-relaxed font-normal">
               {authError}
@@ -284,7 +284,7 @@ export function LoginModal({
             <button
               type="button"
               onClick={() => setAuthError(null)}
-              className="text-destructive/70 hover:text-destructive hover:bg-destructive/15 p-1.5 rounded-full border border-transparent hover:bg-destructive/30 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground transition-colors cursor-pointer shrink-0"
+              className="text-destructive/70 hover:text-destructive hover:bg-destructive/15 w-5 h-5 rounded-full border border-transparent hover:bg-destructive/30 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer shrink-0"
               aria-label="Dismiss"
             >
               <X className="w-2.5 h-2.5" />
@@ -305,7 +305,7 @@ export function LoginModal({
             type="button"
             onClick={handleGoogleAuth}
             className={cn(
-              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
+              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
               isGuest
                 ? "dark:focus-visible:ring-offset-[#303030]"
                 : "dark:focus-visible:ring-offset-[#101010]"
@@ -364,7 +364,7 @@ export function LoginModal({
             type="button"
             onClick={handleGithubAuth}
             className={cn(
-              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
+              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
               isGuest
                 ? "dark:focus-visible:ring-offset-[#303030]"
                 : "dark:focus-visible:ring-offset-[#101010]"
@@ -402,7 +402,7 @@ export function LoginModal({
                 }, 0);
               }}
               className={cn(
-                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
+                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
                 isGuest
                   ? "dark:focus-visible:ring-offset-[#303030]"
                   : "dark:focus-visible:ring-offset-[#101010]"
@@ -428,7 +428,7 @@ export function LoginModal({
                 }, 0);
               }}
               className={cn(
-                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
+                "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
                 isGuest
                   ? "dark:focus-visible:ring-offset-[#303030]"
                   : "dark:focus-visible:ring-offset-[#101010]"
@@ -480,7 +480,7 @@ export function LoginModal({
                   "h-10 rounded-full border px-4 flex items-center transition-all",
                   submitted && errors.email
                     ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                    : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-foreground focus-within:ring-offset-2 focus-within:ring-offset-white"
+                    : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 )}
               >
                 <input
@@ -531,7 +531,7 @@ export function LoginModal({
                     "h-10 rounded-full border px-4 flex items-center gap-3 transition-all",
                     submitted && errors.phone
                       ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-foreground focus-within:ring-offset-2 focus-within:ring-offset-white"
+                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                   )}
                 >
                   <span className="text-base text-foreground font-normal select-none shrink-0 pl-1">
@@ -567,7 +567,7 @@ export function LoginModal({
             type="submit"
             disabled={loading}
             className={cn(
-              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center text-center leading-none",
+              "w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center text-center leading-none",
               isGuest
                 ? "dark:focus-visible:ring-offset-[#303030]"
                 : "dark:focus-visible:ring-offset-[#101010]"

@@ -199,7 +199,7 @@ export default function LandingPage() {
                   }
                 }}
                 autoFocus
-                placeholder="Ask anything"
+                placeholder="Ask CloseAI"
                 rows={3}
                 disabled={isSubmitting}
                 className="flex-1 min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text"

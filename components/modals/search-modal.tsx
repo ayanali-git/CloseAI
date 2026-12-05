@@ -723,8 +723,8 @@ export function SearchModal({
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search chats"
-            aria-label="Search chats"
+            placeholder="Search anything"
+            aria-label="Search anything"
             className="flex-1 min-w-0 bg-transparent text-[15px] sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
           />
 

@@ -34,6 +34,82 @@ function getAppBaseUrl(): string {
   return process.env.NEXT_PRODUCTION_APP_URL || "";
 }
 
+const ARROW_UP_RIGHT_ICON = {
+  cid: "social-arrow-up-right",
+  filename: "arrow-up-right.png",
+  pngBase64:
+    "iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAA0ElEQVR42u3WsQrCMBCA4V+pguBe6APorCC46XP4Eu6dfRcfwkXB0cFV3DpVcHRQUHRpoYjgJbnYwdx83MclFy6NNF1QRzSpKQIcYG8RCXJ6QGJQsw08gZULHAMHy6ZGwM4WPgNLYcctYAB0NI76AcwEdWJgU6AXoAvcfQ9XifaLa9n+Yqrf0Qlw8w1/Qk++37ETags7ozawCmoKq6EmsCoqhdVRCRwBa21UAicVdCpEy5zcBc6AITD+VqgS82KV5q77eG94ilfgGL4+Af4/+AWu4DPPb4qN/gAAAABJRU5ErkJggg==",
+} as const;
+
+const FOOTER_SOCIAL_LINKS = [
+  {
+    name: "LinkedIn",
+    href: "https://www.linkedin.com/in/ayanali-in",
+    cid: "social-linkedin",
+    filename: "linkedin.png",
+    pngBase64:
+      "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAABmElEQVR42u3Yv0sXcRzH8YfRpDVEkxIRRkjhYItj/0BDUCHSHDQEouBQoi6WDg1SUxBtEQnq5NBYQ1uQgaMi30iaIqdv0KAuH+HD9b3Txft8kHvDce973R08ef+6z326pqaeydnOyNyyBzxbol/EILpq4tjHBn4fB3AO04kCNofZqhRfTggHM7hUFcErkT+B9ZrAhrAY/H78LAOMI7qOT6kbtxkzDWAHu4X3odvPpxrUVfYBvcH/hbc5RbA7goOruaW4HSLWxjZWc6zBh+gJA/VrjoD9WMZ4pA1gLcBfwBMsYQWT6KsT8F44nkfaHdzGG/zAAkZwFy+wg7G6AHuihtHBPxfO24Vv+UvM5zCov+FaKIWbIeXvwr2nuJEacAKb0fUuHoXOhwepAb+XjKdD6OupAXdL9D/R70SzmmkATzXg4bj4e4RW9l77pNeDKxjGlyO0or3CP7w+acAt3D+GVrSP4WhqsAGsqsG9wnaEGrc+OjH8B9iK/MVEQWtVpbgVluqpbKkI2GnMjOKxjDcwhQc/N118GgAPAG8rS9yYXNV2AAAAAElFTkSuQmCC",
+  },
+  {
+    name: "GitHub",
+    href: "https://github.com/ayanali-git",
+    cid: "social-github",
+    filename: "github.png",
+    pngBase64:
+      "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAADFUlEQVR42u2Ya2hPYRzHPxMv5IVruV+GFkMsbV5hLqMRYZMUVpIiayTKWkPklZDbG7bwwiIW0tBCcytkW/ZGSy5bmstIyaUm88L3X79O5xz///882civTs/vOc/tc87//H/P9/ekFBfvpjNbFzq5/XOAQ4GJQJ+I66YCma4BxwFNQD3wHngKlAD94hw/BzgLtAPPgAfASZeAqz31UcAugW4KGZcG3ASuAUs9bauA3q4Al6k8B+wDWlTvqfp2nzHDgBog29yrBtaZ+uKwRbvGCTcVGCy/AqgENgNLgPO6vwPoC3ww4/KBAfKrgAKgVfVCIF0PXh4VMNX4NcavBOYDFzVXYcD4W0Ae8M3cuyfAES5+4tchbVXAipD2h0CuBw7gh8oWF4B2kiyf9jNASsCVBXzxGZMZx8PHDfjW+JMdxeAMla0uAHOM/84R4HufuZMG3KDyE3DKEeBhEydnRwHsAUyRXw58dQwIMCsKoA0DtQ51QCvwUv7wKIB2r212LFZigAOiALYZv5tjwNh836MAPjF+umPAST5rJAz4wQTTDIdwo4Hu8h9HDTMNKvOAQY4Ai4wfCrhRm30pMCOg3wETck44gJtmYutdiddAwBJgIbATuAFclbT3CoIyE/mvS7AmYxs1H9qjV/5OD+6WJpugNzQXqAPGera1IgnQHGCmlHQlcF/920LWGaw9PBcYo3ufgeXA8zDAFE9evAY4qI/3QoDa3a+3EMWapSMbEs1JjgNb5S8yKtraJiVAFXoLiVgtsE3RoCGeAX6K+jJwyMSpVz59qnXF9Fx/+ceAO9rG0oH1Ro0XevbfpPPiFz6BNMjWGLh5wFqpnSpgLzBSct8bViIn7nVGCoVZgcoruvxsiwnMU10B1qvM1j87yMarbAzp0xhlqwwCPGLy2kvAkIB+vVR+DFnDtg1MFDAo7Xyk+FiimNeseNX0pw+PwvLiUmVze3R6kOrJjzscsB04qqOOBUof05RKxmx6RwLalLPM7MXeh+D/AWYEiyX0bxz1S/rwKMjy+XXietpRP+eAt3W56vf3fYM/ATq0mw9YeEMTAAAAAElFTkSuQmCC",
+  },
+  {
+    name: "X",
+    href: "https://x.com/ayanali_x",
+    cid: "social-x",
+    filename: "x.png",
+    pngBase64:
+      "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAADRUlEQVR42u3YbYilYxgH8N/sMKiR9YGRElaRpiiyRN4iNmnZhFbrZa00q5XyVsZOit2snfgib2u8DOuLWVbyYQkhNKjdfNps66Vo2SImY1tr1/jyP3X3dObM+7EyV52e//3c93nO/7nu677+13VaurtX2Z9tjv3cZgn+rwkuxi6MNPgM4ugp/P5N+BErJkPwWhwyxg+ciScnSW4xXsBROGW0RQc0eEAvrgjejUcq8xfjnKy5Em9MgNwCvBz8HXomQ/ATPI0uHIyfMq5ZH7aiPfffxfA4yJ2BjWjFb3nRnZM9JPcUX+5FRzH3A+4L7sCacZDrxDt54d24FF9P5RQP45bgdqyrzD+RgwK34bQGzzoG72Mu9mERPp+ONPMWNgQvzINrNoIbsRcteGmUsDkSH+RaO72bpjMPrsBQ8FPxZs22FdvbmbAo7dB4bl7GK7F+uhP1TtxZxFtvZX5ViMIDOD64LZ7qzPg5rJ4pJXkeHwV34axi7s9sNRyU/NaK13B27r+JW2da6pbir4JwGW+DeDb4fHyGyzP+GNfg75km+E1iCE7G/Q3S0um5foXL4uWmFAuPYktwN04s5oYqujqEC/B7M6uZfViWaxv6K/MbkozhsMoLNK3c2hJPymHpqswvK2SvPy/S9HqwJ0I/lgweh4f+DYJ7itTSngRelcHNwXcVubCpFfV2/Bq8qCjPajK4JLHaildybRrBuZGww4t7z1RkcCseDj41nmwKwbYUESdlvLmQwbV1ZHB7gefNNME5GEg1Xat25uPDjJfXkcHrgw+MDM4owXUpu+BTXJU4W1qoRX8dGewLPg83zxTBnuQ4+DK9xZ6Mv80WSnKuyuDdhQw+VklL00JwCR4sNPmiOhK2pii7VtaRwdsLhXl8OgkuwIvBO6Kvv9RZtze5cSRbXJXBgUIGry6qnSkRnF/pwi7E9w3WDxbd31gy2FdJSxMmeALeThe2C5cUW9jI7p1AN9jb6EGN+uIOvFfpwr4YZ0gMJ928Hg8NJKnXrCWHqy0eXp8+fEIE1+LYxNN1ReyM1zamzF+Ic/MZze4YjWCjLd6WmLsBr05ScZbj5zHW/FG0tRPy4OqJdmB1bAeOmP0Dc5bgf5ngP0RvvdVbNeI7AAAAAElFTkSuQmCC",
+  },
+  {
+    name: "Instagram",
+    href: "https://www.instagram.com/ayanali_ig/",
+    cid: "social-instagram",
+    filename: "instagram.png",
+    pngBase64:
+      "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAC/0lEQVR42u3YTYiWVRQH8N8MMmlh0tZNklL40TSTo5lGQkobKwrdZK5aKAaK6YyMH4hIRYopLcTaGu4ygqhFBJUxIsToaIoMOIoFttUBm/GDmTZn4PL6vs/79czjLDxwec7zPve998+55/zPObdl9+5PTGVpNcVlygOcVuf8GejAEw3udxcDGMkT4Bxsx2vozMkw5/EHDuOfRo+4DXtxBVtyBCfW2opB7MoyVJYFz5aA+hZ/xhHdaxBYW7jIEqwLl/kMa9FVD8CDCbjT+BBDOVnv53jOxQksx2J8jt5ajngxekL/DStzBJfKEFagL957wrJVAfagBcNYXwCTfIA7geXjWi0Ip/BvzoFxFtfxfvL7DXwX+svVAM7CvNAHcrbUJrwStLWv5NuFeL6AJ7OCZGGiX6lj81l4Ce3JhhdxO5kznvH/S4neHpYuC7At0e/XCO6LIPJK37pD/wozY5wok2EmZHozqa40w3wflqskO7AK74ZVNxRZLJxKwP0QRPtMjC78GN86guQLrWb2JxF3EO+gH7di9OOtOGIBeE9RAFsTn/u1HPuXcOovoe8sCuDCcHT4tMrc8cSKT2N+EQCXJ3p/DfMvJvqrRVfUtRSuY82wRmuDxWZKqtWkI9HPFQVwrEbHb0mIeixJaZMK8D6Ohb46CYJyciSIGo7WkZ2a9sGtuBz69ijdN0Z2mRf6ILYlVu8uoqtL5e3IJp14Hl9XmHcO7z2Kvvh6lE9HKlQqExy4DH/n1RffrVDZZPnjDhyIvNyBB/grAmK4jmaqHIaHAKZRtiBpcKrJ7WiuTjdoqEWJPpB1xP/hWlKiFyUThcfV0luH1gwiXovZBYB7NurFskReDuDRcPCn8E0BAE/GXuP4shaAfRGZ8AZ+jyY7b5kba6+I90M4UysPduNNvIjXwzcmrj7ON5IRKlx9pIHRWy9RLw1Lbo73dSWL5iXHM5quTKIexUdYE5YbyRHUSKy5JvYYbSbV/RRDRPVzTaTIB0FjNycrF9+sZ3GPL9GngPwPUzOaaMZTD5cAAAAASUVORK5CYII=",
+  },
+  {
+    name: "Linktree",
+    href: "https://linktr.ee/ayanali_tree",
+    cid: "social-linktree",
+    filename: "linktree.png",
+    pngBase64:
+      "iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAACPElEQVR42u2Yz0sVURTHP+8l6KZQMFKMkhSsLIwWLaJFhKv+hpQ2ilhBlgQJ/SBaCBm4kJ5ltTBaFOGfoNZT27Ry4yaKNkH/waOFr833wmFwnLnzZnSgOXCZc2fuOefDnXPvPTOlqamn5FnK5FzSBhxSS02aUvR1CliU/g3YytsMHgnRixx0cgP4CAw0EO8csCRfqeZgGXgONAODwGVg0xNuAPgMHAKuAhVgO60Z3AbmpbcBq8BpD7gzwIrgiAvn+4onzCp1kL0x7E4Cy7JBPu5kkYN14LqBPAxUIyB7gS8aC7AgH/WsVrGDXFC/Q5DdIXDVANyoD1zSbaauQHMByC4z5rjudag/J5s9PUluAX+VT0eB1+bZS614gGfAvf3aqO8CM9JbzH0HN9MIXBTgbaCmV7pbm9zFx2QM+5pieQNeMDORpTQrlncOPtRp0RIRoAe4FvLsHfAjwr4GfEoC+B2YjnB+QvuckydACXig/hXgcQzITFZxn85WV1pNA4+kH1RedQEbwMWkkOUG4NYM3CxwP3AszpracEM2ewLYL7h2AzcRcnZXDORaEshygnquauAqIXBOxg1kuyD7swI8r5LJVSUvBGDlmFoQct5AVoGzaQOWgA9Aq/qvgJuBMZ3AL7XOHSDfmFJtST5TncEDur4FxnaoSvpCdFdgjADvfeM2eVQwl1RWffUtmYyPIeXkz7g+fPbB32qNSB1YL359FIAFYAFYAO4P4J8Qnbz8Yd0Cho2eO0D3kfR/5eA/qS54mEjvMI0AAAAASUVORK5CYII=",
+  },
+] as const;
+
+function renderSocialLinks(): string {
+  return FOOTER_SOCIAL_LINKS.map((link, index) => {
+    const marginRight =
+      index < FOOTER_SOCIAL_LINKS.length - 1 ? " margin-right: 16px;" : "";
+    return `
+              <a href="${link.href}" class="footer-link" aria-label="${link.name}" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: none; display: inline-block; vertical-align: middle;${marginRight}">
+                <img src="cid:${link.cid}" alt="${link.name}" width="20" height="20" style="display: inline-block; vertical-align: middle; border: 0; width: 20px; height: 20px;" />
+                <!-- <span style="margin-left: 4px; text-decoration: underline; vertical-align: middle;">${link.name}</span> -->
+                <!-- <img src="cid:${ARROW_UP_RIGHT_ICON.cid}" alt="" width="15" height="15" style="display: inline-block; vertical-align: middle; margin-left: 2px; border: 0; width: 15px; height: 15px;" /> -->
+              </a>`;
+  }).join("");
+}
+
+function getActiveSocialAttachments(html: string) {
+  const activeHtml = html.replace(/<!--[\s\S]*?-->/g, "");
+  return [...FOOTER_SOCIAL_LINKS, ARROW_UP_RIGHT_ICON]
+    .filter((icon) => activeHtml.includes(`cid:${icon.cid}`))
+    .map((icon) => ({
+      filename: icon.filename,
+      content: Buffer.from(icon.pngBase64, "base64"),
+      cid: icon.cid,
+      contentDisposition: "inline" as const,
+      contentType: "image/png",
+    }));
+}
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -241,16 +317,7 @@ export async function sendContactEmail(payload: ContactEmailPayload) {
               <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: underline;">Privacy</a>
             </div>
 
-            <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">
-              <a href="https://www.linkedin.com/in/ayanali-in" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">LinkedIn</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://github.com/ayanali-git" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">GitHub</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://x.com/ayanali_x" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">X</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://www.instagram.com/ayanali_ig/" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">Instagram</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://linktr.ee/ayanali_tree" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">Linktree</a>
+            <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}
             </div>
 
             <div class="footer-copy" style="font-size: 13px; color: #a1a1aa; line-height: 1.4;">
@@ -269,6 +336,7 @@ export async function sendContactEmail(payload: ContactEmailPayload) {
     subject: `New message from ${payload.name.trim()}`,
     text: `Hello,\n\nWe received a new message from the contact form.\n\nName: ${payload.name.trim()}\nEmail: ${payload.email.trim()}\nTime: ${timestamp}\n\nMessage:\n${payload.message.trim()}\n\nTo reply to this inquiry, you can directly respond to this email.\n\nBest,\nCloseAI`,
     html,
+    attachments: getActiveSocialAttachments(html),
   });
 }
 
@@ -447,16 +515,7 @@ export async function sendFeedbackEmail(payload: FeedbackEmailPayload) {
               <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: underline;">Privacy</a>
             </div>
 
-            <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">
-              <a href="https://www.linkedin.com/in/ayanali-in" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">LinkedIn</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://github.com/ayanali-git" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">GitHub</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://x.com/ayanali_x" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">X</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://www.instagram.com/ayanali_ig/" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">Instagram</a>
-              <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="https://linktr.ee/ayanali_tree" class="footer-link" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: underline;">Linktree</a>
+            <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}
             </div>
 
             <div class="footer-copy" style="font-size: 13px; color: #a1a1aa; line-height: 1.4;">
@@ -485,5 +544,6 @@ export async function sendFeedbackEmail(payload: FeedbackEmailPayload) {
         : "This report was submitted by an unauthenticated user."
     }\n\nBest,\nCloseAI`,
     html,
+    attachments: getActiveSocialAttachments(html),
   });
 }

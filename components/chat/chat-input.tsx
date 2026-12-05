@@ -292,7 +292,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     onTierChange,
     thinkMode = false,
     onThinkModeChange,
-    placeholder = "Ask CloseAI",
+    placeholder = "Ask anything",
     disableAttach = false,
     autoFocus = true,
     isGuest = false,

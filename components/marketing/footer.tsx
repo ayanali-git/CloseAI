@@ -2,31 +2,74 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
-import { Globe, ArrowUpRight, Copy, Copyright } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  GithubLogoIcon,
+  InstagramLogoIcon,
+  LinkedinLogoIcon,
+  LinktreeLogoIcon,
+  XLogoIcon,
+} from "@phosphor-icons/react";
+import { Copy, Copyright } from "lucide-react";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { LangDropdownMenu } from "@/components/ui/lang-dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 
+const socialArrow = <ArrowUpRightIcon size={24} stroke="none" />;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export function Footer() {
   const { user } = useAuth();
+  const footerGridRef = useRef<HTMLDivElement>(null);
+  const bottomBorderRef = useRef<HTMLDivElement>(null);
   const [showFooterBorder, setShowFooterBorder] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const update = () => {
-      const root = document.documentElement;
-      setShowFooterBorder(root.scrollHeight - root.clientHeight - window.scrollY > 1);
+      const bottomEl = bottomBorderRef.current;
+      if (!bottomEl) return;
+      const rect = bottomEl.getBoundingClientRect();
+      const viewportHeight =
+        window.innerHeight || document.documentElement.clientHeight;
+      const isBottomBorderVisible =
+        rect.top < viewportHeight && rect.bottom > 56;
+      setShowFooterBorder(!isBottomBorderVisible);
     };
+
     update();
+
+    const intersectionObserver = new IntersectionObserver(update, {
+      threshold: 0,
+    });
+    if (bottomBorderRef.current) {
+      intersectionObserver.observe(bottomBorderRef.current);
+    }
+
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(document.documentElement);
+    resizeObserver.observe(document.body);
+    if (footerGridRef.current) {
+      resizeObserver.observe(footerGridRef.current);
+    }
+
     window.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("scroll", update, { capture: true, passive: true });
     window.addEventListener("resize", update);
-    const observer = new ResizeObserver(update);
-    observer.observe(document.body);
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
+
     return () => {
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", update);
+      document.removeEventListener("scroll", update, { capture: true });
       window.removeEventListener("resize", update);
-      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
     };
   }, []);
 
@@ -34,8 +77,9 @@ export function Footer() {
     <footer className="w-full bg-background text-foreground pb-5 select-none">
       <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
         <div
+          ref={footerGridRef}
           className={cn(
-            "footer-group grid w-full grid-cols-[minmax(0,1fr)_fit-content(calc(50%_-_0.5rem))] gap-x-4 gap-y-8 border-y border-b-border/80 pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
+            "footer-group grid w-full grid-cols-[minmax(0,1fr)_fit-content(calc(50%_-_0.5rem))] gap-x-4 gap-y-8 border-t pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
             showFooterBorder ? "border-t-border/80" : "border-t-transparent"
           )}
         >
@@ -158,7 +202,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Codex
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -169,7 +213,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Dots
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -220,7 +264,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Docs</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>
@@ -239,7 +283,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Help Center</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>
@@ -299,7 +343,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Contact Sales</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>
@@ -315,10 +359,10 @@ export function Footer() {
                     href="/product/api-docs"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>App SDKs</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -362,7 +406,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Careers</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -381,7 +425,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Brand</span>
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>
@@ -408,7 +452,7 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Academy
-                    <AnimatedArrowUpRight className="w-5 h-5" />
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -447,18 +491,24 @@ export function Footer() {
             </div>
           </div>
         </div>
+        <div
+          ref={bottomBorderRef}
+          aria-hidden="true"
+          className="w-full border-b border-border/80"
+        />
 
         <div className="pt-8 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] text-base text-muted-foreground">
           {/* Left: Social Links with ArrowUpRight Icons */}
-          <div className="footer-group grid grid-cols-[repeat(2,auto)] items-center justify-between gap-x-2 gap-y-2 text-base min-[360px]:grid-cols-[repeat(4,auto)] min-[460px]:flex min-[460px]:flex-wrap lg:justify-start lg:gap-x-5">
+          <div className="grid grid-cols-[repeat(2,auto)] items-center justify-between gap-x-2 gap-y-2 text-base min-[460px]:flex min-[460px]:flex-wrap lg:justify-start lg:gap-x-5">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <span>LinkedIn</span>
-              <AnimatedArrowUpRight className="w-5 h-5" />
+              <LinkedinLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              {/* <span>LinkedIn</span> */}
+              {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
             <a
               href="https://github.com/ayanali-git"
@@ -466,8 +516,9 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <span>GitHub</span>
-              <AnimatedArrowUpRight className="w-5 h-5" />
+              <GithubLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              {/* <span>GitHub</span> */}
+              {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
             <a
               href="https://x.com/ayanali_x"
@@ -475,8 +526,9 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <span>X</span>
-              <AnimatedArrowUpRight className="w-5 h-5" />
+              <XLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              {/* <span>X</span> */}
+              {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
             <a
               href="https://www.instagram.com/ayanali_ig/"
@@ -484,8 +536,9 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <span>Instagram</span>
-              <AnimatedArrowUpRight className="w-5 h-5" />
+              <InstagramLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              {/* <span>Instagram</span> */}
+              {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
             <a
               href="https://linktr.ee/ayanali_tree"
@@ -493,8 +546,9 @@ export function Footer() {
               rel="noopener noreferrer"
               className="col-span-full justify-self-center text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <span>Linktree</span>
-              <AnimatedArrowUpRight className="w-5 h-5" />
+              <LinktreeLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              {/* <span>Linktree</span> */}
+              {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
           </div>
           <div className="flex items-center justify-center gap-x-1 text-center">

@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, ArrowUp, ArrowLeft } from "lucide-react";
+import { ArrowUp, ArrowLeft, Search, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import { CloseAIIcon } from "@/components/brand/logo";
 import {
   AnimatedArrow,
@@ -17,7 +18,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { LogoutModal } from "@/components/modals/log-out-modal";
 import { cn } from "@/lib/utils";
+import { EASE_DRAWER } from "@/lib/ease";
 import { openSettings } from "@/lib/settings-hash";
+import { posts, coverUrl, displayDate } from "@/app/(footer)/company/blogs/posts";
 
 type MegaMenuCategory =
   | "research"
@@ -36,8 +39,16 @@ interface SiteSearchItem {
   description: string;
   url: string;
   date?: string;
+  image?: string;
   keywords: string[];
 }
+
+const SUGGESTED_SEARCHES = [
+  "Research",
+  "Safety",
+  "CloseAI Chat",
+  "API Platform",
+];
 
 const SITE_SEARCH_INDEX: SiteSearchItem[] = [
   {
@@ -48,6 +59,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "We introduce GPT-6.2 Astra, a state-of-the-art model delivering 3x faster chain-of-thought verification with 94.2% accuracy on competitive Olympiad mathematics and complex algorithmic engineering benchmarks.",
     url: "/research/overview",
     date: "Oct 2026",
+    image: "/assets/images/gpt-6.2.png",
     keywords: [
       "6.2",
       "GPT-6.2",
@@ -55,6 +67,8 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "reasoning",
       "multimodal",
       "inference",
+      "closeai",
+      "chat",
     ],
   },
   {
@@ -65,6 +79,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Enhanced reasoning capabilities and real-time multimodal processing with GPT-6.2 Sol, the latest advancement in AI technology.",
     url: "/research/overview",
     date: "Oct 2026",
+    image: "/assets/images/sol-and-luna.png",
     keywords: [
       "6.2",
       "GPT-6.2",
@@ -82,6 +97,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Delivering 3x faster chain-of-thought verification with 94.2% accuracy on competitive Olympiad mathematics and complex algorithmic engineering benchmarks.",
     url: "/research/overview",
     date: "Sep 2026",
+    image: "/assets/images/gpt-6.1.png",
     keywords: [
       "6.1",
       "GPT-6.1",
@@ -99,6 +115,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Introducing the next generation of AI with enhanced reasoning capabilities and real-time multimodal processing.",
     url: "/research/overview",
     date: "Oct 2026",
+    image: "/assets/images/gpt-6.png",
     keywords: [
       "6",
       "GPT-6",
@@ -109,6 +126,17 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     ],
   },
   {
+    id: "res-lifeval",
+    category: "Research",
+    title: "Measuring AI progress on the tasks that matter in everyday life",
+    description:
+      "Evaluating frontier models on real-world workflows, long-horizon problem solving, and practical human collaboration.",
+    url: "/research/overview",
+    date: "Nov 2, 2026",
+    image: "/assets/images/lifeval.png",
+    keywords: ["evaluation", "benchmarks", "progress", "everyday", "research"],
+  },
+  {
     id: "res-safety",
     category: "Security",
     title: "Safety Framework & Red Teaming",
@@ -116,6 +144,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Systematic evaluations, automated red teaming, and alignment protocols ensuring AI systems are safe, reliable, and beneficial.",
     url: "/research/safety",
     date: "Jul 2026",
+    image: "/assets/images/system-card.png",
     keywords: [
       "safety",
       "security",
@@ -156,6 +185,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Collaborative interactive workspace and advanced code editor powered by CloseAI for pair programming and document editing.",
     url: "/product/features",
+    image: "/assets/images/intelligent-ui.png",
     keywords: [
       "codex",
       "canvas",
@@ -163,6 +193,8 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "editor",
       "code",
       "workspace",
+      "chat",
+      "api",
     ],
   },
   {
@@ -172,12 +204,33 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "A visual tool for creating and editing diagrams, flowcharts, and other graphical content.",
     url: "/product/features",
+    image: "/assets/images/dots.png",
     keywords: [
       "dots",
       "diagrams",
       "flowcharts",
       "visual",
       "editing",
+      "closeai",
+      "chat",
+    ],
+  },
+  {
+    id: "prod-images",
+    category: "Product",
+    title: "Introducing Images 2.6",
+    description:
+      "High-fidelity visual generation, coherent typography rendering, and natural iterative image editing built into CloseAI Chat.",
+    url: "/product/features",
+    date: "Nov 4, 2026",
+    image: "/assets/images/images-2.6.png",
+    keywords: [
+      "images",
+      "vision",
+      "generation",
+      "closeai",
+      "chat",
+      "product",
     ],
   },
   {
@@ -197,6 +250,8 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "cost",
       "billing",
       "upgrade",
+      "closeai",
+      "chat",
     ],
   },
   {
@@ -213,6 +268,8 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "voice",
       "browsing",
       "tools",
+      "closeai",
+      "chat",
     ],
   },
   {
@@ -228,9 +285,11 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "solutions",
       "sso",
       "security",
+      "safety",
       "teams",
       "compliance",
       "soc2",
+      "api",
     ],
   },
   {
@@ -240,6 +299,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "See how leading global organizations transform workflows, engineering productivity, and customer support with CloseAI.",
     url: "/business/enterprise",
+    image: "/assets/images/racing-x-closeai.png",
     keywords: [
       "customer stories",
       "case studies",
@@ -274,7 +334,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Get native Apps for macOS, Windows, iOS, and Android for instant offline access.",
     url: "/product/docs",
     date: "Jun 2026",
-    keywords: ["download", "app", "mobile", "ios", "android"],
+    keywords: ["download", "app", "mobile", "ios", "android", "closeai", "chat"],
   },
   {
     id: "comp-about",
@@ -283,7 +343,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Our mission is to build safe, beneficial artificial general intelligence that elevates human potential.",
     url: "/company/about",
-    keywords: ["about", "company", "mission", "values", "team", "story"],
+    keywords: ["about", "company", "mission", "values", "team", "story", "safety"],
   },
   {
     id: "comp-brand",
@@ -293,7 +353,6 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     url: "/company/brand",
     keywords: ["brand", "logos", "assets", "identities", "download", "svgs", "pngs"],
   },
-
   {
     id: "comp-careers",
     category: "Company",
@@ -301,7 +360,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Join our team of researchers, engineers, and designers building the future of artificial intelligence.",
     url: "/company/careers",
-    keywords: ["careers", "jobs", "hiring", "positions", "join", "team"],
+    keywords: ["careers", "jobs", "hiring", "positions", "join", "team", "research"],
   },
   {
     id: "comp-contact",
@@ -352,7 +411,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Learn how we handle user data, privacy protections, security practices, and data retention policies.",
     url: "/support/privacy",
-    keywords: ["privacy", "policy", "data", "gdpr", "legal", "retention"],
+    keywords: ["privacy", "policy", "data", "gdpr", "legal", "retention", "safety"],
   },
   {
     id: "supp-terms",
@@ -362,21 +421,73 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Terms and conditions governing the use of CloseAI services, websites, APIs, and subscriptions.",
     url: "/support/terms",
     date: "Jun 2026",
-    keywords: ["terms", "service", "legal", "agreement", "conditions"],
+    keywords: ["terms", "service", "legal", "agreement", "conditions", "api"],
   },
+];
+
+const BLOG_SEARCH_ITEMS: SiteSearchItem[] = posts.map((post) => ({
+  id: `blog-${post.slug}`,
+  category: post.category,
+  title: post.title,
+  description: post.intro,
+  url: `/company/blogs/${post.slug}`,
+  date: displayDate(post.date),
+  image: coverUrl(post.title),
+  keywords: [post.category.toLowerCase(), "blog", "article", "closeai"],
+}));
+
+const ALL_SEARCH_ITEMS: SiteSearchItem[] = [
+  ...SITE_SEARCH_INDEX,
+  ...BLOG_SEARCH_ITEMS,
 ];
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
+function SearchQuickActions({
+  chatHref,
+  onNavigate,
+  className,
+}: {
+  chatHref: string;
+  onNavigate: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-wrap items-center gap-3", className)}>
+      <Link
+        href={chatHref}
+        onClick={onNavigate}
+        className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+      >
+        Ask CloseAI
+      </Link>
+
+      <Link
+        href="/company/contact"
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onNavigate}
+        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer inline-flex items-center gap-0.5 justify-center text-center leading-none select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+      >
+        <span>Contact us</span>
+        <AnimatedArrowUpRight size={20} />
+      </Link>
+    </div>
+  );
+}
+
 export function MarketingHeader() {
   const { user, loading, signOut, openLoginModal } = useAuth();
   const router = useRouter();
+  const shouldReduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [activeMenu, setActiveMenu] = useState<MegaMenuCategory>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileSubMenu, setMobileSubMenu] = useState<MegaMenuCategory>(null);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -386,6 +497,7 @@ export function MarketingHeader() {
   const [focusedChevron, setFocusedChevron] = useState<MegaMenuCategory>(null);
   const [scrollbarWidth, setScrollbarWidth] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchScrollRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -425,10 +537,10 @@ export function MarketingHeader() {
   }, []);
 
   useEffect(() => {
-    if (activeMenu || focusedChevron) {
+    if (!isSearchOpen && (activeMenu || focusedChevron)) {
       updateFoundationOffset();
     }
-  }, [activeMenu, focusedChevron]);
+  }, [activeMenu, focusedChevron, isSearchOpen]);
 
   useEffect(() => {
     if (isSearchOpen || activeMenu || mobileNavOpen) {
@@ -475,16 +587,60 @@ export function MarketingHeader() {
   const searchResults = React.useMemo(() => {
     const q = submittedQuery.trim().toLowerCase();
     if (!q) return [];
-    return SITE_SEARCH_INDEX.filter((item) => {
-      const matchTitle = item.title.toLowerCase().includes(q);
-      const matchDesc = item.description.toLowerCase().includes(q);
-      const matchCategory = item.category.toLowerCase().includes(q);
-      const matchKeywords = item.keywords.some((k) =>
-        k.toLowerCase().includes(q)
-      );
-      return matchTitle || matchDesc || matchCategory || matchKeywords;
-    });
+    const tokens = q.split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return [];
+
+    const scored: { item: SiteSearchItem; score: number }[] = [];
+
+    for (const item of ALL_SEARCH_ITEMS) {
+      const titleLower = item.title.toLowerCase();
+      const descLower = item.description.toLowerCase();
+      const catLower = item.category.toLowerCase();
+      const keywordsLower = item.keywords.map((k) => k.toLowerCase());
+      const combined = `${titleLower} ${catLower} ${descLower} ${keywordsLower.join(" ")}`;
+
+      const matchesAllTokens = tokens.every((token) => combined.includes(token));
+      if (!matchesAllTokens) continue;
+
+      let score = 0;
+      if (titleLower === q) score += 100;
+      else if (titleLower.includes(q)) score += 50;
+      if (catLower === q || catLower.includes(q)) score += 30;
+      if (keywordsLower.some((k) => k === q || k.includes(q))) score += 20;
+      for (const token of tokens) {
+        if (titleLower.includes(token)) score += 10;
+        if (keywordsLower.some((k) => k.includes(token))) score += 5;
+        if (descLower.includes(token)) score += 2;
+      }
+
+      scored.push({ item, score });
+    }
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item);
   }, [submittedQuery]);
+
+  const closeSearch = () => {
+    setIsSearchOpen(false);
+    setSearchQuery("");
+    setSubmittedQuery("");
+    setIsSearchFocused(false);
+    setShowSearchScrollTop(false);
+  };
+
+  const runSearch = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    if (!trimmed) return;
+    setSubmittedQuery(trimmed);
+    setSearchQuery("");
+    setIsSearchFocused(false);
+    setShowSearchScrollTop(false);
+    searchInputRef.current?.blur();
+    if (searchScrollRef.current) {
+      searchScrollRef.current.scrollTo({ top: 0 });
+    }
+  };
 
   const currentActiveNav = hoveredNav || activeMenu || focusedChevron;
 
@@ -574,7 +730,7 @@ export function MarketingHeader() {
   useIsomorphicLayoutEffect(() => {
     if (!isLocked) return;
 
-    if (isSearchOpen && searchInputRef.current) {
+    if (isSearchOpen && !submittedQuery && searchInputRef.current) {
       searchInputRef.current.focus();
     }
 
@@ -602,7 +758,7 @@ export function MarketingHeader() {
         prevBodyOverflow === "hidden" ? "" : prevBodyOverflow;
       document.body.style.paddingRight = prevBodyPaddingRight;
     };
-  }, [isLocked, isSearchOpen]);
+  }, [isLocked, isSearchOpen, submittedQuery]);
 
   // Handle escape key to close menu/search/logout modal/login dropdown
   useEffect(() => {
@@ -611,7 +767,7 @@ export function MarketingHeader() {
         setActiveMenu(null);
         setHoveredNav(null);
         setFocusedChevron(null);
-        setIsSearchOpen(false);
+        closeSearch();
         setMobileNavOpen(false);
         setLogoutModalOpen(false);
         isHoveringLoginRef.current = false;
@@ -661,17 +817,22 @@ export function MarketingHeader() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
-    setSubmittedQuery(searchQuery.trim());
+    runSearch(searchQuery);
   };
+
+  const hasSubmittedSearch = submittedQuery.trim().length > 0;
+  const isCompactSearchExpanded =
+    !hasSubmittedSearch || isSearchFocused || searchQuery.length > 0;
 
   return (
     <>
-      {/* Backdrop blur overlay when mega menu is active */}
+      {/* Backdrop overlay when mega menu or search overlay is active */}
       <div
         className={cn(
           "fixed inset-y-0 left-0 top-14 z-40 bg-background/80 pointer-events-none",
-          activeMenu ? "opacity-100 pointer-events-auto" : "opacity-0"
+          activeMenu || isSearchOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0"
         )}
         style={{
           right: isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
@@ -680,182 +841,11 @@ export function MarketingHeader() {
               ? `calc(100% - ${scrollbarWidth}px)`
               : "100%",
         }}
-        onClick={() => setActiveMenu(null)}
+        onClick={() => {
+          setActiveMenu(null);
+          if (isSearchOpen) closeSearch();
+        }}
       />
-
-      {/* FULLSCREEN SEARCH OVERLAY */}
-      {isSearchOpen && (
-        <div
-          className="fixed inset-0 top-14 z-40 bg-background overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] py-12 sm:py-16 select-none"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              const rect = e.currentTarget.getBoundingClientRect();
-              const isScrollbarClick =
-                e.clientX >= rect.left + e.currentTarget.clientWidth;
-              if (isScrollbarClick) return;
-
-              setIsSearchOpen(false);
-              setSearchQuery("");
-              setSubmittedQuery("");
-            }
-          }}
-        >
-          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 space-y-10">
-            {/* Search Input Bar */}
-            <form onSubmit={handleSearchSubmit} className="w-full">
-              <div className="w-full flex items-center justify-between border-b border-border/80 pb-4">
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    if (!e.target.value) {
-                      setSubmittedQuery("");
-                    }
-                  }}
-                  placeholder="Search anything"
-                  className="w-full bg-transparent text-2xl sm:text-4xl font-normal text-foreground placeholder:text-muted-foreground outline-none border-none ring-0 py-2 leading-normal sm:leading-relaxed"
-                />
-                <button
-                  type="submit"
-                  disabled={!searchQuery.trim()}
-                  className={cn(
-                    "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0 ml-4 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 ring-offset-background",
-                    searchQuery.trim().length > 0
-                      ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
-                      : user
-                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                  )}
-                  aria-label="Submit search"
-                >
-                  <ArrowUp className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
-                </button>
-              </div>
-            </form>
-
-            {/* Results Section (Shown ONLY when submitted via Enter or button click) */}
-            {submittedQuery.trim().length > 0 && (
-              <div className="space-y-10">
-                {/* Your search Query Heading */}
-                <div className="space-y-2 pb-6">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                    Your search
-                  </p>
-                  <p className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight break-words">
-                    {submittedQuery}
-                  </p>
-                </div>
-
-                {/* Our sources (Shown ONLY when results exist) */}
-                {searchResults.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t border-border/80">
-                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                      Our sources
-                    </p>
-
-                    <div className="flex flex-col">
-                      {searchResults.map((item) => (
-                        <div
-                          key={item.id}
-                          onClick={() => {
-                            setIsSearchOpen(false);
-                            setSearchQuery("");
-                            setSubmittedQuery("");
-                            const targetUrl =
-                              item.id === "prod-chat" || item.url === "/c"
-                                ? user
-                                  ? "/c"
-                                  : "/gc"
-                                : item.url;
-                            router.push(targetUrl);
-                          }}
-                          className="py-5 border-b border-border/80 hover:border-foreground/80 dark:hover:border-neutral-400 transition-colors group cursor-pointer"
-                        >
-                          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider mb-1">
-                            <span>{item.category}</span>
-                            {item.date && (
-                              <>
-                                <span>•</span>
-                                <span className="font-normal normal-case text-muted-foreground">
-                                  {item.date}
-                                </span>
-                              </>
-                            )}
-                          </div>
-
-                          <h3 className="text-xl sm:text-2xl font-semibold text-foreground transition-colors">
-                            {item.title}
-                          </h3>
-
-                          <p className="text-base text-muted-foreground/80 group-hover:text-muted-foreground mt-1.5 leading-relaxed transition-colors">
-                            {item.description}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* We suggest Section */}
-                <div
-                  className={cn(
-                    "pb-4 space-y-6",
-                    searchResults.length > 0
-                      ? "pt-8"
-                      : "pt-4 border-t border-border/80"
-                  )}
-                >
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                    We suggest
-                  </p>
-
-                  <div className="space-y-4 text-base sm:text-lg leading-relaxed">
-                    <p className="text-foreground">
-                      It looks like your question goes beyond what we can assist
-                      with here. Advanced search is designed to help you find
-                      information on CloseAI, such as our products, research,
-                      and updates.
-                    </p>
-                    <p className="text-muted-foreground">
-                      At this time, it may not cover all topics, including some
-                      chat-related ones we don't yet fully support. You can try
-                      asking a different question related to chat-specific
-                      content, or use CloseAI for broader topics or
-                      creative prompts.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-4 pt-2">
-                    <button
-                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center text-[15px] font-normal transition-all cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                    >
-                      <Link
-                        href={user ? "/c" : "/gc"}
-                        onClick={() => setIsSearchOpen(false)}
-                        className="flex items-center gap-2"
-                      >
-                        <span>Ask CloseAI</span>
-                      </Link>
-                    </button>
-
-                    <Link
-                      href="/company/contact"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
-                    >
-                      <span>Contact us</span>
-                      <AnimatedArrowUpRight size={20} />
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       <header
         ref={headerRef}
@@ -879,7 +869,7 @@ export function MarketingHeader() {
             )}
           >
           {/* Left Brand Logo & Main Nav Items */}
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-6">
             <Link
               ref={logoRef}
               href="/"
@@ -890,18 +880,32 @@ export function MarketingHeader() {
               onClick={() => {
                 setActiveMenu(null);
                 setHoveredNav(null);
-                setIsSearchOpen(false);
+                closeSearch();
               }}
-              className="flex items-center gap-2 -ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              aria-label="CloseAI"
+              className={cn(
+                "flex items-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                isSearchOpen
+                  ? "w-10 h-10 justify-center -ml-1.5"
+                  : "gap-2 -ml-1.5 px-1.5 py-1"
+              )}
             >
-              <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">
-                CloseAI
-              </span>
+              {isSearchOpen ? (
+                <CloseAIIcon
+                  size={30}
+                  className="w-5 h-5 hover:opacity-90 transition-colors"
+                />
+              ) : (
+                <span className="font-medium text-2xl leading-none tracking-tight text-foreground hover:opacity-90 -translate-y-[1px]">
+                  CloseAI
+                </span>
+              )}
             </Link>
 
             {/* Desktop Navigation */}
+            {!isSearchOpen && (
             <nav
-              className="hidden xl:flex items-center gap-6"
+              className="hidden xl:flex items-center gap-6 translate-y-[1px]"
               onMouseLeave={() => setHoveredNav(null)}
             >
               {/* Research */}
@@ -1200,160 +1204,495 @@ export function MarketingHeader() {
                 }}
                 onClick={() => {
                   setActiveMenu(null);
-                  setIsSearchOpen(!isSearchOpen);
+                  if (isSearchOpen) {
+                    closeSearch();
+                  } else {
+                    setIsSearchOpen(true);
+                  }
                 }}
-                className="w-10 h-10 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                className="w-8 h-8 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
-                <AnimatedSearchClose isOpen={isSearchOpen} size={20} />
+                <Search className="w-4 h-4" />
               </button>
             </nav>
-          </div>
-
-          {/* Right CTA Actions */}
-          <div
-            className="hidden xl:flex items-center gap-3"
-            onMouseEnter={() => {
-              setActiveMenu(null);
-              setHoveredNav(null);
-            }}
-          >
-            {loading ? (
-              <>
-                <div className="w-[111px] h-[38px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
-                <div className="w-[121px] h-[36px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
-              </>
-            ) : user ? (
-              <>
-                <Link
-                  href="/c"
-                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                >
-                  <span>CloseAI chat</span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => setLogoutModalOpen(true)}
-                  className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                >
-                  <span>Log out</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/company/contact"
-                  className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                >
-                  Talk to us
-                </Link>
-                
-                <button
-                  type="button"
-                  onClick={() => openLoginModal()}
-                  className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                >
-                  <span>Sign up for free</span>
-                </button>
-                
-                <button
-                  type="button"
-                  onClick={() => openLoginModal()}
-                  className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
-                  >
-                  <span>Log in</span>
-                </button>
-                
-                  {/* <div
-                    ref={loginContainerRef}
-                    className="relative"
-                    onMouseEnter={handleLoginEnter}
-                    onMouseLeave={handleLoginLeave}
-                    onMouseMove={handleLoginMouseMove}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMenu(null);
-                        setHoveredNav(null);
-                        setLoginDropdownOpen((prev) => {
-                          const next = !prev;
-                          isHoveringLoginRef.current = next;
-                          return next;
-                        });
-                      }}
-                      className={cn(
-                        "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
-                        loginDropdownOpen && "opacity-90"
-                      )}
-                    >
-                      <span>Log in</span>
-                      <AnimatedChevron
-                        open={loginDropdownOpen}
-                        size={20}
-                      />
-                    </button>
-  
-                    {loginDropdownOpen && (
-                      <div className="absolute top-full right-0 pt-2 z-50">
-                        <div className="min-w-[200px] p-2 rounded-sm bg-card border border-border/80 dark:border-white/10 space-y-0.5 select-none">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              isHoveringLoginRef.current = false;
-                              setLoginDropdownOpen(false);
-                              openLoginModal();
-                            }}
-                            className="w-full text-left relative flex cursor-pointer select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
-                          >
-                            <span>CloseAI chat</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => e.preventDefault()}
-                            className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
-                          >
-                            <AnimatedComingSoonText
-                              label="API platform"
-                              comingSoonText="Coming soon"
-                            />
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div> */}
-              </>
             )}
           </div>
 
-          {/* Mobile Menu Toggle (Panel icon + Search) */}
-          <div className="flex items-center gap-1 sm:gap-2 xl:hidden -mr-2">
+          {isSearchOpen ? (
             <button
-              onClick={() => {
-                setIsSearchOpen(!isSearchOpen);
-                setMobileNavOpen(false);
-              }}
-              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-              aria-label={isSearchOpen ? "Close search" : "Open search"}
+              type="button"
+              onClick={closeSearch}
+              className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+              aria-label="Close search"
             >
-              <AnimatedSearchClose isOpen={isSearchOpen} size={20} />
+              <X className="w-4 h-4" />
             </button>
-            <button
-              onClick={() => {
-                setIsSearchOpen(false);
-                setActiveMenu(null);
-                setMobileNavOpen(!mobileNavOpen);
-                setMobileSubMenu(null);
-              }}
-              className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-              aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-            >
-              <AnimatedPanelToggle open={mobileNavOpen} size={20} />
-            </button>
-          </div>
+          ) : (
+            <>
+              {/* Right CTA Actions */}
+              <div
+                className="hidden xl:flex items-center gap-3"
+                onMouseEnter={() => {
+                  setActiveMenu(null);
+                  setHoveredNav(null);
+                }}
+              >
+                {loading ? (
+                  <>
+                    <div className="w-[111px] h-[38px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
+                    <div className="w-[121px] h-[36px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
+                  </>
+                ) : user ? (
+                  <>
+                    <Link
+                      href="/c"
+                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <span>CloseAI chat</span>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setLogoutModalOpen(true)}
+                      className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <span>Log out</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/company/contact"
+                      className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    >
+                      Talk to us
+                    </Link>
+                    
+                    <button
+                      type="button"
+                      onClick={() => openLoginModal()}
+                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <span>Sign up for free</span>
+                    </button>
+                    
+                    <button
+                      type="button"
+                      onClick={() => openLoginModal()}
+                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
+                      >
+                      <span>Log in</span>
+                    </button>
+                    
+                      {/* <div
+                        ref={loginContainerRef}
+                        className="relative"
+                        onMouseEnter={handleLoginEnter}
+                        onMouseLeave={handleLoginLeave}
+                        onMouseMove={handleLoginMouseMove}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveMenu(null);
+                            setHoveredNav(null);
+                            setLoginDropdownOpen((prev) => {
+                              const next = !prev;
+                              isHoveringLoginRef.current = next;
+                              return next;
+                            });
+                          }}
+                          className={cn(
+                            "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
+                            loginDropdownOpen && "opacity-90"
+                          )}
+                        >
+                          <span>Log in</span>
+                          <AnimatedChevron
+                            open={loginDropdownOpen}
+                            size={20}
+                          />
+                        </button>
+      
+                        {loginDropdownOpen && (
+                          <div className="absolute top-full right-0 pt-2 z-50">
+                            <div className="min-w-[200px] p-2 rounded-sm bg-card border border-border/80 dark:border-white/10 space-y-0.5 select-none">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  isHoveringLoginRef.current = false;
+                                  setLoginDropdownOpen(false);
+                                  openLoginModal();
+                                }}
+                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
+                              >
+                                <span>CloseAI chat</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => e.preventDefault()}
+                                className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
+                              >
+                                <AnimatedComingSoonText
+                                  label="API platform"
+                                  comingSoonText="Coming soon"
+                                />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div> */}
+                  </>
+                )}
+              </div>
+
+              {/* Mobile Menu Toggle (Panel icon + Search) */}
+              <div className="flex items-center gap-1 sm:gap-2 xl:hidden -mr-2">
+                <button
+                  onClick={() => {
+                    if (isSearchOpen) {
+                      closeSearch();
+                    } else {
+                      setIsSearchOpen(true);
+                    }
+                    setMobileNavOpen(false);
+                  }}
+                  className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  aria-label={isSearchOpen ? "Close search" : "Open search"}
+                >
+                  <Search className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => {
+                    closeSearch();
+                    setActiveMenu(null);
+                    setMobileNavOpen(!mobileNavOpen);
+                    setMobileSubMenu(null);
+                  }}
+                  className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+                >
+                  <AnimatedPanelToggle open={mobileNavOpen} size={20} />
+                </button>
+              </div>
+            </>
+          )}
           </div>
         </div>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* MEGA SEARCH OVERLAY (Consistent with Mega Menu & Chat Gradients) */}
+        {/* ---------------------------------------------------------------- */}
+        {isSearchOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search CloseAI"
+            className="absolute top-14 left-0 w-full bg-background z-50 h-[calc(100dvh-3.5rem)] sm:h-[min(520px,calc(100dvh-3.5rem))]"
+          >
+            <div
+              ref={searchScrollRef}
+              onScroll={(e) => {
+                setShowSearchScrollTop(e.currentTarget.scrollTop > 120);
+              }}
+              className="h-full w-full overflow-y-auto overscroll-y-contain flex flex-col select-none"
+            >
+              {/* Top scroll fade gradient (matching /c/[id] & /gc/[id]) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none sticky top-0 z-20 h-0 shrink-0"
+              >
+                <div className="pt-5 pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-b from-background via-background/80 to-transparent" />
+              </div>
+
+              <div className="relative flex-1 w-full max-w-[1500px] mx-auto px-6 sm:px-8 flex flex-col">
+                {/* Search Bar Wrapper (Initial center-upper -> transitions up on submit) */}
+                <div
+                  className={cn(
+                    "w-full flex flex-col items-center",
+                    hasSubmittedSearch
+                      ? "pt-5 sm:pt-6 pb-8 sm:pb-10"
+                      : "pt-10 sm:pt-16 pb-10"
+                  )}
+                >
+                  <motion.form
+                    layout={!shouldReduceMotion ? "position" : false}
+                    transition={{ duration: 0.35, ease: EASE_DRAWER }}
+                    onSubmit={handleSearchSubmit}
+                    className="w-full flex justify-center"
+                  >
+                    <div
+                      className={cn(
+                        "relative w-full mx-auto group transition-[max-width] duration-300 ease-out",
+                        hasSubmittedSearch
+                          ? isCompactSearchExpanded
+                            ? "max-w-[460px]"
+                            : "max-w-[230px] sm:max-w-[250px]"
+                          : "max-w-[460px]"
+                      )}
+                    >
+                      {isCompactSearchExpanded && (
+                        <button
+                          type="button"
+                          onMouseDown={(e) => {
+                            if (searchQuery) e.preventDefault();
+                          }}
+                          onClick={() => {
+                            if (searchQuery) {
+                              setSearchQuery("");
+                              searchInputRef.current?.focus();
+                            } else {
+                              searchInputRef.current?.focus();
+                            }
+                          }}
+                          className={cn(
+                            "absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
+                            searchQuery
+                              ? "text-foreground cursor-pointer hover:opacity-90"
+                              : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                          )}
+                          aria-label={searchQuery ? "Clear search" : "Search"}
+                        >
+                          <AnimatedSearchClose
+                            isOpen={Boolean(searchQuery.trim())}
+                            size={20}
+                          />
+                        </button>
+                      )}
+                      <input
+                        ref={searchInputRef}
+                        type="text"
+                        value={searchQuery}
+                        onFocus={() => setIsSearchFocused(true)}
+                        onBlur={() => setIsSearchFocused(false)}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search CloseAI"
+                        aria-label="Search CloseAI"
+                        className={cn(
+                          "w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none focus:outline-none text-foreground placeholder:text-foreground transition-all cursor-text select-text",
+                          hasSubmittedSearch
+                            ? isCompactSearchExpanded
+                              ? cn(
+                                  "pl-12 py-2 sm:py-2.5",
+                                  searchQuery.trim().length > 0 ? "pr-12" : "pr-4"
+                                )
+                              : "px-4 py-2 sm:py-2.5 text-center"
+                            : cn(
+                                "pl-12 py-3.5 sm:py-4",
+                                searchQuery.trim().length > 0 ? "pr-12" : "pr-4"
+                              )
+                        )}
+                      />
+                      {isCompactSearchExpanded && searchQuery.trim().length > 0 && (
+                        <button
+                          type="submit"
+                          onMouseDown={(e) => e.preventDefault()}
+                          className={cn(
+                            "absolute top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
+                            hasSubmittedSearch
+                              ? "right-1.5 w-8 h-8"
+                              : "right-2.5 w-9 h-9"
+                          )}
+                          aria-label="Submit search"
+                        >
+                          <ArrowUp className="w-4 h-4 stroke-[2.25]" />
+                        </button>
+                      )}
+                    </div>
+                  </motion.form>
+
+                  {/* Suggested searches (Shown ONLY in initial state before submitting) */}
+                  {!hasSubmittedSearch && (
+                    <div className="w-full max-w-[460px] mt-10 sm:mt-12 px-4">
+                      <p className="text-xs sm:text-[13px] font-normal text-muted-foreground mb-3.5 sm:mb-4">
+                        Suggested searches
+                      </p>
+                      <div className="flex flex-col items-start gap-2.5 sm:gap-3">
+                        {SUGGESTED_SEARCHES.map((term) => (
+                          <button
+                            key={term}
+                            type="button"
+                            onClick={() => runSearch(term)}
+                            className="text-base sm:text-xl font-medium text-foreground hover:text-muted-foreground transition-colors text-left cursor-pointer py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                          >
+                            {term}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Results or No-Results Section (Shown ONLY when submitted) */}
+                {hasSubmittedSearch && (
+                  <motion.div
+                    key={submittedQuery}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.28, ease: EASE_DRAWER }}
+                    className="flex-1"
+                  >
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+                      <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
+
+                      {/* Main Column: Results list OR No-Results explanation */}
+                      <div className="lg:col-span-7 min-w-0 pb-16">
+                        <p className="text-sm sm:text-base text-muted-foreground mb-7 sm:mb-9 break-words">
+                          Results for{" "}
+                          <span className="text-foreground font-medium">
+                            &quot;{submittedQuery}&quot;
+                          </span>
+                        </p>
+
+                        {searchResults.length > 0 ? (
+                          <div className="flex flex-col space-y-7 sm:space-y-9">
+                            {searchResults.map((item) => {
+                              const targetUrl =
+                                item.id === "prod-chat" || item.url === "/c"
+                                  ? user
+                                    ? "/c"
+                                    : "/gc"
+                                  : item.url;
+
+                              return (
+                                <Link
+                                  key={item.id}
+                                  href={targetUrl}
+                                  onClick={closeSearch}
+                                  className="group flex items-start justify-between gap-5 sm:gap-8 rounded-sm outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-4 ring-offset-background"
+                                >
+                                  <div className="flex-1 min-w-0 space-y-1.5">
+                                    <div className="flex items-center gap-2.5 text-xs sm:text-[13px]">
+                                      <span className="font-medium text-foreground">
+                                        {item.category}
+                                      </span>
+                                      {item.date && (
+                                        <span className="text-muted-foreground">
+                                          {item.date}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <h3 className="text-base sm:text-xl font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug">
+                                      {item.title}
+                                    </h3>
+
+                                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
+                                      {item.description}
+                                    </p>
+                                  </div>
+
+                                  {item.image && (
+                                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-sm overflow-hidden bg-secondary border border-border/80 dark:border-white/10 shrink-0">
+                                      <img
+                                        src={item.image}
+                                        alt={item.title}
+                                        className="w-full h-full object-cover transition-transform duration-300"
+                                      />
+                                    </div>
+                                  )}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          /* No Results State (Consistent with Screenshot 4) */
+                          <div>
+                            <div className="max-w-xl space-y-4 text-sm sm:text-[15px] leading-relaxed text-foreground">
+                              <p>
+                                It looks like your question goes beyond what we
+                                can assist with here. Advanced search is designed
+                                to help you find information on CloseAI, such as
+                                our products, research, and updates.
+                              </p>
+                              <p>
+                                At this time, it may not cover all topics,
+                                including some CloseAI-related ones we don&apos;t
+                                yet fully support. You can try asking a different
+                                question related to CloseAI-specific content, or
+                                use CloseAI for unique topics or creative
+                                prompts.
+                              </p>
+                            </div>
+
+                            <SearchQuickActions
+                              chatHref={user ? "/c" : "/gc"}
+                              onNavigate={closeSearch}
+                              className="pt-6"
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Right Sidebar (Shown ONLY when results exist, consistent with Screenshots 2 & 3) */}
+                      {searchResults.length > 0 && (
+                        <>
+                          <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
+                          <aside className="lg:col-span-3 lg:sticky lg:top-8 space-y-4 pt-8 pb-12 border-t border-border/80 dark:border-white/10 lg:border-none lg:pt-0 lg:pb-16">
+                            <p className="text-sm text-muted-foreground leading-relaxed max-w-[240px]">
+                              Use CloseAI for unique topics or creative prompts.
+                            </p>
+                            <SearchQuickActions
+                              chatHref={user ? "/c" : "/gc"}
+                              onNavigate={closeSearch}
+                            />
+                          </aside>
+                        </>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Bottom scroll fade gradient (matching /c/[id] & /gc/[id]) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none sticky bottom-0 z-20 h-0 shrink-0"
+              >
+                <div className="-translate-y-full pt-5 pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-t from-background via-background/80 to-transparent" />
+              </div>
+            </div>
+
+            {/* Scroll-to-Top Circular Button (Fixed at bottom-left of search drawer) */}
+            {hasSubmittedSearch &&
+              searchResults.length > 0 &&
+              showSearchScrollTop && (
+                <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-6 z-30 select-none">
+                  <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        searchScrollRef.current?.scrollTo({
+                          top: 0,
+                          behavior: shouldReduceMotion ? "auto" : "smooth",
+                        });
+                      }}
+                      aria-label="Scroll to top"
+                      className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <ArrowUp className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+            {/* Bottom divider matching Research/Products mega menu */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute inset-x-0 bottom-0 z-30"
+            >
+              <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
+                <div
+                  className={cn(
+                    "border-b transition-colors duration-200",
+                    scrolled ? "border-border/80" : "border-transparent"
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ---------------------------------------------------------------- */}
         {/* MEGA MENU DROPDOWNS (Desktop Floating Overlay)            */}
@@ -1367,7 +1706,12 @@ export function MarketingHeader() {
             onMouseLeave={handleMouseLeave}
           >
             <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
-              <div className="py-10 border-b border-border/80 nav-dropdown-group">
+              <div
+                className={cn(
+                  "py-10 border-b transition-colors duration-200 nav-dropdown-group",
+                  scrolled ? "border-border/80" : "border-transparent"
+                )}
+              >
               {/* RESEARCH MEGA MENU */}
               {activeMenu === "research" && (
                 <div

@@ -360,7 +360,7 @@ const CodeBlock = React.memo(
               <button
                 type="button"
                 onClick={handleCopy}
-                className={cn("p-3 rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer",
+                className={cn("w-10 h-10 rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer",
                   isGuest ? "dark:hover:bg-[#404040]" : "dark:hover:bg-[#202020]"
                 )}
                 aria-label={copied ? "Copied" : "Copy"}
@@ -1514,7 +1514,7 @@ export function MessageList({
 
                                   <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-0.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
 
-                                  {/* Top Input Bar: Ask CloseAI */}
+                                  {/* Top Input Bar: Ask anything */}
                                   <div
                                     className="px-2 py-1"
                                     onClick={(e) => e.stopPropagation()}
@@ -1523,7 +1523,7 @@ export function MessageList({
                                     <div className="relative flex items-center justify-between gap-2 bg-transparent">
                                       <input
                                         type="text"
-                                        placeholder="Ask CloseAI"
+                                        placeholder="Ask anything"
                                         value={changePrompts[msgId] || ""}
                                         onChange={(e) =>
                                           setChangePrompts((prev) => ({
@@ -1661,7 +1661,7 @@ export function MessageList({
                                               : "bg-white dark:bg-[#101010] border border-border/80"
                                           )}
                                         >
-                                          {/* Top Input Bar: Ask CloseAI */}
+                                          {/* Top Input Bar: Ask anything */}
                                           <div
                                             className="px-2 py-1"
                                             onClick={(e) => e.stopPropagation()}
@@ -1672,7 +1672,7 @@ export function MessageList({
                                             <div className="relative flex items-center justify-between gap-2 bg-transparent">
                                               <input
                                                 type="text"
-                                                placeholder="Ask CloseAI"
+                                                placeholder="Ask anything"
                                                 value={
                                                   changePrompts[msgId] || ""
                                                 }

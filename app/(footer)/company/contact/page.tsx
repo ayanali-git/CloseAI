@@ -237,7 +237,7 @@ export default function ContactPage() {
                     <div className="font-medium text-foreground text-base">
                       Support
                     </div>
-                    <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
+                    <div className="text-sm text-muted-foreground">
                       support@trycloseai.vercel.app
                     </div>
                   </div>
@@ -257,7 +257,7 @@ export default function ContactPage() {
                     <div className="font-medium text-foreground text-base">
                       Press
                     </div>
-                    <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
+                    <div className="text-sm text-muted-foreground">
                       press@trycloseai.vercel.app
                     </div>
                   </div>
@@ -285,7 +285,7 @@ export default function ContactPage() {
                   <div className="font-medium text-foreground text-base mb-0.5">
                     CloseAI
                   </div>
-                  <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">
+                  <div className="text-sm text-muted-foreground">
                     1455 3rd Street
                     <br />
                     San Francisco, CA 94158, USA

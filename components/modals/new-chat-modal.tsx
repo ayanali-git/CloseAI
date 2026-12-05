@@ -47,7 +47,7 @@ export function NewChatModal({
         <button
           type="button"
           onClick={() => onOpenChange(false)}
-          className="hidden min-[1280px]:flex absolute top-0 right-0 p-3 rounded-full items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary dark:hover:bg-[#404040] outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors cursor-pointer"
+          className="hidden min-[1280px]:flex absolute top-0 right-0 w-10 h-10 rounded-full items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary dark:hover:bg-[#404040] outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />

@@ -1052,16 +1052,8 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
   color: hsl(var(--plan-plus-icon));
 }
 
-.think-active-pill:hover {
-  background-color: hsl(var(--plan-plus-icon) / 0.2);
-}
-
 .dark .think-active-pill {
   background-color: hsl(var(--plan-plus-icon) / 0.18);
-}
-
-.dark .think-active-pill:hover {
-  background-color: hsl(var(--plan-plus-icon) / 0.24);
 }
 
 .profile-hover-bg:hover,

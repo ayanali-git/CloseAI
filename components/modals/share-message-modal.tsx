@@ -243,7 +243,7 @@ export function SharePromptModal({
             type="button"
             onClick={() => onOpenChange(false)}
             className={cn(
-              "hidden min-[1280px]:flex p-3 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer shrink-0",
+              "hidden min-[1280px]:flex w-10 h-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer shrink-0",
               isGuest
                 ? "hover:bg-[#404040] dark:focus-visible:ring-offset-[#303030] rounded-full"
                 : " hover:bg-secondary dark:focus-visible:ring-offset-card rounded-sm"

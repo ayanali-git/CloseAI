@@ -7,7 +7,7 @@ interface LogoProps {
   inverted?: boolean;
 }
 
-export function CloseAIIcon({ className = 'w-6 h-6', size = 24, inverted = false }: LogoProps) {
+export function CloseAIIcon({ className = 'w-5 h-5', size = 30, inverted = false }: LogoProps) {
   const isInverted = inverted || className.includes('text-background');
 
   return (
@@ -54,10 +54,13 @@ export function CloseAIIcon({ className = 'w-6 h-6', size = 24, inverted = false
   );
 }
 
-export function CloseAILogo({ className = 'flex items-center gap-2', iconSize = 22 }: { className?: string; iconSize?: number }) {
+export function CloseAILogo({ className = 'flex items-center gap-2', iconSize = 30 }: { className?: string; iconSize?: number }) {
   return (
     <div className={className}>
-      <CloseAIIcon size={iconSize} />
+      <CloseAIIcon 
+      size={iconSize}
+      className="w-5 h-5 hover:opacity-90 transition-colors"
+      />
       <span className="font-semibold text-[17px] tracking-tight text-foreground select-none">
         CloseAI
       </span>

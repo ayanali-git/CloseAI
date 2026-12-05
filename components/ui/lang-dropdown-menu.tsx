@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Globe, X, Check } from "lucide-react";
+import { GlobeIcon as Globe } from "@phosphor-icons/react";
+import { X, Check } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -335,9 +336,9 @@ export function LangDropdownMenu({
                       type="button"
                       onClick={() => handleOpenChange(false)}
                       className={cn(
-                        "p-3 rounded-full flex items-center justify-center cursor-pointer transition-colors",
+                        "w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-colors",
                         "text-muted-foreground hover:text-foreground hover:bg-secondary",
-                        "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        "focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                         isGuest ? "dark:hover:bg-[#404040]" : "dark:hover:bg-[#202020]"
                       )}
                       aria-label="Close language selector"

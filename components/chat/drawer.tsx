@@ -457,7 +457,7 @@ function DrawerCloseTrigger({
       }}
       aria-label="Close drawer"
       className={cn(
-        "drawer__close-trigger p-3 rounded-sm bg-background border border-border/80 dark:border-none text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
+        "drawer__close-trigger w-10 h-10 rounded-sm bg-background border border-border/80 dark:border-none text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground",
         className
       )}
       {...props}
@@ -925,7 +925,7 @@ export function FilesDrawer({
                 <button
                   type="button"
                   onClick={() => handleOpenChange(false)}
-                  className="p-3 rounded-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none"
+                  className="w-10 h-10 rounded-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -1002,7 +1002,7 @@ export function FilesDrawer({
                   <button
                     type="button"
                     onClick={() => handleOpenChange(false)}
-                    className="p-3 rounded-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none"
+                    className="w-10 h-10 rounded-sm flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none"
                     aria-label="Close"
                   >
                     <X className="w-5 h-5" />
