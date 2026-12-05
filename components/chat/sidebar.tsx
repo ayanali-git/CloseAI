@@ -2202,22 +2202,23 @@ export function Sidebar({
                   </TooltipContent>
                 </Tooltip>
 
-                {/* Small Screen Devices: Sidebar Close Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    (e.currentTarget as HTMLElement)?.blur();
-                    setIsCloseBtnHovered(false);
-                    setIsLogoHovered(false);
-                    setIsBorderHovered(false);
-                    setIsEmptySpaceHovered(false);
-                    onToggle();
-                  }}
-                  className="xl:hidden w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
-                  aria-label="Close sidebar"
-                >
-                  <X className="w-5 h-5 shrink-0" />
-                </button>
+                {isGuestMode && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      (e.currentTarget as HTMLElement)?.blur();
+                      setIsCloseBtnHovered(false);
+                      setIsLogoHovered(false);
+                      setIsBorderHovered(false);
+                      setIsEmptySpaceHovered(false);
+                      onToggle();
+                    }}
+                    className="xl:hidden w-10 h-10 rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] text-muted-foreground hover:text-foreground border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                    aria-label="Close sidebar"
+                  >
+                    <X className="w-5 h-5 shrink-0" />
+                  </button>
+                )}
 
                 <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
                   <TooltipTrigger asChild>
@@ -2227,7 +2228,7 @@ export function Sidebar({
                       aria-label="Close sidebar"
                       className={cn(
                         "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
-                        !user && "hidden xl:inline-flex"
+                        isGuestMode && "hidden xl:inline-flex"
                       )}
                       onClick={(e) => {
                         (e.currentTarget as HTMLElement)?.blur();
