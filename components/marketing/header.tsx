@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUp, ArrowLeft, Search, X } from "lucide-react";
+import { ArrowUp, ArrowLeft, Search, X, ChevronLeft } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CloseAIIcon } from "@/components/brand/logo";
 import {
@@ -1470,7 +1470,7 @@ export function MarketingHeader() {
                         placeholder="Search CloseAI"
                         aria-label="Search CloseAI"
                         className={cn(
-                          "w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none focus:outline-none text-foreground placeholder:text-foreground transition-all cursor-text select-text",
+                          "w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none focus:outline-none text-foreground placeholder:text-muted-foreground transition-all cursor-text select-text",
                           hasSubmittedSearch
                             ? isCompactSearchExpanded
                               ? cn(
@@ -1496,7 +1496,7 @@ export function MarketingHeader() {
                           )}
                           aria-label="Submit search"
                         >
-                          <ArrowUp className="w-4 h-4 stroke-[2.25]" />
+                          <ArrowUp className="w-5 h-5 stroke-[2.25]" />
                         </button>
                       )}
                     </div>
@@ -1540,7 +1540,7 @@ export function MarketingHeader() {
                       <div className="lg:col-span-7 min-w-0 pb-16">
                         <p className="text-sm sm:text-base text-muted-foreground mb-7 sm:mb-9 break-words">
                           Results for{" "}
-                          <span className="text-foreground font-medium">
+                          <span className="text-foreground font-normal">
                             &quot;{submittedQuery}&quot;
                           </span>
                         </p>
@@ -1654,12 +1654,12 @@ export function MarketingHeader() {
               </div>
             </div>
 
-            {/* Scroll-to-Top Circular Button (Fixed at bottom-left of search drawer) */}
+            {/* Scroll-to-top button */}
             {hasSubmittedSearch &&
               searchResults.length > 0 &&
               showSearchScrollTop && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-6 z-30 select-none">
-                  <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
+                  <div className="mx-auto flex max-w-[1500px] justify-end px-6 sm:px-8">
                     <button
                       type="button"
                       onClick={() => {
@@ -2287,7 +2287,7 @@ export function MarketingHeader() {
                     onClick={() => setMobileSubMenu(null)}
                     className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
                   >
-                    <ArrowLeft className="w-5 h-5 stroke-[2]" />
+                    <ChevronLeft className="w-5 h-5 stroke-[2]" />
                     <span>Home</span>
                   </button>
 

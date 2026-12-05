@@ -142,7 +142,7 @@ function BlogPostView({ post }: { post: Post }) {
               </Link>
             ))}
           </div>
-          <div className="mt-8 sm:mt-10">
+          <div className="mt-8 px-3.5 sm:mt-10">
             <p className="text-md text-muted-foreground">Author</p>
             <p className="mt-2 text-md font-normal text-foreground">CloseAI Team</p>
           </div>

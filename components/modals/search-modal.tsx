@@ -716,7 +716,6 @@ export function SearchModal({
               : "border-b border-transparent"
           )}
         >
-          <Search className="w-5 h-5 text-muted-foreground shrink-0 pointer-events-none" />
           <input
             ref={inputRef}
             type="text"
@@ -725,8 +724,9 @@ export function SearchModal({
             onKeyDown={handleKeyDown}
             placeholder="Search anything"
             aria-label="Search anything"
-            className="flex-1 min-w-0 bg-transparent text-[15px] sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
+            className="peer flex-1 min-w-0 bg-transparent text-[15px] sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
           />
+          <Search aria-hidden="true" className="order-first w-5 h-5 shrink-0 pointer-events-none text-muted-foreground peer-focus:text-foreground" />
 
           {/* Right Actions: Clear Text Button + Divider + Close Button */}
           <div className="flex items-center shrink-0 gap-1 h-10">

@@ -1566,9 +1566,9 @@ export function Sidebar({
           }}
           style={isAuthenticated ? { cursor: "ew-resize" } : undefined}
           className={cn(
-            "absolute -right-[3px] top-0 bottom-0 w-[6px] z-30 transition-colors max-xl:hidden",
+            "absolute -right-[3px] top-0 bottom-0 w-[6px] z-30 max-xl:hidden",
             isAuthenticated
-              ? "hover:bg-secondary cursor-ew-resize !cursor-ew-resize"
+              ? "cursor-ew-resize !cursor-ew-resize"
               : "pointer-events-none cursor-default"
           )}
         />

@@ -498,15 +498,14 @@ export function Footer() {
         />
 
         <div className="pt-8 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] text-base text-muted-foreground">
-          {/* Left: Social Links with ArrowUpRight Icons */}
-          <div className="grid grid-cols-[repeat(2,auto)] items-center justify-between gap-x-2 gap-y-2 text-base min-[460px]:flex min-[460px]:flex-wrap lg:justify-start lg:gap-x-5">
+          <div className="flex items-center justify-between lg:justify-start lg:gap-x-5">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <LinkedinLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              <LinkedinLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               {/* <span>LinkedIn</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -516,7 +515,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <GithubLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              <GithubLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               {/* <span>GitHub</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -526,7 +525,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <XLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              <XLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               {/* <span>X</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -536,7 +535,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <InstagramLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              <InstagramLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               {/* <span>Instagram</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -544,9 +543,9 @@ export function Footer() {
               href="https://linktr.ee/ayanali_tree"
               target="_blank"
               rel="noopener noreferrer"
-              className="col-span-full justify-self-center text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <LinktreeLogoIcon aria-hidden="true" size={20} className="mr-1 inline-block align-middle text-muted-foreground hover:text-foreground" />
+              <LinktreeLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               {/* <span>Linktree</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
