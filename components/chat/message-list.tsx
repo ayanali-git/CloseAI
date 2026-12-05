@@ -360,7 +360,7 @@ const CodeBlock = React.memo(
               <button
                 type="button"
                 onClick={handleCopy}
-                className={cn("w-10 h-10 rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer",
+                className={cn("inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer",
                   isGuest ? "dark:hover:bg-[#404040]" : "dark:hover:bg-[#202020]"
                 )}
                 aria-label={copied ? "Copied" : "Copy"}
