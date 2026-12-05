@@ -2203,7 +2203,7 @@ export function Sidebar({
                 </Tooltip>
 
                 {/* Small Screen Devices: Sidebar Close Button */}
-                {/* <button
+                <button
                   type="button"
                   onClick={(e) => {
                     (e.currentTarget as HTMLElement)?.blur();
@@ -2217,7 +2217,7 @@ export function Sidebar({
                   aria-label="Close sidebar"
                 >
                   <X className="w-5 h-5 shrink-0" />
-                </button> */}
+                </button>
 
                 <Tooltip open={isOpen && !isAnyModalOpen ? undefined : false}>
                   <TooltipTrigger asChild>
