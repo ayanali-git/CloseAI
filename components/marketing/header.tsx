@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { EASE_DRAWER } from "@/lib/ease";
 import { openSettings } from "@/lib/settings-hash";
 import { posts, coverUrl, displayDate } from "@/app/(footer)/company/blogs/posts";
+import { ta } from "zod/v4/locales";
 
 type MegaMenuCategory =
   | "research"
@@ -471,7 +472,7 @@ function SearchQuickActions({
         className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer inline-flex items-center gap-0.5 justify-center text-center leading-none select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
         <span>Contact us</span>
-        <AnimatedArrowUpRight size={20} />
+        <AnimatedArrowUpRight size={25} />
       </Link>
     </div>
   );
@@ -1210,10 +1211,10 @@ export function MarketingHeader() {
                     setIsSearchOpen(true);
                   }
                 }}
-                className="w-8 h-8 rounded-full hover:opacity-90 transition-colors cursor-pointer flex items-center justify-center text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                className="w-8 h-8 rounded-full transition-colors cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-5 h-5" />
               </button>
             </nav>
             )}
@@ -1223,10 +1224,10 @@ export function MarketingHeader() {
             <button
               type="button"
               onClick={closeSearch}
-              className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+              className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               aria-label="Close search"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           ) : (
             <>
@@ -1311,7 +1312,7 @@ export function MarketingHeader() {
                           <span>Log in</span>
                           <AnimatedChevron
                             open={loginDropdownOpen}
-                            size={20}
+                            size={25}
                           />
                         </button>
       
@@ -1358,10 +1359,10 @@ export function MarketingHeader() {
                     }
                     setMobileNavOpen(false);
                   }}
-                  className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={isSearchOpen ? "Close search" : "Open search"}
                 >
-                  <Search className="w-4 h-4" />
+                  <Search className="w-5 h-5" />
                 </button>
                 <button
                   onClick={() => {
@@ -1370,10 +1371,10 @@ export function MarketingHeader() {
                     setMobileNavOpen(!mobileNavOpen);
                     setMobileSubMenu(null);
                   }}
-                  className="w-10 h-10 rounded-full text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
                 >
-                  <AnimatedPanelToggle open={mobileNavOpen} size={20} />
+                  <AnimatedPanelToggle open={mobileNavOpen} size={25} />
                 </button>
               </div>
             </>
@@ -1456,7 +1457,7 @@ export function MarketingHeader() {
                         >
                           <AnimatedSearchClose
                             isOpen={Boolean(searchQuery.trim())}
-                            size={20}
+                            size={25}
                           />
                         </button>
                       )}
@@ -1669,9 +1670,9 @@ export function MarketingHeader() {
                         });
                       }}
                       aria-label="Scroll to top"
-                      className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
-                      <ArrowUp className="w-4 h-4" />
+                      <ArrowUp className="w-5 h-5" />
                     </button>
                   </div>
                 </div>
@@ -1730,19 +1731,25 @@ export function MarketingHeader() {
                       <li>
                         <Link
                           href="/research/overview"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={() => setActiveMenu(null)}
                           className="text-2xl font-medium text-foreground transition-colors"
                         >
                           Research Index
+                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                       <li>
                         <Link
                           href="/research/overview"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={() => setActiveMenu(null)}
                           className="text-2xl font-medium text-foreground transition-colors"
                         >
                           Research Overview
+                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                       <li>
@@ -1751,7 +1758,7 @@ export function MarketingHeader() {
                           onClick={() => setActiveMenu(null)}
                           className="text-2xl font-medium text-foreground transition-colors"
                         >
-                          Research Residency
+                          Economic Research
                         </Link>
                       </li>
                     </ul>
@@ -1765,10 +1772,13 @@ export function MarketingHeader() {
                       <li>
                         <Link
                           href="/research/overview"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
                           GPT-6.2 Astra
+                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                       <li>
@@ -2301,11 +2311,17 @@ export function MarketingHeader() {
                           {[
                             {
                               label: "Research Index",
+                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
+                              target: "_blank",
+                              rel: "noopener noreferrer",
                             },
                             {
                               label: "Research Overview",
+                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
+                              target: "_blank",
+                              rel: "noopener noreferrer",
                             },
                             {
                               label: "Research Residency",
@@ -2316,9 +2332,12 @@ export function MarketingHeader() {
                               key={i}
                               href={item.href}
                               onClick={() => setMobileNavOpen(false)}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
                             >
                               {item.label}
+                              {item.icon}
                             </Link>
                           ))}
                         </div>
@@ -2332,7 +2351,10 @@ export function MarketingHeader() {
                           {[
                             {
                               label: "GPT-6.2 Astra",
+                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
+                              target: "_blank",
+                              rel: "noopener noreferrer",
                             },
                             {
                               label: "GPT-6.2 Sol",
@@ -2350,10 +2372,13 @@ export function MarketingHeader() {
                             <Link
                               key={i}
                               href={adv.href}
+                              target={adv.target}
+                              rel={adv.rel}
                               onClick={() => setMobileNavOpen(false)}
                               className="block text-base font-medium text-foreground transition-colors"
                             >
                               {adv.label}
+                              {adv.icon}
                             </Link>
                           ))}
                         </div>

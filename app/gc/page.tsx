@@ -329,7 +329,7 @@ function GuestChatContent() {
                     <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
                       Try advanced features for free
                     </h4>
-                    <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
+                    <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
                       Get efficient responses, upload files, plus thinking capabilities, upload files, and more by logging in.
                     </p>
                     <div className="flex items-center gap-2 mt-4">

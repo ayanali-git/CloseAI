@@ -187,7 +187,7 @@ function PromptCardRow({
             rel="noopener noreferrer"
             className={`group shrink-0 w-[250px] sm:w-[275px] md:w-[300px] h-[70px] sm:h-[80px] px-3 py-1.5 sm:py-3 rounded-sm bg-white hover:!bg-[#f4f4f5] border border-border/80 dark:border-none ${isGuest ? "dark:bg-[#303030] dark:hover:!bg-[#404040]" : "dark:bg-[#101010] dark:hover:!bg-secondary"} flex flex-col justify-center transition-colors duration-150 cursor-pointer select-none text-left whitespace-normal overflow-hidden`}
           >
-            <span className="text-[14px] sm:text-base leading-[1.3] text-foreground transition-colors line-clamp-4 whitespace-normal break-words">
+            <span className="text-[15px] sm:text-base leading-[1.3] text-foreground transition-colors line-clamp-4 whitespace-normal break-words">
               {item.text}
               <AnimatedArrowUpRight
                 size={15}

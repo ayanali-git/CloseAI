@@ -860,7 +860,7 @@ export function Sidebar({
         <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
           Search the web
         </h4>
-        <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
+        <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
           Search the web, synthesize multiple sources, plus get up-to-date
           answers and more by logging in.
         </p>
@@ -1019,7 +1019,7 @@ export function Sidebar({
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
                 <AvatarImage src={avatarUrl} />
-                <AvatarFallback className="text-[14px] font-semibold bg-secondary text-foreground">
+                <AvatarFallback className="text-[15px] font-semibold bg-secondary text-foreground">
                   {displayName.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -1112,7 +1112,7 @@ export function Sidebar({
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
                     <AvatarImage src={avatarUrl} />
-                    <AvatarFallback className="text-[14px] font-semibold bg-secondary text-foreground">
+                    <AvatarFallback className="text-[15px] font-semibold bg-secondary text-foreground">
                       {displayName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -2131,7 +2131,7 @@ export function Sidebar({
                           <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
                             Try advanced features for free
                           </h4>
-                          <p className="text-[13px] text-muted-foreground mt-1.5 leading-relaxed">
+                          <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
                             Get efficient responses, upload files, plus thinking capabilities, upload files, and more by logging in.
                           </p>
                           <div className="flex items-center gap-2 mt-4">
@@ -2411,7 +2411,7 @@ export function Sidebar({
                       <div className="text-[15.5px] font-semibold text-foreground text-left leading-snug">
                         Get efficient responses to you
                       </div>
-                      <div className="text-[13px] text-muted-foreground leading-snug text-left">
+                      <div className="text-[15px] text-muted-foreground leading-snug text-left">
                         Log in to get efficient responses, plus thinking
                         capabilities, upload files and more.
                       </div>
@@ -2491,7 +2491,7 @@ export function Sidebar({
                         <>
                           {(groupedChats["Pinned"] || []).length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              No pinned chats
+                              No pinned chats found
                             </div>
                           ) : (
                             groupedChats["Pinned"].map((chat) =>
@@ -2522,7 +2522,7 @@ export function Sidebar({
                         <>
                           {(groupedChats["Archived"] || []).length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              No archived chats
+                              No archived chats found
                             </div>
                           ) : (
                             groupedChats["Archived"].map((chat) =>
@@ -2554,7 +2554,7 @@ export function Sidebar({
                         <>
                           {groupedChats["Recents"].length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              {searchQuery ? "No chats found" : "No chats"}
+                              No recents chats found
                             </div>
                           ) : (
                             groupedChats["Recents"].map((chat) =>
@@ -2835,7 +2835,7 @@ export function Sidebar({
                       <div className="text-[15.5px] font-semibold text-foreground text-left leading-snug">
                         Get efficient responses to you
                       </div>
-                      <div className="text-[13px] text-muted-foreground leading-snug text-left">
+                      <div className="text-[15px] text-muted-foreground leading-snug text-left">
                         Log in to get efficient responses, plus thinking
                         capabilities, upload files and more.
                       </div>

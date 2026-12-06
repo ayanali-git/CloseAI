@@ -137,7 +137,7 @@ const FAQS: FAQItem[] = [
     id: 18,
     question: "Do I need permission to use the CloseAI brand on media or merchandise?",
     answer:
-      "Standard editorial, press coverage, and educational references following our guidelines do not require advance written approval. However, commercial partnerships, marketing co-promotions, book publications, and physical merchandise require written permission. You can submit co-marketing requests to brand@closeai.com.",
+      "Standard editorial, press coverage, and educational references following our guidelines do not require advance written approval. However, commercial partnerships, marketing co-promotions, book publications, and physical merchandise require written permission. You can submit co-marketing requests to email.closeai@gmail.com.",
     category: "brand",
   },
   {

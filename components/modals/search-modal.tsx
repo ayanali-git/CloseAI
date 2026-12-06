@@ -787,7 +787,7 @@ export function SearchModal({
                   setKeyboardNavIndex(null);
                 }}
                 className={cn(
-                  "h-10 px-4 rounded-full flex items-center justify-center text-[13px] sm:text-[13.5px] transition-all cursor-pointer select-none shrink-0 font-medium focus-visible:z-10",
+                  "h-10 px-4 rounded-full flex items-center justify-center text-[15px] sm:text-[13.5px] transition-all cursor-pointer select-none shrink-0 font-normal focus-visible:z-10",
                   getFocusRingClasses(isGuest),
                   activeCategory === cat.id
                     ? "bg-muted text-foreground"
@@ -818,9 +818,6 @@ export function SearchModal({
                   // Only Chats Category
                   matchingChats.length > 0 ? (
                     <div className="space-y-0.5">
-                      <div className="h-6 flex items-center text-[12px] font-medium text-muted-foreground px-3 select-none shrink-0">
-                        Chats
-                      </div>
                       {matchingChats.map((chat, idx) => (
                         <SearchChatItem
                           key={chat.id}
@@ -900,7 +897,7 @@ export function SearchModal({
                       {/* Matching Chats */}
                       {matchingChats.length > 0 && (
                         <div className="space-y-0.5">
-                          <div className="h-6 flex items-center text-[12px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
                             Chats
                           </div>
                           {matchingChats.slice(0, 10).map((chat, idx) => (
@@ -931,7 +928,7 @@ export function SearchModal({
                       {/* Matching Images */}
                       {matchingImages.length > 0 && (
                         <div className="space-y-1.5">
-                          <div className="h-6 flex items-center text-[12px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
                             Images
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-2">
@@ -950,7 +947,7 @@ export function SearchModal({
                       {/* Matching Files */}
                       {matchingFiles.length > 0 && (
                         <div className="space-y-0.5">
-                          <div className="h-6 flex items-center text-[12px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
                             Files
                           </div>
                           {matchingFiles.slice(0, 10).map((f) => (
@@ -973,8 +970,8 @@ export function SearchModal({
                 <>
                   {recentChats.length > 0 && (
                     <div className="space-y-0.5">
-                      <div className="h-6 flex items-center text-[12px] font-medium text-muted-foreground px-3 select-none shrink-0">
-                        Recent chats
+                      <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                        Recents
                       </div>
                       {recentChats.map((chat, idx) => {
                         const isKeyboardActive = keyboardNavIndex === idx;
@@ -1007,7 +1004,7 @@ export function SearchModal({
 
                   {allVisibleChats.length === 0 && (
                     <div className="p-8 text-center text-sm text-muted-foreground select-none">
-                      No chats yet
+                      No chats yet, start a new chat now.
                     </div>
                   )}
                 </>

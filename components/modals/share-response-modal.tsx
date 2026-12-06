@@ -199,7 +199,7 @@ function CodeBlock({
            p-3.5 sm:p-4
             overflow-x-auto
             code-scroll
-            text-[15px] sm:text-[14px]
+            text-[15px] sm:text-[15px]
             font-mono
             leading-relaxed
             select-text

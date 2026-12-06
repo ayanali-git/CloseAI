@@ -1306,8 +1306,8 @@ export function EditProfileDrawer({
                     </div>
 
                     {isSelected && (
-                      <div className="absolute top-0 right-0 w-4 h-4 rounded-full bg-foreground text-background flex items-center justify-center pointer-events-none">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center pointer-events-none">
+                        <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     )}
                   </button>
@@ -1386,7 +1386,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                      className="h-10 px-4 rounded-full text-sm sm:text-base font-normal text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>

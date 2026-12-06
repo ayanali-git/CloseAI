@@ -92,17 +92,23 @@ export function Footer() {
                 <li>
                   <Link
                     href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Research Index
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Research Overview
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -124,10 +130,13 @@ export function Footer() {
                 <li>
                   <Link
                     href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     GPT-6.2 Astra
                   </Link>
+                  <AnimatedArrowUpRight size={15} />
                 </li>
                 <li>
                   <Link
@@ -551,8 +560,8 @@ export function Footer() {
             </a>
           </div>
           <div className="flex items-center justify-center gap-x-1 text-center">
-            <Copyright className="w-4 h-4 mt-0.5" />
-            <span className="text-muted-foreground">
+            <Copyright className="w-5 h-5 mt-0.5" />
+            <span className="text-base text-muted-foreground">
               2026 CloseAI. All rights reserved.
             </span>
           </div>

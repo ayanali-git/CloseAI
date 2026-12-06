@@ -10,12 +10,7 @@ import {
   AnimatedChevronDown,
   AnimatedSearchClose,
 } from '@/components/ui/animated';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 interface RoleItem {
@@ -28,7 +23,7 @@ interface RoleItem {
 
 const TEAMS = [
   'All teams',
-  'AI Research',
+  'Research',
   'Engineering',
   'Operations',
   'Product',
@@ -47,14 +42,65 @@ const LOCATIONS = [
 // No static mock data currently
 const ROLES_DATA: RoleItem[] = [];
 
-export default function OpenRolesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+function RoleFilter({ name, options, value, align }: {
+  name: 'team' | 'location';
+  options: string[];
+  value: string;
+  align: 'start' | 'end';
+}) {
+  const [open, setOpen] = useState(false);
   const router = useRouter();
+
+  return (
+    <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger
+        asChild
+        // Wait for the completed click or tap, as the Blogs popovers do.
+        onPointerDown={event => {
+          if (event.button === 0 && !event.ctrlKey) event.preventDefault();
+        }}
+        onClick={event => {
+          if (!event.ctrlKey) setOpen(previous => !previous);
+        }}
+      >
+        <button
+          type="button"
+          className="group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <span className="truncate">{value}</span>
+          <AnimatedChevronDown open={open} disableHover size={20} className="shrink-0 text-muted-foreground group-hover:text-foreground" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        aria-label={`Filter by ${name}`}
+        align={align}
+        sideOffset={8}
+        collisionPadding={12}
+        className="z-30 w-[calc(var(--radix-dropdown-menu-trigger-width)*2+0.75rem)] max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl !border !border-border/80 !bg-background p-1.5 backdrop-blur-none dark:!border-white/10"
+      >
+        {options.map(option => (
+          <DropdownMenuItem
+            key={option}
+            aria-current={option === value || undefined}
+            onSelect={() => router.push(withSearchSelections({ [name]: option === options[0] ? [] : [option] }), { scroll: false })}
+            className="justify-between gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary"
+          >
+            <span>{option}</span>
+            {option === value && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export default function OpenRolesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const selectedTeam = TEAMS.find(team => team === searchParams.team) ?? TEAMS[0];
   const selectedLocation = LOCATIONS.find(location => location === searchParams.location) ?? LOCATIONS[0];
-  const [teamOpen, setTeamOpen] = useState(false);
-  const [locOpen, setLocOpen] = useState(false);
+  const hasSearchOrFilter =
+    searchQuery.trim().length > 0 || selectedTeam !== TEAMS[0] || selectedLocation !== LOCATIONS[0];
 
   const filteredRoles = useMemo(() => {
     return ROLES_DATA.filter((role) => {
@@ -90,7 +136,7 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
       </header>
 
       {/* SEARCH AND PROPER DROPDOWNS BAR */}
-      <section className="mb-10">
+      <section>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
           {/* Help Page Type Search Input */}
           <div className="relative flex-1 w-full group">
@@ -132,94 +178,24 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
             />
           </div>
 
-          {/* All Teams Proper Dropdown (right side of search bar, left of all locations) */}
-          <DropdownMenu modal={false} open={teamOpen} onOpenChange={setTeamOpen}>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="group h-10 px-4 bg-background border border-border/80 dark:border-white/10 rounded-full text-sm sm:text-base text-foreground flex items-center justify-between gap-2.5 hover:bg-secondary transition-all cursor-pointer shrink-0 w-full sm:w-auto min-w-[160px] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <span className="truncate">{selectedTeam}</span>
-                <AnimatedChevronDown
-                  open={teamOpen}
-                  disableHover={true}
-                  size={20}
-                  className="text-muted-foreground group-hover:text-foreground shrink-0"
-                />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="z-30 w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
-            >
-              {TEAMS.map((team) => (
-                <DropdownMenuItem
-                  key={team}
-                  onClick={() => {
-                    router.push(withSearchSelections({ team: team === TEAMS[0] ? [] : [team] }), { scroll: false });
-                    setTeamOpen(false);
-                  }}
-                  className="flex items-center justify-between cursor-pointer text-sm py-2 px-3 text-foreground rounded-xl hover:!bg-secondary dark:hover:!bg-secondary focus:!bg-secondary dark:focus:!bg-secondary data-[highlighted]:!bg-secondary dark:data-[highlighted]:!bg-secondary transition-colors"
-                >
-                  <span className="truncate">{team}</span>
-                  {selectedTeam === team && (
-                    <Check className="w-3.5 h-3.5 text-foreground shrink-0 ml-2" />
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* All Locations Proper Dropdown (right side of all teams) */}
-          <DropdownMenu modal={false} open={locOpen} onOpenChange={setLocOpen}>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="group h-10 px-4 bg-background border border-border/80 dark:border-white/10 rounded-full text-sm sm:text-base text-foreground flex items-center justify-between gap-2.5 hover:bg-secondary transition-all cursor-pointer shrink-0 w-full sm:w-auto min-w-[160px] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <span className="truncate">{selectedLocation}</span>
-                <AnimatedChevronDown
-                  open={locOpen}
-                  disableHover={true}
-                  size={20}
-                  className="text-muted-foreground group-hover:text-foreground shrink-0"
-                />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="z-30 w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] p-1.5 !bg-background dark:!bg-background !border !border-border/80 !dark:border-white/10 rounded-xl backdrop-blur-none"
-            >
-              {LOCATIONS.map((loc) => (
-                <DropdownMenuItem
-                  key={loc}
-                  onClick={() => {
-                    router.push(withSearchSelections({ location: loc === LOCATIONS[0] ? [] : [loc] }), { scroll: false });
-                    setLocOpen(false);
-                  }}
-                  className="flex items-center justify-between cursor-pointer text-sm py-2 px-3 text-foreground rounded-xl hover:!bg-secondary dark:hover:!bg-secondary focus:!bg-secondary dark:focus:!bg-secondary data-[highlighted]:!bg-secondary dark:data-[highlighted]:!bg-secondary transition-colors"
-                >
-                  <span className="truncate">{loc}</span>
-                  {selectedLocation === loc && (
-                    <Check className="w-3.5 h-3.5 text-foreground shrink-0 ml-2" />
-                  )}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="grid w-full grid-cols-2 gap-3 sm:w-[calc(20rem+0.75rem)] sm:shrink-0">
+            <RoleFilter name="team" options={TEAMS} value={selectedTeam} align="start" />
+            <RoleFilter name="location" options={LOCATIONS} value={selectedLocation} align="end" />
+          </div>
         </div>
       </section>
 
-      {/* ROLES LIST OR SIMPLE HELP-PAGE-STYLE EMPTY STATE */}
-      <section className="mb-16">
-        {filteredRoles.length === 0 ? (
-          <div className="text-center py-16 px-4">
-            <p className="text-base text-muted-foreground font-medium mb-1">
-              {searchQuery.trim() ? 'No roles found' : 'No roles'}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
+      <section
+        aria-label="Open positions"
+        className={filteredRoles.length === 0 ? 'py-12 text-center sm:py-16' : 'pt-10 pb-16'}
+      >
+        <p role="status" className="text-sm text-muted-foreground">
+          {hasSearchOrFilter && filteredRoles.length === 0
+            ? 'No roles found'
+            : `${filteredRoles.length} open ${filteredRoles.length === 1 ? 'role' : 'roles'}`}
+        </p>
+        {filteredRoles.length > 0 && (
+          <div className="mt-4 space-y-3">
             {filteredRoles.map((role) => (
               <a
                 key={role.id}

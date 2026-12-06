@@ -48,24 +48,24 @@ export default function CompanyBrandGuidelinesPage() {
       title: "Media Requests",
       description:
         "For journalists, media interviews, and high-resolution event media.",
-      contact: "media@closeai.com",
-      href: "mailto:media@closeai.com",
+      contact: "email.closeai@gmail.com",
+      href: "mailto:email.closeai@gmail.com",
     },
     {
       icon: ShieldCheck,
       title: "Brand Permissions & Licensing",
       description:
         "For partner co-marketing approvals, book publishing, physical merchandise, and commercial rights.",
-      contact: "brand@closeai.com",
-      href: "mailto:brand@closeai.com",
+      contact: "email.closeai@gmail.com",
+      href: "mailto:email.closeai@gmail.com",
     },
     {
       icon: Mail,
       title: "General Brand Inquiries",
       description:
         "For developers using CloseAI badges, community guidelines, or questions about asset formatting.",
-      contact: "support@closeai.com",
-      href: "/company/contact",
+      contact: "email.closeai@gmail.com",
+      href: "mailto:email.closeai@gmail.com",
     },
   ];
 

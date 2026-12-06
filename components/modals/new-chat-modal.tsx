@@ -59,7 +59,7 @@ export function NewChatModal({
             New Chat
           </h2>
           <p className="text-base text-muted-foreground mt-1.5 leading-relaxed px-2 sm:px-4">
-            To start a new chat, your current conversation will be discarded.{" "}
+            Start a new chat? your current conversation will be discarded.{" "}
             <button
               type="button"
               onClick={handleLogin}

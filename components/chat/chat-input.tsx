@@ -927,7 +927,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
             "rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer select-none",
             isMobile
               ? "w-10 h-10 sm:w-10 sm:h-10"
-              : "h-10 sm:h-10 px-2.5 sm:px-5 gap-2 text-[13px] sm:text-[14px] font-medium",
+              : "h-10 sm:h-10 px-2.5 sm:px-5 gap-2 text-[15px] sm:text-[15px] font-medium",
             pillButtonFocusRing,
             thinkMode
               ? "think-active-pill"

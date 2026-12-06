@@ -192,14 +192,14 @@ export function ShareProfileModal({
           aria-label={ copied ? "Link copied" : "Copy link"}
           title={ copied ? "Link copied" : "Copy link"}
         >
-          <span className="text-[13px] sm:text-sm text-foreground select-none break-all leading-normal flex-1 min-w-0">
+          <span className="text-[15px] sm:text-base text-foreground select-none break-all leading-normal flex-1 min-w-0">
             {displayUrl}
           </span>
           <div className="p-1.5 flex items-center justify-center shrink-0">
             {copied ? (
-              <Check className="w-4 h-4 text-foreground" />
+              <Check className="w-5 h-5 text-foreground" />
             ) : (
-              <Copy className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+              <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
             )}
           </div>
         </button>

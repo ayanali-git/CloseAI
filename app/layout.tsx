@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'CloseAI',
     description: 'AI assistant for research, coding, writing, and creating.',
-    url: 'https://closeai.com',
+    url: 'https://trycloseai.vercel.app',
     siteName: 'CloseAI',
     locale: 'en_US',
     type: 'website',
