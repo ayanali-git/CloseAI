@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { withSearchSelections } from '@/lib/url';
@@ -95,7 +95,6 @@ function RoleFilter({ name, options, value, align }: {
 }
 
 export default function OpenRolesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const selectedTeam = TEAMS.find(team => team === searchParams.team) ?? TEAMS[0];
   const selectedLocation = LOCATIONS.find(location => location === searchParams.location) ?? LOCATIONS[0];
@@ -142,19 +141,13 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
           <div className="relative flex-1 w-full group">
             <button
               type="button"
-              onClick={() => {
-                if (searchQuery) {
-                  setSearchQuery('');
-                  inputRef.current?.focus();
-                } else {
-                  inputRef.current?.focus();
-                }
-              }}
+              disabled={!searchQuery}
+              onClick={() => setSearchQuery("")}
               className={cn(
                 'absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10 outline-none rounded-full p-0.5',
                 searchQuery
                   ? 'text-foreground cursor-pointer hover:opacity-90'
-                  : 'text-muted-foreground group-focus-within:text-foreground cursor-text'
+                  : 'text-muted-foreground group-focus-within:text-foreground pointer-events-none'
               )}
               aria-label={searchQuery ? 'Clear search' : 'Search'}
             >
@@ -164,7 +157,6 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
               />
             </button>
             <input
-              ref={inputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

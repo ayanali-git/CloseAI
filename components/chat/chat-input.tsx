@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect, useLayoutEffect, useState, useCallback, forwardRef, useImperativeHandle } from "react";
+import React, { useRef, useEffect, useLayoutEffect, useState, useCallback } from "react";
 import {
   Plus,
   ArrowUp,
@@ -140,7 +140,6 @@ interface ChatInputProps {
   onThinkModeChange?: (enabled: boolean) => void;
   placeholder?: string;
   disableAttach?: boolean;
-  autoFocus?: boolean;
   isGuest?: boolean;
   isTemporary?: boolean;
   isPersonalized?: boolean;
@@ -269,53 +268,36 @@ function FilePreviewCard({
   );
 }
 
-export interface ChatInputHandle {
-  focus: () => void;
-}
-
-export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
-  {
-    message,
-    onMessageChange,
-    onSend,
-    onStop,
-    uploadedFiles,
-    onFilesChange,
-    isTyping,
-    isUploading,
-    centered = false,
-    showDisclaimer = false,
-    children,
-    selectedModel = "Gemini 3.8 flash",
-    onModelChange,
-    selectedTier = 4,
-    onTierChange,
-    thinkMode = false,
-    onThinkModeChange,
-    placeholder = "Ask anything",
-    disableAttach = false,
-    autoFocus = true,
-    isGuest = false,
-    isTemporary,
-    isPersonalized,
-    isWelcomeScreen,
-    className,
-    onOpenLoginModal,
-    onOpenWebSearchModal,
-    onOpenAdvancedFeaturesModal,
-  },
-  ref
-) {
+export function ChatInput({
+  message,
+  onMessageChange,
+  onSend,
+  onStop,
+  uploadedFiles,
+  onFilesChange,
+  isTyping,
+  isUploading,
+  centered = false,
+  showDisclaimer = false,
+  children,
+  selectedModel = "Gemini 3.8 flash",
+  onModelChange,
+  selectedTier = 4,
+  onTierChange,
+  thinkMode = false,
+  onThinkModeChange,
+  placeholder = "Ask anything",
+  disableAttach = false,
+  isGuest = false,
+  isTemporary,
+  isPersonalized,
+  isWelcomeScreen,
+  className,
+  onOpenLoginModal,
+  onOpenWebSearchModal,
+  onOpenAdvancedFeaturesModal,
+}: ChatInputProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  useImperativeHandle(ref, () => ({
-  focus: () => {
-    textareaRef.current?.focus();
-    const len = textareaRef.current?.value.length ?? 0;
-    try {
-      textareaRef.current?.setSelectionRange(len, len);
-    } catch (e) {}
-  },
-}), []);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -333,7 +315,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   const [isPlusTooltipOpen, setIsPlusTooltipOpen] = useState(false);
   const plusHoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const recognitionRef = useRef<any>(null);
-  const cursorPositionRef = useRef<number | null>(null);
   const [currentModel, setCurrentModel] = useState(selectedModel);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [dictationEnabled, setDictationEnabled] = useState(true);
@@ -529,51 +510,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     updateScrollMask();
   }, [message, isFullyExpanded, isExpandedLayout, updateScrollMask]);
 
-  // Auto-focus textarea on mount / page reload (matching sc/[id] behavior)
-  useEffect(() => {
-    if (!autoFocus) return;
-    const focusTextarea = () => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        const len = textareaRef.current.value.length;
-        try {
-          textareaRef.current.setSelectionRange(len, len);
-        } catch (e) {}
-      }
-    };
-
-    focusTextarea();
-    const rafId = requestAnimationFrame(focusTextarea);
-    const timer = setTimeout(focusTextarea, 50);
-    const fallbackTimer = setTimeout(focusTextarea, 150);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timer);
-      clearTimeout(fallbackTimer);
-    };
-  }, [autoFocus]);
-
-  // Keep focus and restore exact cursor position when layout expands or collapses
-  useEffect(() => {
-    const focusAndRestoreCursor = () => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        const targetPos =
-          cursorPositionRef.current !== null
-            ? cursorPositionRef.current
-            : textareaRef.current.value.length;
-        try {
-          textareaRef.current.setSelectionRange(targetPos, targetPos);
-        } catch (e) {}
-      }
-    };
-
-    focusAndRestoreCursor();
-    const timer = setTimeout(focusAndRestoreCursor, 0);
-    return () => clearTimeout(timer);
-  }, [isExpandedLayout]);
-
   const updateMenuPosition = useCallback(() => {
     if (!pillRef.current || !plusButtonRef.current) return;
 
@@ -765,11 +701,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     if (pastedText && (pastedText.includes("\n") || pastedText.length > 25)) {
       setIsMultiLine(true);
     }
-
-    // Always preserve focus on text paste
-    setTimeout(() => {
-      textareaRef.current?.focus();
-    }, 0);
   };
 
   const removeFile = (index: number) => {
@@ -1057,19 +988,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     >
       {children}
       <div
-        {...getRootProps({
-          onClick: (e: React.MouseEvent) => {
-            const target = e.target as HTMLElement;
-            if (
-              !target.closest("button") &&
-              !target.closest("a") &&
-              !target.closest("[role='menu']") &&
-              !target.closest("[data-radix-popper-content-wrapper]")
-            ) {
-              textareaRef.current?.focus();
-            }
-          },
-        })}
+        {...getRootProps()}
         ref={pillRef}
         className={cn(
           "relative transition-all duration-200",
@@ -1157,143 +1076,82 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           </div>
         )}
 
-        {isExpandedLayout ? (
-          /* Multiline Layout: full-width textarea on top, bottom toolbar with + on left and tools on right */
-          <div className="flex flex-col w-full relative">
-            <div className="flex items-start w-full pt-0.5 pb-1 relative">
-              {/* Textarea container with top & bottom gradient mask (matching sidebar chat mask) */}
-              <div
-                className="flex-1 min-w-0 px-1 sm:px-1.5 relative overflow-hidden"
-                style={{
-                  maskImage: scrollMask,
-                  WebkitMaskImage: scrollMask,
-                }}
-              >
-                <textarea
-                  ref={textareaRef}
-                  autoFocus={autoFocus}
-                  value={message}
-                  onChange={(e) => {
-                    cursorPositionRef.current = e.target.selectionEnd;
-                    onMessageChange(e.target.value);
-                  }}
-                  onSelect={(e) => {
-                    cursorPositionRef.current = e.currentTarget.selectionEnd;
-                  }}
-                  onClick={(e) => {
-                    cursorPositionRef.current = e.currentTarget.selectionEnd;
-                  }}
-                  onKeyUp={(e) => {
-                    cursorPositionRef.current = e.currentTarget.selectionEnd;
-                  }}
-                  onKeyDown={handleKeyDown}
-                  onPaste={handlePaste}
-                  onScroll={updateScrollMask}
-                  placeholder={placeholder}
-                  rows={1}
-                  disabled={isTyping || isUploading}
-                  className={cn(
-                    "w-full min-w-0 bg-transparent border-0 p-0 text-[16px] sm:text-[16.5px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 resize-none leading-[26px] select-text block",
-                    isFullyExpanded ? "min-h-[150px] sm:min-h-[300px]" : "min-h-[25px]"
-                  )}
-                />
-              </div>
-
-              {/* Expand / Collapse button: perfectly aligned vertically with send button, outside scrollbar & gradient mask */}
-              {isBigContent && (
-                <div className="shrink-0 flex items-center justify-center pl-1 pr-0.5 sm:pr-1">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          (e.currentTarget as HTMLElement)?.blur();
-                          setIsFullyExpanded((prev) => !prev);
-                        }}
-                        onKeyDown={handlePillButtonKeyDown}
-                        className={cn(
-                          "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground transition-all shrink-0 cursor-pointer",
-                          pillButtonFocusRing,
-                          isGuest
-                            ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground"
-                            : "hover:bg-secondary hover:text-foreground"
-                        )}
-                        aria-label={isFullyExpanded ? "Collapse" : "Expand"}
-                      >
-                        {isFullyExpanded ? (
-                          <Minimize2 className="w-5 h-5 sm:w-5 sm:h-5" />
-                        ) : (
-                          <Maximize2 className="w-5 h-5 sm:w-5 sm:h-5" />
-                        )}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" sideOffset={5} className="text-base">
-                      {isFullyExpanded ? "Collapse" : "Expand"}
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Toolbar Row: + button placed down side like others buttons */}
-            <div className="flex items-center justify-between w-full pt-1">
-              <div className="flex items-center pl-0">
-                {renderPlusButton()}
-                {renderSmallScreenThinkGroup()}
-              </div>
-
-              <div className="flex items-center gap-2 sm:gap-2 shrink-0 pr-0.5 sm:pr-1">
-                {renderRightActions()}
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* 2-row layout on small screens, 1-row rounded-full on desktop */
-          <div className="grid grid-cols-2 gap-y-1.5 w-full sm:flex sm:items-center sm:gap-1 sm:gap-x-2">
-            <div className="col-start-1 row-start-2 flex items-center justify-self-start pl-0.5 sm:pl-1 sm:order-1 sm:shrink-0">
-              {renderPlusButton()}
-              {renderSmallScreenThinkGroup()}
-            </div>
-
+        <div className={cn(
+          "grid w-full grid-cols-2",
+          isExpandedLayout ? "gap-y-1" : "gap-y-1.5 sm:flex sm:items-center sm:gap-x-2"
+        )}>
+          <div className={cn(
+            "col-span-2 row-start-1 flex w-full",
+            isExpandedLayout ? "items-start pt-0.5 pb-1" : "items-center px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
+          )}>
             <div
-              className="col-span-2 row-start-1 w-full px-1.5 sm:px-0 flex items-center cursor-text sm:order-2 sm:flex-1 sm:min-w-0"
-              onClick={() => textareaRef.current?.focus()}
+              className={cn("min-w-0 flex-1", isExpandedLayout && "relative overflow-hidden px-1 sm:px-1.5")}
+              style={isExpandedLayout ? { maskImage: scrollMask, WebkitMaskImage: scrollMask } : undefined}
             >
               <textarea
                 ref={textareaRef}
-                autoFocus={autoFocus}
                 value={message}
-                onChange={(e) => {
-                  cursorPositionRef.current = e.target.selectionEnd;
-                  const val = e.target.value;
-                  onMessageChange(val);
-                  if (val.includes("\n") || e.target.scrollHeight > 38) {
-                    setIsMultiLine(true);
-                  }
-                }}
-                onSelect={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
-                onClick={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
-                onKeyUp={(e) => {
-                  cursorPositionRef.current = e.currentTarget.selectionEnd;
-                }}
+                onChange={(event) => onMessageChange(event.target.value)}
                 onKeyDown={handleKeyDown}
                 onPaste={handlePaste}
+                onScroll={updateScrollMask}
                 placeholder={placeholder}
                 rows={1}
                 disabled={isTyping || isUploading}
-                className="w-full min-w-0 bg-transparent border-0 px-0.5 sm:px-1 py-0 text-[16px] sm:text-[16.5px] placeholder:text-muted-foreground transition-colors focus:outline-none focus:ring-0 resize-none h-[26px] leading-[26px] overflow-hidden scrollbar-none select-text"
+                className={cn(
+                  "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text sm:text-[16.5px]",
+                  isExpandedLayout
+                    ? "px-0"
+                    : "h-[26px] overflow-hidden px-0.5 scrollbar-none transition-colors sm:px-1",
+                  isExpandedLayout && (isFullyExpanded ? "min-h-[150px] sm:min-h-[300px]" : "min-h-[25px]")
+                )}
               />
             </div>
-
-            <div className="col-start-2 row-start-2 flex items-center justify-self-end gap-2 sm:gap-2 shrink-0 pr-0.5 sm:pr-1 sm:order-3">
-              {renderRightActions()}
-            </div>
+            {isExpandedLayout && isBigContent && (
+              <div className="shrink-0 flex items-center justify-center pl-1 pr-0.5 sm:pr-1">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        (e.currentTarget as HTMLElement)?.blur();
+                        setIsFullyExpanded((prev) => !prev);
+                      }}
+                      onKeyDown={handlePillButtonKeyDown}
+                      className={cn(
+                        "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground transition-all shrink-0 cursor-pointer",
+                        pillButtonFocusRing,
+                        isGuest
+                          ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground"
+                          : "hover:bg-secondary hover:text-foreground"
+                      )}
+                      aria-label={isFullyExpanded ? "Collapse" : "Expand"}
+                    >
+                      {isFullyExpanded ? (
+                        <Minimize2 className="w-5 h-5 sm:w-5 sm:h-5" />
+                      ) : (
+                        <Maximize2 className="w-5 h-5 sm:w-5 sm:h-5" />
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" sideOffset={5} className="text-base">
+                    {isFullyExpanded ? "Collapse" : "Expand"}
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            )}
           </div>
-        )}
+          <div className={cn(
+            "col-start-1 row-start-2 flex items-center justify-self-start",
+            !isExpandedLayout && "pl-0.5 sm:order-1 sm:shrink-0 sm:pl-1"
+          )}>
+            {renderPlusButton()}
+            {renderSmallScreenThinkGroup()}
+          </div>
+          <div className="col-start-2 row-start-2 flex shrink-0 items-center justify-self-end gap-2 pr-0.5 sm:order-3 sm:pr-1">
+            {renderRightActions()}
+          </div>
+        </div>
       </div>
 
       {/* Responsive Disclaimer */}
@@ -1314,6 +1172,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       />
     </div>
   );
-});
+}
 
 export default ChatInput;

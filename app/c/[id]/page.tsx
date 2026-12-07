@@ -585,36 +585,6 @@ export default function ActiveChatPage() {
     }
   }, [user?.id, loading, isSigningOut, chatId, router]);
 
-  // Auto-focus chat input on load / reload (matching sc/[id] behavior)
-  useEffect(() => {
-    if (!isChatLoading) {
-      const timer = setTimeout(() => {
-        const textarea = document.querySelector(
-          "textarea"
-        ) as HTMLTextAreaElement | null;
-        if (textarea) {
-          textarea.focus({ preventScroll: true });
-          const len = textarea.value.length;
-          textarea.setSelectionRange(len, len);
-        }
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [isChatLoading]);
-
-  // When previewing a file, focus input so user can immediately type
-  useEffect(() => {
-    if (activePreviewFile) {
-      const timer = setTimeout(() => {
-        const textarea = document.querySelector(
-          "textarea"
-        ) as HTMLTextAreaElement | null;
-        textarea?.focus({ preventScroll: true });
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [activePreviewFile]);
-
   const handleToggleArchive = async (id: string, archived: boolean) => {
     if (archived) {
       await chatService.toggleChatStar(supabase, id, false);

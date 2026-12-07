@@ -731,10 +731,6 @@ export function MarketingHeader() {
   useIsomorphicLayoutEffect(() => {
     if (!isLocked) return;
 
-    if (isSearchOpen && !submittedQuery && searchInputRef.current) {
-      searchInputRef.current.focus();
-    }
-
     const sbWidth =
       window.innerWidth - document.documentElement.clientWidth ||
       scrollbarWidth;
@@ -759,7 +755,7 @@ export function MarketingHeader() {
         prevBodyOverflow === "hidden" ? "" : prevBodyOverflow;
       document.body.style.paddingRight = prevBodyPaddingRight;
     };
-  }, [isLocked, isSearchOpen, submittedQuery]);
+  }, [isLocked, scrollbarWidth]);
 
   // Handle escape key to close menu/search/logout modal/login dropdown
   useEffect(() => {
@@ -1439,19 +1435,13 @@ export function MarketingHeader() {
                           onMouseDown={(e) => {
                             if (searchQuery) e.preventDefault();
                           }}
-                          onClick={() => {
-                            if (searchQuery) {
-                              setSearchQuery("");
-                              searchInputRef.current?.focus();
-                            } else {
-                              searchInputRef.current?.focus();
-                            }
-                          }}
+                          disabled={!searchQuery}
+                          onClick={() => setSearchQuery("")}
                           className={cn(
                             "absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
                             searchQuery
                               ? "text-foreground cursor-pointer hover:opacity-90"
-                              : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                              : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                           )}
                           aria-label={searchQuery ? "Clear search" : "Search"}
                         >

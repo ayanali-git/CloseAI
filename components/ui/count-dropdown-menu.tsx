@@ -35,7 +35,6 @@ export function CountDropdownMenu({
   const [mounted, setMounted] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
-  const searchInputRef = React.useRef<HTMLInputElement>(null);
   const [search, setSearch] = React.useState("");
   const [isListScrolled, setIsListScrolled] = React.useState(false);
   const [triggerRect, setTriggerRect] = React.useState<{
@@ -65,20 +64,13 @@ export function CountDropdownMenu({
     setMounted(true);
   }, []);
 
-  // Autofocus search input when dropdown opens, clear search on close, reset scroll to top
+  // Reset scroll on open and clear the search on close
   React.useEffect(() => {
     if (isOpen) {
       if (listRef.current) {
         listRef.current.scrollTop = 0;
       }
       setIsListScrolled(false);
-      const timer = setTimeout(() => {
-        searchInputRef.current?.focus({ preventScroll: true });
-        if (listRef.current) {
-          listRef.current.scrollTop = 0;
-        }
-      }, 40);
-      return () => clearTimeout(timer);
     } else {
       setSearch("");
       setIsListScrolled(false);
@@ -237,20 +229,16 @@ export function CountDropdownMenu({
                   <button
                     type="button"
                     tabIndex={-1}
+                    disabled={!search}
                     onClick={() => {
-                      if (search) {
-                        setSearch("");
-                        setIsListScrolled(false);
-                        searchInputRef.current?.focus();
-                      } else {
-                        searchInputRef.current?.focus();
-                      }
+                      setSearch("");
+                      setIsListScrolled(false);
                     }}
                     className={cn(
                       "flex items-center justify-center transition-colors shrink-0",
                       search
                         ? "text-foreground cursor-pointer hover:opacity-90"
-                        : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                        : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
                     aria-label={search ? "Clear search" : "Search"}
                   >
@@ -260,7 +248,6 @@ export function CountDropdownMenu({
                     />
                   </button>
                   <input
-                    ref={searchInputRef}
                     type="text"
                     value={search}
                     onChange={(e) => {

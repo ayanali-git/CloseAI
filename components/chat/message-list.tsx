@@ -846,12 +846,9 @@ export function MessageList({
     }
   };
 
-  // Auto-focus and resize textarea when entering edit mode
+  // Resize textarea when entering edit mode
   useEffect(() => {
     if (editingMessageId && editTextareaRef.current) {
-      editTextareaRef.current.focus();
-      const valLength = editTextareaRef.current.value.length;
-      editTextareaRef.current.setSelectionRange(valLength, valLength);
       editTextareaRef.current.style.height = "auto";
       editTextareaRef.current.style.height = `${Math.min(
         editTextareaRef.current.scrollHeight,
@@ -1016,7 +1013,6 @@ export function MessageList({
                         8
                       )}
                       className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-[15px] sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text"
-                      autoFocus
                     />
                     <div className="flex items-center justify-end gap-2 mt-2 pt-1 select-none">
                       <button
@@ -1542,7 +1538,6 @@ export function MessageList({
                                           }
                                         }}
                                         className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
-                                        autoFocus
                                       />
                                       <button
                                         type="button"
@@ -1697,7 +1692,6 @@ export function MessageList({
                                                   }
                                                 }}
                                                 className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
-                                                autoFocus
                                               />
                                               <button
                                                 type="button"

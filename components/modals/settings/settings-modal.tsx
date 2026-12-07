@@ -82,7 +82,6 @@ export function SettingsModal({
   const [isSearchTabFocused, setIsSearchTabFocused] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const isSearchKeyboardNavRef = useRef(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [navEl, setNavEl] = useState<HTMLElement | null>(null);
@@ -305,19 +304,14 @@ export function SettingsModal({
                   <button
                     type="button"
                     tabIndex={-1}
-                    onClick={() => {
-                      if (query) {
-                        setQuery("");
-                        searchInputRef.current?.focus();
-                      } else {
-                        searchInputRef.current?.focus();
-                      }
-                    }}
+                    aria-label="Clear search"
+                    disabled={!query}
+                    onClick={() => setQuery("")}
                     className={cn(
                       "absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
                       query
                         ? "text-foreground cursor-pointer hover:opacity-90"
-                        : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                        : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
                   >
                     <AnimatedSearchClose
@@ -326,7 +320,6 @@ export function SettingsModal({
                     />
                   </button>
                   <input
-                    ref={searchInputRef}
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}

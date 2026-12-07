@@ -28,7 +28,6 @@ export default function LandingPage() {
   const { user } = useAuth();
   const [heroPrompt, setHeroPrompt] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // "More" pill state: when clicked, converts to "Search with CloseAI" (like API platform type)
   const [isMoreExpanded, setIsMoreExpanded] = useState(false);
@@ -101,13 +100,6 @@ export default function LandingPage() {
     router.push(targetUrl);
   };
 
-  const handlePillClick = (prompt: string) => {
-    setHeroPrompt(prompt);
-    if (textareaRef.current) {
-      textareaRef.current.focus({ preventScroll: true });
-    }
-  };
-
   const quickPills = [
     {
       id: "talk",
@@ -177,19 +169,12 @@ export default function LandingPage() {
             className="relative w-full max-w-3xl mx-auto mb-6"
           >
             <div
-              onClick={(e) => {
-                const target = e.target as HTMLElement;
-                if (!target.closest("button")) {
-                  textareaRef.current?.focus({ preventScroll: true });
-                }
-              }}
               className={cn(
                 "relative w-full rounded-[25px] sm:rounded-3xl bg-white border border-border/80 dark:border-none p-3 flex items-end gap-2 transition-all cursor-text select-text",
                 user ? "dark:bg-[#101010]" : "dark:bg-[#303030]"
               )}
             >
               <textarea
-                ref={textareaRef}
                 value={heroPrompt}
                 onChange={(e) => setHeroPrompt(e.target.value)}
                 onKeyDown={(e) => {
@@ -198,7 +183,6 @@ export default function LandingPage() {
                     handleHeroSubmit(e);
                   }
                 }}
-                autoFocus
                 placeholder="Ask CloseAI"
                 rows={3}
                 disabled={isSubmitting}
@@ -255,7 +239,7 @@ export default function LandingPage() {
                       return;
                     }
                     if (pill.disabled) return;
-                    handlePillClick(pill.prompt);
+                    setHeroPrompt(pill.prompt);
                   }}
                   className={cn(
                     "h-10 px-4 rounded-full text-base sm:text-[15px] font-normal transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background border border-border/80 dark:border-white/10",

@@ -395,7 +395,6 @@ export function SearchModal({
   const [isSearching, setIsSearching] = useState(false);
   const searchDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
@@ -435,26 +434,13 @@ export function SearchModal({
     };
   }, [open, isGuest]);
 
-  // Reset state and autofocus on open
+  // Start each search session with a clean state.
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveCategory("all");
-      setKeyboardNavIndex(null);
-      setScrolled(false);
-      setIsSearching(false);
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
-    } else {
-      // Immediately reset search state when modal is closed
-      setQuery("");
-      setActiveCategory("all");
-      setKeyboardNavIndex(null);
-      setScrolled(false);
-      setIsSearching(false);
-    }
+    setQuery("");
+    setActiveCategory("all");
+    setKeyboardNavIndex(null);
+    setScrolled(false);
+    setIsSearching(false);
   }, [open]);
 
   // Keyboard shortcut listener (Cmd+K / Ctrl+K)
@@ -717,7 +703,6 @@ export function SearchModal({
           )}
         >
           <input
-            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
@@ -736,7 +721,6 @@ export function SearchModal({
                   type="button"
                   onClick={() => {
                     handleQueryChange("");
-                    inputRef.current?.focus();
                   }}
                   className={cn(
                     "h-10 px-4 rounded-full flex items-center justify-center text-[13.5px] font-normal text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none shrink-0 hover:bg-secondary active:bg-secondary focus-visible:z-10",

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { HelpCircle, FileText, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AnimatedPlusMinus, AnimatedSearchClose } from '@/components/ui/animated';
@@ -185,7 +185,6 @@ const FAQS: FAQItem[] = [
 ];
 
 export default function HelpPage() {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -234,19 +233,13 @@ export default function HelpPage() {
         <div className="relative max-w-2xl mx-auto group">
           <button
             type="button"
-            onClick={() => {
-              if (searchQuery) {
-                setSearchQuery('');
-                inputRef.current?.focus();
-              } else {
-                inputRef.current?.focus();
-              }
-            }}
+            disabled={!searchQuery}
+            onClick={() => setSearchQuery("")}
             className={cn(
               "absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
               searchQuery
                 ? "text-foreground cursor-pointer hover:opacity-90"
-                : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
             )}
             aria-label={searchQuery ? "Clear search" : "Search"}
           >
@@ -256,7 +249,6 @@ export default function HelpPage() {
             />
           </button>
           <input
-            ref={inputRef}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

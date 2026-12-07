@@ -78,6 +78,44 @@ function MenuDescription({ text, className }: { text: string; className?: string
   );
 }
 
+const guestTools = [
+  { label: "Attach files", description: "Upload files", icon: Files },
+  { label: "Create images", description: "Turn prompts into images", icon: ImageIcon },
+  { label: "Web search", description: "Find real-time detailed info", icon: Globe },
+  { label: "Think mode", description: "Get efficient responses", icon: Brain },
+  { label: "Select models", description: "Choose model", icon: Package },
+];
+
+function GuestToolItem({ tool, onLogin }: { tool: (typeof guestTools)[number]; onLogin: () => void }) {
+  const loginLabel = useRef<HTMLSpanElement>(null);
+  const Icon = tool.icon;
+
+  return (
+    <PlusMenuItem
+      textValue={tool.label}
+      aria-label={`Log in to use ${tool.label}`}
+      aria-haspopup="dialog"
+      className="gap-2 rounded-xl font-medium whitespace-nowrap cursor-default dark:data-[highlighted]:bg-[#404040]"
+      onPointerUp={(event) => {
+        // Require a click, including when the pointer was pressed on another row.
+        event.preventDefault();
+      }}
+      onClick={(event) => {
+        // Radix sends a click with zero detail for keyboard activation.
+        if (event.detail > 0 && event.target !== loginLabel.current) event.preventDefault();
+      }}
+      onSelect={onLogin}
+    >
+      <Icon className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
+      <span>{tool.label}</span>
+      <MenuDescription text={tool.description} />
+      <span ref={loginLabel} className="ml-auto -my-2 hidden shrink-0 cursor-pointer py-2 text-xs font-medium hover:opacity-90 group-data-[highlighted]:block sm:text-sm">
+        Log in
+      </span>
+    </PlusMenuItem>
+  );
+}
+
 function ModelValue({ text, className }: { text: string; className?: string }) {
   return (
     <OverflowMarquee
@@ -576,28 +614,6 @@ export function PlusMenuContent({
 
   const isUltra = tierIndex === 4;
   const currentTier = TIERS[tierIndex] || TIERS[4];
-  const guestLoginLabel = (
-    <span className="ml-auto block shrink-0 cursor-pointer text-xs sm:text-sm font-medium hover:opacity-90 sm:hidden sm:group-data-[highlighted]:block">
-      Log in
-    </span>
-  );
-  const thinkMenuItem = (
-    <PlusMenuItem
-      role={isGuest ? "menuitem" : "menuitemcheckbox"}
-      aria-checked={isGuest ? undefined : thinkMode}
-      textValue="Think"
-      onSelect={onToggleThink}
-      className={cn(
-        "gap-2 rounded-xl font-medium whitespace-nowrap",
-        isGuest && "dark:data-[highlighted]:bg-[#404040]"
-      )}
-    >
-      <Brain className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
-      <span>Think mode</span>
-      <MenuDescription text={!isGuest && thinkMode ? "Selected" : "Get efficient responses"} />
-      {isGuest && guestLoginLabel}
-    </PlusMenuItem>
-  );
 
   // Unauthorized / Guest User Menu
   if (isGuest) {
@@ -617,58 +633,17 @@ export function PlusMenuContent({
           Log in to use
         </div>
         
-        {/* 2. Attach files */}
-        <PlusMenuItem
-          onSelect={() => {
-            (onOpenLoginModal || onOpenAdvancedFeaturesModal)?.({ description: "To continue with Attach files" });
-          }}
-          className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-pointer text-foreground transition-colors outline-none whitespace-nowrap text-left dark:data-[highlighted]:bg-[#404040]"
-        >
-          <Files className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
-          <span>Attach files</span>
-          <MenuDescription text="Upload files" />
-          {guestLoginLabel}
-        </PlusMenuItem>
-
-        {/* 3. Create images */}
-        <PlusMenuItem
-          onSelect={() => {
-            (onOpenLoginModal || onOpenAdvancedFeaturesModal)?.({ description: "To continue with Create images" });
-          }}
-          className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-pointer text-foreground transition-colors outline-none whitespace-nowrap text-left dark:data-[highlighted]:bg-[#404040]"
-        >
-          <ImageIcon className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
-          <span>Create images</span>
-          <MenuDescription text="Turn prompts into images" />
-          {guestLoginLabel}
-        </PlusMenuItem>
-
-        {/* 4. Web search */}
-        <PlusMenuItem
-          onSelect={() => {
-            if (onOpenLoginModal) onOpenLoginModal({ description: "To continue with Web search" });
-            else if (onOpenWebSearchModal) onOpenWebSearchModal({ description: "To continue with Web search" });
-          }}
-          className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-medium cursor-pointer text-foreground transition-colors outline-none whitespace-nowrap text-left dark:data-[highlighted]:bg-[#404040]"
-        >
-          <Globe className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
-          <span>Web search</span>
-          <MenuDescription text="Find real-time detailed info" />
-          {guestLoginLabel}
-        </PlusMenuItem>
-
-        {thinkMenuItem}
-
-        {/* Select models */}
-        <PlusMenuItem
-          onSelect={() => (onOpenLoginModal || onOpenAdvancedFeaturesModal)?.({ description: "To continue with Select models" })}
-          className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground transition-colors outline-none whitespace-nowrap text-left dark:data-[highlighted]:bg-[#404040]"
-        >
-          <Package className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
-          <span className="whitespace-nowrap font-medium shrink-0">Select models</span>
-          <MenuDescription text="Choose model" />
-          {guestLoginLabel}
-        </PlusMenuItem>
+        {guestTools.map((tool) => (
+          <GuestToolItem
+            key={tool.label}
+            tool={tool}
+            onLogin={() => {
+              const openModal = onOpenLoginModal ??
+                (tool.label === "Web search" ? onOpenWebSearchModal : onOpenAdvancedFeaturesModal);
+              openModal?.({ description: `To continue with ${tool.label}` });
+            }}
+          />
+        ))}
       </div>
     );
   }
@@ -936,7 +911,17 @@ export function PlusMenuContent({
         <MenuDescription text="Find real-time detailed info" />
       </PlusMenuItem>
 
-      {thinkMenuItem}
+      <PlusMenuItem
+        role="menuitemcheckbox"
+        aria-checked={thinkMode}
+        textValue="Think"
+        onSelect={onToggleThink}
+        className="gap-2 rounded-xl font-medium whitespace-nowrap"
+      >
+        <Brain className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
+        <span>Think mode</span>
+        <MenuDescription text={thinkMode ? "Selected" : "Get efficient responses"} />
+      </PlusMenuItem>
 
       <div className="h-[1px] bg-neutral-200 my-1 -mx-0.5 dark:bg-[#202020]" />
       {/* Select models */}

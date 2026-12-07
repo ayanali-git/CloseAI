@@ -94,7 +94,6 @@ export function LangDropdownMenu({
     }
     return "en-IN";
   });
-  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const isControlledOpen = controlledOpen !== undefined;
   const isOpen = isControlledOpen ? controlledOpen : internalOpen;
@@ -156,11 +155,6 @@ export function LangDropdownMenu({
     }
     lockBodyScroll();
 
-    // Focus search input on open
-    const timer = setTimeout(() => {
-      inputRef.current?.focus({ preventScroll: true });
-    }, 30);
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -171,7 +165,6 @@ export function LangDropdownMenu({
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      clearTimeout(timer);
       unlockBodyScroll();
       window.removeEventListener("keydown", handleKeyDown);
     };
@@ -418,20 +411,16 @@ export function LangDropdownMenu({
                   <button
                     type="button"
                     tabIndex={-1}
+                    disabled={!search}
                     onClick={() => {
-                      if (search) {
-                        setSearch("");
-                        setIsListScrolled(false);
-                        inputRef.current?.focus();
-                      } else {
-                        inputRef.current?.focus();
-                      }
+                      setSearch("");
+                      setIsListScrolled(false);
                     }}
                     className={cn(
                       "absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
                       search
                         ? "text-foreground cursor-pointer hover:opacity-90"
-                        : "text-muted-foreground group-focus-within:text-foreground cursor-text"
+                        : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
                     aria-label={search ? "Clear search" : "Search"}
                   >
@@ -441,7 +430,6 @@ export function LangDropdownMenu({
                     />
                   </button>
                   <input
-                    ref={inputRef}
                     type="text"
                     value={search}
                     onChange={(e) => {

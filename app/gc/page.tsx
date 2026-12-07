@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/chat/sidebar";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
-import { ChatInput, ChatInputHandle } from "@/components/chat/chat-input";
+import { ChatInput } from "@/components/chat/chat-input";
 import { LoginModal } from "@/components/modals/log-in-modal";
 import {
   Popover,
@@ -65,7 +65,6 @@ function GuestChatContent() {
   const [selectedModelTier, setSelectedModelTier] = useState(4);
   const [thinkMode, setThinkMode] = useState(false);
   const autoCreateTriggeredRef = useRef(false);
-  const chatInputRef = useRef<ChatInputHandle>(null);
 
   // Modals
   const [showLoginModal, setShowLoginModal] = useState(false);
@@ -397,7 +396,6 @@ function GuestChatContent() {
             >
               <div className="w-full flex flex-col items-center">
                 <ChatInput
-                  ref={chatInputRef}
                   className="max-w-[820px]"
                   isWelcomeScreen={true}
                   message={message}
@@ -430,9 +428,6 @@ function GuestChatContent() {
                       onClick={() => {
                         const prompt = "What can CloseAI do?";
                         setMessage(prompt);
-                        requestAnimationFrame(() => {
-                          chatInputRef.current?.focus();
-                        });
                         setTimeout(() => {
                           handleStartGuestChat(prompt, []);
                         }, 150);

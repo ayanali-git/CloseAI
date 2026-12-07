@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadingButtonLabel } from "@/components/ui/button";
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -57,33 +57,6 @@ export function LoginModal({
   const [authError, setAuthError] = useState<string | null>(initialError || null);
   const [errors, setErrors] = useState<AuthFormErrors>({});
   const [submitted, setSubmitted] = useState(false);
-
-  const emailInputRef = useRef<HTMLInputElement>(null);
-  const phoneInputRef = useRef<HTMLInputElement>(null);
-
-  // Auto-focus input when modal opens or when switching between email and phone modes
-  useEffect(() => {
-    if (!open) return;
-
-    const focusActiveInput = () => {
-      if (authMode === "email") {
-        emailInputRef.current?.focus();
-      } else if (authMode === "phone") {
-        phoneInputRef.current?.focus();
-      }
-    };
-
-    focusActiveInput();
-    const rafId = requestAnimationFrame(focusActiveInput);
-    const timer = setTimeout(focusActiveInput, 60);
-    const fallbackTimer = setTimeout(focusActiveInput, 120);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      clearTimeout(timer);
-      clearTimeout(fallbackTimer);
-    };
-  }, [open, authMode]);
 
   const selectedCountry = useMemo(
     () =>
@@ -397,9 +370,6 @@ export function LoginModal({
                 setAuthMode("phone");
                 setErrors({});
                 setSubmitted(false);
-                setTimeout(() => {
-                  phoneInputRef.current?.focus();
-                }, 0);
               }}
               className={cn(
                 "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
@@ -423,9 +393,6 @@ export function LoginModal({
                 setAuthMode("email");
                 setErrors({});
                 setSubmitted(false);
-                setTimeout(() => {
-                  emailInputRef.current?.focus();
-                }, 0);
               }}
               className={cn(
                 "w-full h-10 rounded-full bg-foreground text-background font-medium text-base flex items-center justify-center hover:opacity-90 active:opacity-60 border border-transparent outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-all cursor-pointer select-none",
@@ -484,8 +451,6 @@ export function LoginModal({
                 )}
               >
                 <input
-                  ref={emailInputRef}
-                  autoFocus={open && authMode === "email"}
                   type="email"
                   name="email"
                   id="email"
@@ -538,8 +503,6 @@ export function LoginModal({
                     {selectedCountry.dial_code}
                   </span>
                   <input
-                    ref={phoneInputRef}
-                    autoFocus={open && authMode === "phone"}
                     type="tel"
                     name="tel"
                     id="tel"
