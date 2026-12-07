@@ -313,7 +313,7 @@ function GuestChatContent() {
                   animate={false}
                   onOpenAutoFocus={(e) => e.preventDefault()}
                   className={cn(
-                    "p-0 rounded-sm bg-white dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0",
+                    "p-0 rounded-sm bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0",
                     isMobileScreen ? "w-[calc(100vw-2rem)] max-w-[350px]" : "w-[350px]"
                   )}
                 >
@@ -338,7 +338,7 @@ function GuestChatContent() {
                           setModelDropdownOpen(false);
                           handleOpenLogin();
                         }}
-                        className="h-10 px-4 rounded-full bg-white hover:bg-secondary text-black border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] dark:text-white text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
+                        className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
                       >
                         Sign up for free
                       </button>
@@ -361,13 +361,13 @@ function GuestChatContent() {
           {/* Right area */}
           <div className="flex items-center pointer-events-auto pr-3 sm:pr-0">
             <div className="flex items-center gap-2">
-              {/* <button
+              <button
                 type="button"
                 onClick={() => handleOpenLogin()}
-                className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none shrink-0"
+                className="max-xl:hidden h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none shrink-0"
               >
                 Sign up for free
-              </button> */}
+              </button>
 
               <button
                 type="button"
@@ -432,7 +432,7 @@ function GuestChatContent() {
                           handleStartGuestChat(prompt, []);
                         }, 150);
                       }}
-                      className="h-10 px-4 rounded-full text-base transition-colors outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ring-0 border border-border/80 dark:border-white/10 select-none cursor-pointer bg-background hover:bg-secondary text-muted-foreground"
+                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       What can CloseAI do?
                     </button>

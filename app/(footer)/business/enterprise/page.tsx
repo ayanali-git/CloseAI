@@ -46,7 +46,7 @@ export default function EnterprisePage() {
         <div className="flex flex-wrap items-center gap-4">
           <Link
             href="/company/contact"
-            className="rounded-full h-10 px-4 font-normal bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 cursor-pointer inline-flex items-center justify-center text-base transition-colors select-none"
+            className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Contact us
           </Link>

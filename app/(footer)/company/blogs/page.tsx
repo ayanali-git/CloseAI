@@ -22,7 +22,7 @@ type Post = (typeof posts)[number];
 
 const focusRingClass =
   'outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base ${focusRingClass}`;
+const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none sm:gap-2.5 sm:px-4 ${focusRingClass}`;
 const panelClass = 'z-30 select-none rounded-xl !border !border-border/80 !bg-background backdrop-blur-none dark:!border-white/10';
 const pageSize = 9;
 const checkboxClass =

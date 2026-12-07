@@ -304,7 +304,7 @@ export default function NotFound() {
               href="/gc"
               // target="_blank"
               // rel="noopener noreferrer"
-              className="h-10 px-4 rounded-full bg-background hover:bg-secondary border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none"
+              className={`flex h-10 w-fit items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background ${isGuest ? "dark:bg-[#303030] dark:hover:bg-[#404040]" : "dark:bg-[#101010] dark:hover:bg-[#202020]"}`}
             >
               Ask CloseAI
             </Link>
