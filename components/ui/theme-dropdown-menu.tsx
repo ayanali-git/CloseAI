@@ -57,7 +57,7 @@ function unlockBodyScroll() {
   }
 }
 
-export function ThemeDropdownMenu() {
+export function ThemeDropdownMenu({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const { user, loading } = useAuth();
   const isGuest = !loading && !user;
@@ -123,6 +123,7 @@ export function ThemeDropdownMenu() {
         "whitespace-nowrap cursor-pointer border border-border/80 dark:border-white/10 hover:bg-secondary",
         "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors",
         isOpen && "opacity-0 invisible pointer-events-none",
+        className
       )}
       aria-label={`Select theme: ${selected.label}`}
       aria-haspopup="dialog"

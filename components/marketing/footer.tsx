@@ -516,7 +516,7 @@ export function Footer() {
 
         <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 md:gap-x-4 text-base text-muted-foreground">
           <div ref={themeControlRef} className="h-[50px] w-28 max-w-full flex items-center justify-self-start">
-            <ThemeDropdownMenu />
+            <ThemeDropdownMenu className="max-w-full max-md:gap-1 max-md:px-2 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4" />
           </div>
           <div className="flex items-center justify-center gap-x-2 sm:gap-x-4">
             <a
