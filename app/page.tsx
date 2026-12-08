@@ -467,7 +467,7 @@ export default function LandingPage() {
           </div>
 
           <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-8 sm:gap-y-10"
+            className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-10 gap-y-8 sm:gap-y-10"
             onMouseLeave={() => setHoveredNews(null)}
           >
             {[

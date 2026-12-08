@@ -246,17 +246,19 @@ export function LangDropdownMenu({
         isOpen && "opacity-0 invisible pointer-events-none",
         className
       )}
-      aria-label="Select language"
+      aria-label={`Select language: ${displayName}`}
+      aria-haspopup="dialog"
+      aria-expanded={isOpen}
     >
       <Globe className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
       <span className="font-medium text-foreground text-base">
         {displayName}
       </span>
-      {nativeLabel && (
+      {/* {nativeLabel && (
         <span className="font-normal text-muted-foreground text-sm">
           {nativeLabel}
         </span>
-      )}
+      )} */}
     </button>
   );
 

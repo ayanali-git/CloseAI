@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -12,9 +13,9 @@ import {
   LinktreeLogoIcon,
   XLogoIcon,
 } from "@phosphor-icons/react";
-import { Copy, Copyright } from "lucide-react";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { LangDropdownMenu } from "@/components/ui/lang-dropdown-menu";
+import { ThemeDropdownMenu } from "@/components/ui/theme-dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 
 const socialArrow = <ArrowUpRightIcon size={24} stroke="none" />;
@@ -79,13 +80,35 @@ export function Footer() {
         <div
           ref={footerGridRef}
           className={cn(
-            "footer-group grid w-full grid-cols-[minmax(0,1fr)_fit-content(calc(50%_-_0.5rem))] gap-x-4 gap-y-8 border-t pt-10 pb-16 transition-colors duration-200 lg:grid-cols-4 lg:gap-x-8",
+            "footer-group grid w-full grid-cols-[minmax(0,1fr)_fit-content(calc(50%_-_0.5rem))] gap-x-8 lg:gap-x-10 gap-y-8 sm:gap-y-10 border-t pt-10 pb-16 transition-colors duration-200 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]",
             showFooterBorder ? "border-t-border/80" : "border-t-transparent"
           )}
         >
+          <div className="col-span-full flex flex-col items-start lg:col-span-1">
+            <Link
+              href="/"
+              aria-label="CloseAI"
+              className="inline-flex rounded-full text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+            >
+              <CloseAIIcon size={50} />
+            </Link>
+            <p className="mt-2 text-sm text-muted-foreground">
+              CloseAI © 2026. All rights reserved.
+            </p>
+            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+              <span>Build with</span>
+              <a
+                href="https://openai.com/codex/"
+                className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+              >
+                <Image src="/codex.svg" alt="" width={15} height={15} className="shrink-0 dark:invert" />
+                Codex.
+              </a>
+            </p>
+          </div>
           <div className="min-w-0 max-w-full space-y-8">
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Research
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -123,7 +146,7 @@ export function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Latest Advancements
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -166,7 +189,7 @@ export function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Safety
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -191,7 +214,7 @@ export function Footer() {
           </div>
           <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Products
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -253,7 +276,7 @@ export function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 API Platform
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -278,29 +301,10 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-
-            <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
-                Support
-              </h4>
-              <ul className="space-y-2.5 text-base">
-                <li>
-                  <Link
-                    href="/support/help"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>Help Center</span>
-                    <AnimatedArrowUpRight size={15} />
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
           <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Business
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -359,7 +363,7 @@ export function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Developers
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -395,7 +399,7 @@ export function Footer() {
           </div>
           <div className="min-w-0 max-w-full space-y-8 lg:justify-self-end">
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Company
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -441,42 +445,26 @@ export function Footer() {
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
-                More
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
+                Support
               </h4>
               <ul className="space-y-2.5 text-base">
                 <li>
                   <Link
-                    href="/company/blogs"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Stories
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/foundation"
+                    href="/support/help"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
-                    Academy
+                    <span>Help Center</span>
                     <AnimatedArrowUpRight size={15} />
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/company/blogs"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Podcast
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-semibold text-muted-foreground uppercase tracking-wider">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
                 Terms & Policies
               </h4>
               <ul className="space-y-2.5 text-base">
@@ -506,8 +494,11 @@ export function Footer() {
           className="w-full border-b border-border/80"
         />
 
-        <div className="pt-8 grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] text-base text-muted-foreground">
-          <div className="flex items-center justify-between lg:justify-start lg:gap-x-5">
+        <div className="pt-8 grid grid-cols-1 justify-items-center items-center gap-4 md:grid-cols-[1fr_auto_1fr] text-base text-muted-foreground">
+          <div className="md:justify-self-start">
+            <ThemeDropdownMenu />
+          </div>
+          <div className="flex w-full items-center justify-between md:w-[19.5rem]">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
@@ -559,15 +550,9 @@ export function Footer() {
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
           </div>
-          <div className="flex items-center justify-center gap-x-1 text-center">
-            <Copyright className="w-5 h-5 mt-0.5" />
-            <span className="text-base text-muted-foreground">
-              2026 CloseAI. All rights reserved.
-            </span>
-          </div>
 
           {/* Right: Language Switcher */}
-          <div className="justify-self-center lg:justify-self-end">
+          <div className="md:justify-self-end">
             <LangDropdownMenu />
           </div>
         </div>

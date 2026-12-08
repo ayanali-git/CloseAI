@@ -919,7 +919,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("research")
                   )}
                 >
@@ -972,7 +972,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("products")
                   )}
                 >
@@ -1025,7 +1025,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("business")
                   )}
                 >
@@ -1078,7 +1078,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("developers")
                   )}
                 >
@@ -1133,7 +1133,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors py-1 px-1.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("company")
                   )}
                 >
@@ -1186,7 +1186,7 @@ export function MarketingHeader() {
                   setIsSearchOpen(false);
                 }}
                 className={cn(
-                  "text-[15px] transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                  "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
                   getNavButtonColor("foundation")
                 )}
               >
@@ -1261,7 +1261,7 @@ export function MarketingHeader() {
                   <>
                     <Link
                       href="/company/contact"
-                      className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="text-[15px] hover:opacity-90 transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       Talk to us
                     </Link>
@@ -1714,7 +1714,7 @@ export function MarketingHeader() {
                   }}
                 >
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Explore Research
                     </p>
                     <ul className="space-y-4">
@@ -1755,7 +1755,7 @@ export function MarketingHeader() {
                   </div>
 
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Latest Advancements
                     </p>
                     <ul className="space-y-3 text-base">
@@ -1814,7 +1814,7 @@ export function MarketingHeader() {
                   }}
                 >
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Explore Products
                     </p>
                     <ul className="space-y-4">
@@ -1855,7 +1855,7 @@ export function MarketingHeader() {
                   </div>
 
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Products
                     </p>
                     <ul className="space-y-3 text-base">
@@ -1902,7 +1902,7 @@ export function MarketingHeader() {
                   }}
                 >
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Explore Business
                     </p>
                     <ul className="space-y-4">
@@ -1949,7 +1949,7 @@ export function MarketingHeader() {
                   </div>
 
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Resources
                     </p>
                     <ul className="space-y-3 text-base">
@@ -1987,7 +1987,7 @@ export function MarketingHeader() {
                   }}
                 >
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Explore Developers
                     </p>
                     <ul className="space-y-4">
@@ -2028,7 +2028,7 @@ export function MarketingHeader() {
                   </div>
 
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Resources
                     </p>
                     <ul className="space-y-3 text-base">
@@ -2084,7 +2084,7 @@ export function MarketingHeader() {
                   }}
                 >
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Explore Company
                     </p>
                     <ul className="space-y-4">
@@ -2133,7 +2133,7 @@ export function MarketingHeader() {
                   </div>
 
                   <div>
-                    <p className="text-base font-semibold text-muted-foreground tracking-wider uppercase mb-5">
+                    <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
                       Resources
                     </p>
                     <ul className="space-y-3 text-base">
