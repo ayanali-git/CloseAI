@@ -224,7 +224,7 @@ export function CountDropdownMenu({
               >
                 <div
                   className=
-                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
+                    "rounded-full border px-4 h-10 flex items-center gap-3 transition-all w-full bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 >
                   <button
                     type="button"
@@ -309,7 +309,7 @@ export function CountDropdownMenu({
                           aria-selected={isSelected}
                           onClick={() => handleSelect(country)}
                           className={cn(
-                            "relative w-full flex items-center gap-3 px-4 py-3 rounded-sm text-foreground text-left cursor-pointer transition-colors outline-none focus:outline-none",
+                            "relative w-full flex items-center gap-3 px-4 h-10 rounded-sm text-foreground text-left cursor-pointer transition-colors outline-none focus:outline-none",
                             isGuest
                               ? "hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
                               : "hover:bg-secondary focus:bg-secondary"

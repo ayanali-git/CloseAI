@@ -1322,14 +1322,14 @@ export function MarketingHeader() {
                                   setLoginDropdownOpen(false);
                                   openLoginModal();
                                 }}
-                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
+                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-sm px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
                               >
                                 <span>CloseAI chat</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={(e) => e.preventDefault()}
-                                className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 py-2 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
+                                className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
                               >
                                 <AnimatedComingSoonText
                                   label="API platform"
@@ -1468,7 +1468,7 @@ export function MarketingHeader() {
                                   "pl-12 py-2 sm:py-2.5",
                                   searchQuery.trim().length > 0 ? "pr-12" : "pr-4"
                                 )
-                              : "px-4 py-2 sm:py-2.5 text-center"
+                              : "px-4 h-10 sm:py-2.5 text-center"
                             : cn(
                                 "pl-12 py-3.5 sm:py-4",
                                 searchQuery.trim().length > 0 ? "pr-12" : "pr-4"

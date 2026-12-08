@@ -118,7 +118,7 @@ export function ThemeDropdownMenu({ className }: { className?: string }) {
       type="button"
       onClick={() => handleOpenChange(true)}
       className={cn(
-        "group flex items-center text-base gap-2 px-4 py-3 rounded-full select-none",
+        "group flex items-center text-base gap-2 px-4 h-10 rounded-full select-none",
         "bg-background text-foreground",
         "whitespace-nowrap cursor-pointer border border-border/80 dark:border-white/10 hover:bg-secondary",
         "focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors",
@@ -314,7 +314,7 @@ export function ThemeDropdownMenu({ className }: { className?: string }) {
                     }}
                     placeholder="Search themes"
                     aria-label="Search themes"
-                    className="w-full px-4 py-3 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
+                    className="w-full px-4 h-10 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
                   />
                 </div>
                     </div>

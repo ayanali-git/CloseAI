@@ -23,29 +23,13 @@ const socialArrow = <ArrowUpRightIcon size={24} stroke="none" />;
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
+const footerPickerClass = "w-28 max-w-full justify-center md:w-auto md:min-w-[7rem] max-md:gap-1 max-md:px-2 max-[360px]:px-1 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4";
+
 export function Footer() {
   const { user } = useAuth();
   const footerGridRef = useRef<HTMLDivElement>(null);
   const bottomBorderRef = useRef<HTMLDivElement>(null);
-  const languageControlRef = useRef<HTMLDivElement>(null);
-  const themeControlRef = useRef<HTMLDivElement>(null);
   const [showFooterBorder, setShowFooterBorder] = useState(false);
-
-  useIsomorphicLayoutEffect(() => {
-    const language = languageControlRef.current;
-    const theme = themeControlRef.current;
-    if (!language || !theme) return;
-
-    const matchControlSize = () => {
-      const { width, height } = language.getBoundingClientRect();
-      theme.style.width = `${width}px`;
-      theme.style.height = `${height}px`;
-    };
-    matchControlSize();
-    const observer = new ResizeObserver(matchControlSize);
-    observer.observe(language);
-    return () => observer.disconnect();
-  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const update = () => {
@@ -515,10 +499,10 @@ export function Footer() {
         />
 
         <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 md:gap-x-4 text-base text-muted-foreground">
-          <div ref={themeControlRef} className="h-[50px] w-28 max-w-full flex items-center justify-self-start">
-            <ThemeDropdownMenu className="max-w-full max-md:gap-1 max-md:px-2 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4" />
+          <div className="min-w-0 max-w-full justify-self-start">
+            <ThemeDropdownMenu className={footerPickerClass} />
           </div>
-          <div className="flex items-center justify-center gap-x-2 sm:gap-x-4">
+          <div className="flex items-center justify-center gap-x-2 max-[360px]:gap-x-1 max-[360px]:[&_svg]:w-4 sm:gap-x-4">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
@@ -572,8 +556,8 @@ export function Footer() {
           </div>
 
           {/* Right: Language Switcher */}
-          <div ref={languageControlRef} className="min-w-0 max-w-full justify-self-end">
-            <LangDropdownMenu className="max-w-full max-md:gap-1 max-md:px-2 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4" />
+          <div className="min-w-0 max-w-full justify-self-end">
+            <LangDropdownMenu className={footerPickerClass} />
           </div>
         </div>
       </div>

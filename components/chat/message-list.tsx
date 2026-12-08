@@ -333,9 +333,9 @@ const CodeBlock = React.memo(
           ref={headerRef}
           className={cn(
             isGuest
-              ? "flex items-center justify-between px-4 py-2 text-xs font-sans text-foreground select-none bg-transparent rounded-t-[25px] sm:rounded-t-3xl"
+              ? "flex items-center justify-between px-4 h-10 text-xs font-sans text-foreground select-none bg-transparent rounded-t-[25px] sm:rounded-t-3xl"
               : cn(
-                  "sticky top-0 z-10 flex items-center justify-between px-4 py-2 text-xs font-sans text-foreground select-none border-b border-transparent",
+                  "sticky top-0 z-10 flex items-center justify-between px-4 h-10 text-xs font-sans text-foreground select-none border-b border-transparent",
                   headerState === "stuck"
                     ? "bg-bubble rounded-b-[25px] sm:rounded-b-3xl border-bubble"
                     : headerState === "bottom"
@@ -602,14 +602,14 @@ export function MessageList({
       },
       th({ children }: any) {
         return (
-          <th className="px-4 py-2.5 font-semibold text-bubble-foreground text-xs uppercase tracking-wider border-b border-bubble">
+          <th className="px-4 h-10.5 font-semibold text-bubble-foreground text-xs uppercase tracking-wider border-b border-bubble">
             {children}
           </th>
         );
       },
       td({ children }: any) {
         return (
-          <td className="px-4 py-2.5 border-t border-bubble text-bubble-foreground/90 text-sm align-top leading-relaxed">
+          <td className="px-4 h-10.5 border-t border-bubble text-bubble-foreground/90 text-sm align-top leading-relaxed">
             {children}
           </td>
         );

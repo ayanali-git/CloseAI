@@ -696,7 +696,7 @@ export function SearchModal({
         {/* Top Search Input Bar */}
         <div
           className={cn(
-            "relative shrink-0 flex items-center gap-3 px-4 py-3 h-[68px] min-h-[68px] transition-colors duration-200",
+            "relative shrink-0 flex items-center gap-3 px-4 h-10 h-[68px] min-h-[68px] transition-colors duration-200",
             query.trim().length === 0 && showHeaderBorder
               ? "border-b border-border/80 dark:border-white/10"
               : "border-b border-transparent"

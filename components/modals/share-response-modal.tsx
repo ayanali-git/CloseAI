@@ -164,7 +164,7 @@ function CodeBlock({
       <div
         className="
           flex items-center justify-between
-          px-4 py-2
+          px-4 h-10
           bg-transparent
           text-xs font-sans
           text-muted-foreground
@@ -480,14 +480,14 @@ export function ShareResponseModal({
                   },
                   th({ children }: any) {
                     return (
-                      <th className="px-4 py-2.5 font-semibold text-bubble-foreground text-xs uppercase tracking-wider border-b border-bubble">
+                      <th className="px-4 h-10.5 font-semibold text-bubble-foreground text-xs uppercase tracking-wider border-b border-bubble">
                         {children}
                       </th>
                     );
                   },
                   td({ children }: any) {
                     return (
-                      <td className="px-4 py-2.5 border-t border-bubble text-bubble-foreground/90 text-sm align-top leading-relaxed">
+                      <td className="px-4 h-10.5 border-t border-bubble text-bubble-foreground/90 text-sm align-top leading-relaxed">
                         {children}
                       </td>
                     );

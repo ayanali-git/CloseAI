@@ -152,7 +152,7 @@ function FilePreview({
                   href={fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:opacity-60"
+                  className="px-4 h-10 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:opacity-60"
                 >
                   Open in new tab
                 </a>
@@ -178,7 +178,7 @@ function FilePreview({
               href={fileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full hover:bg-secondary text-foreground text-xs font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-4 h-10.5 rounded-full hover:bg-secondary text-foreground text-xs font-medium transition-colors"
             >
               Open
             </a>

@@ -183,7 +183,7 @@ export function ShareProfileModal({
           type="button"
           onClick={handleCopy}
           className={cn(
-            "group w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border transition-colors cursor-pointer select-none text-left outline-none focus:outline-none",
+            "group w-full flex items-center justify-between gap-3 px-4 h-10 rounded-2xl border transition-colors cursor-pointer select-none text-left outline-none focus:outline-none",
             "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
             isGuest
               ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"

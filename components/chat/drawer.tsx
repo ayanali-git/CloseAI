@@ -816,7 +816,7 @@ export function FilePreviewViewer({
             {/* Text / Markdown / Code Preview */}
             {isText && (
               <div className="w-full max-w-5xl h-[75dvh] max-h-[75dvh] rounded-2xl border border-border/80 dark:border-none bg-[#0d0d0d] overflow-hidden flex flex-col my-2">
-                <div className="flex items-center justify-between px-4 py-2.5 bg-[#141414] border-b border-neutral-800 text-xs text-muted-foreground font-mono">
+                <div className="flex items-center justify-between px-4 h-10.5 bg-[#141414] border-b border-neutral-800 text-xs text-muted-foreground font-mono">
                   <span>{fileExt.toUpperCase() || "CODE"}</span>
                 </div>
                 <div className="flex-1 overflow-auto p-4 sm:p-6 font-mono text-xs sm:text-[13.5px] leading-relaxed text-neutral-200 select-text whitespace-pre">
@@ -918,7 +918,7 @@ export function FilesDrawer({
             >
             <div className="w-[400px] h-full flex flex-col shrink-0">
               {/* Header */}
-              <div className="px-4 py-2.5 border-b border-border/80 flex items-center justify-between shrink-0">
+              <div className="px-4 h-10.5 border-b border-border/80 flex items-center justify-between shrink-0">
                 <h2 className="text-base font-semibold text-foreground tracking-tight">
                   {title}
                 </h2>
@@ -994,8 +994,8 @@ export function FilesDrawer({
                   <Drawer.Handle />
                 )}
 
-                {/* Header matching EditProfileDrawer & desktop FilesDrawer: px-4 py-2.5 */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/80 shrink-0">
+                {/* Header matching EditProfileDrawer & desktop FilesDrawer: px-4 h-10.5 */}
+                <div className="flex items-center justify-between px-4 h-10.5 border-b border-border/80 shrink-0">
                   <h2 className="text-base font-semibold tracking-tight text-foreground">
                     {title}
                   </h2>
@@ -1377,7 +1377,7 @@ export function EditProfileDrawer({
             >
               <div className="w-[400px] h-full flex flex-col shrink-0">
                 {/* Header: Title on left, Cancel + Save on right (size matching file drawer close button) */}
-                <div className="px-4 py-2.5 border-b border-border/80 flex items-center justify-between shrink-0">
+                <div className="px-4 h-10.5 border-b border-border/80 flex items-center justify-between shrink-0">
                   <h2 className="text-base font-semibold text-foreground tracking-tight">
                     Edit profile
                   </h2>
@@ -1418,7 +1418,7 @@ export function EditProfileDrawer({
             <Drawer.Content className="w-full max-w-full sm:w-[380px] sm:max-w-[380px] bg-sidebar text-foreground border-l-0 sm:border-l border-border/80">
               <Drawer.Dialog>
                 {/* Header: Title on left, Cancel + Save on right */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/80 shrink-0">
+                <div className="flex items-center justify-between px-4 h-10.5 border-b border-border/80 shrink-0">
                   <h2 className="text-base font-semibold tracking-tight text-foreground">
                     Edit profile
                   </h2>
