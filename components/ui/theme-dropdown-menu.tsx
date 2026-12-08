@@ -68,6 +68,8 @@ export function ThemeDropdownMenu() {
   const selected = themes.find(({ value }) => mounted && value === theme) ?? themes[1];
   const ActiveIcon = selected.Icon;
   const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const [unfilteredHeight, setUnfilteredHeight] = React.useState<number>();
   const [triggerRect, setTriggerRect] = React.useState<DOMRect | null>(null);
 
   const handleOpenChange = React.useCallback((nextOpen: boolean) => {
@@ -176,12 +178,14 @@ export function ThemeDropdownMenu() {
                     >
                       {/* Top Box: Theme List Card */}
                       <div
+                        ref={panelRef}
                         className={cn(
                           "flex flex-col rounded-3xl overflow-hidden",
                           "bg-white border border-border/80 dark:border-none",
                           isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
                         )}
                         style={{
+                          height: query ? unfilteredHeight : undefined,
                           maxHeight: `${maxTopBoxHeight}px`,
                         }}
                       >
@@ -214,7 +218,7 @@ export function ThemeDropdownMenu() {
 
                   {/* Dynamic Content */}
                   {filteredOptions.length === 0 ? (
-                    <div className="flex-1 min-h-20 w-full flex flex-col items-center justify-center p-4 text-center select-none">
+                    <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center p-4 text-center select-none">
                       <p className="text-base font-medium text-foreground">
                         No themes found
                       </p>
@@ -294,6 +298,9 @@ export function ThemeDropdownMenu() {
                     type="text"
                     value={search}
                     onChange={(e) => {
+                      if (!query && panelRef.current) {
+                        setUnfilteredHeight(panelRef.current.getBoundingClientRect().height);
+                      }
                       setSearch(e.target.value);
                       setIsListScrolled(false);
                     }}

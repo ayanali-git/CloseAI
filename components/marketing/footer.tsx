@@ -27,7 +27,25 @@ export function Footer() {
   const { user } = useAuth();
   const footerGridRef = useRef<HTMLDivElement>(null);
   const bottomBorderRef = useRef<HTMLDivElement>(null);
+  const languageControlRef = useRef<HTMLDivElement>(null);
+  const themeControlRef = useRef<HTMLDivElement>(null);
   const [showFooterBorder, setShowFooterBorder] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const language = languageControlRef.current;
+    const theme = themeControlRef.current;
+    if (!language || !theme) return;
+
+    const matchControlSize = () => {
+      const { width, height } = language.getBoundingClientRect();
+      theme.style.width = `${width}px`;
+      theme.style.height = `${height}px`;
+    };
+    matchControlSize();
+    const observer = new ResizeObserver(matchControlSize);
+    observer.observe(language);
+    return () => observer.disconnect();
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const update = () => {
@@ -84,26 +102,28 @@ export function Footer() {
             showFooterBorder ? "border-t-border/80" : "border-t-transparent"
           )}
         >
-          <div className="col-span-full flex flex-col items-start lg:col-span-1">
+          <div className="col-span-full flex flex-col text-left text-sm text-muted-foreground lg:col-span-1">
             <Link
               href="/"
               aria-label="CloseAI"
-              className="inline-flex rounded-full text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              className="inline-flex self-start rounded-full text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <CloseAIIcon size={50} />
             </Link>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2">
               CloseAI © 2026. All rights reserved.
             </p>
-            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-              <span>Build with</span>
+            <p className="mt-2 flex items-center">
+              <span className="mr-1">Build with</span>
               <a
                 href="https://openai.com/codex/"
                 className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
               >
-                <Image src="/codex.svg" alt="" width={15} height={15} className="shrink-0 dark:invert" />
-                Codex.
+                <Image src="/codex.svg" alt="codex icon" width={15} height={15} className="shrink-0 dark:invert" />
+                {/* <Image src="/openai.svg" alt="openai icon" width={15} height={15} className="ml-1 shrink-0 dark:invert" /> */}
+                Codex
               </a>
+              <span className="relative">.</span>
             </p>
           </div>
           <div className="min-w-0 max-w-full space-y-8">
@@ -494,11 +514,11 @@ export function Footer() {
           className="w-full border-b border-border/80"
         />
 
-        <div className="pt-8 grid grid-cols-1 justify-items-center items-center gap-4 md:grid-cols-[1fr_auto_1fr] text-base text-muted-foreground">
-          <div className="md:justify-self-start">
+        <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 md:gap-x-4 text-base text-muted-foreground">
+          <div ref={themeControlRef} className="h-[50px] w-28 max-w-full flex items-center justify-self-start">
             <ThemeDropdownMenu />
           </div>
-          <div className="flex w-full items-center justify-between md:w-[19.5rem]">
+          <div className="flex items-center justify-center gap-x-2 sm:gap-x-4">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
@@ -552,8 +572,8 @@ export function Footer() {
           </div>
 
           {/* Right: Language Switcher */}
-          <div className="md:justify-self-end">
-            <LangDropdownMenu />
+          <div ref={languageControlRef} className="min-w-0 max-w-full justify-self-end">
+            <LangDropdownMenu className="max-w-full max-md:gap-1 max-md:px-2 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4" />
           </div>
         </div>
       </div>

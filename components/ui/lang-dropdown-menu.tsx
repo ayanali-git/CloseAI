@@ -386,7 +386,7 @@ export function LangDropdownMenu({
                               isGuest ? "dark:hover:bg-[#404040] dark:focus:bg-[#404040]" : "dark:hover:bg-[#202020] dark:focus:bg-[#202020]"
                               )}
                             >
-                              <div className="flex flex-col min-w-0 pr-3">
+                              <div className="flex flex-1 flex-col min-w-0 pr-3">
                                 <span className="text-base font-medium leading-snug truncate text-foreground">
                                   {itemTitle}
                                 </span>

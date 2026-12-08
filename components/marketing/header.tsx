@@ -889,7 +889,7 @@ export function MarketingHeader() {
             >
               {isSearchOpen ? (
                 <CloseAIIcon
-                  size={30}
+                  size={50}
                   className="w-5 h-5 hover:opacity-90 transition-colors"
                 />
               ) : (
