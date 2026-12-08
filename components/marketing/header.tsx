@@ -1207,7 +1207,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(true);
                   }
                 }}
-                className="w-8 h-8 rounded-full transition-colors cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                className="w-8 h-8 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
                 <Search className="w-5 h-5" />
@@ -1261,7 +1261,7 @@ export function MarketingHeader() {
                   <>
                     <Link
                       href="/company/contact"
-                      className="h-10 px-4 rounded-full bg-background hover:bg-secondary text-foreground border border-border/80 dark:border-white/10 text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-[15px] select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="text-[15px] hover:opacity-90 transition-colors py-1 px-1.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       Talk to us
                     </Link>
@@ -1355,7 +1355,7 @@ export function MarketingHeader() {
                     }
                     setMobileNavOpen(false);
                   }}
-                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={isSearchOpen ? "Close search" : "Open search"}
                 >
                   <Search className="w-5 h-5" />
@@ -1367,7 +1367,7 @@ export function MarketingHeader() {
                     setMobileNavOpen(!mobileNavOpen);
                     setMobileSubMenu(null);
                   }}
-                  className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
                 >
                   <AnimatedPanelToggle open={mobileNavOpen} size={25} />

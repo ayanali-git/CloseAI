@@ -432,7 +432,7 @@ function GuestChatContent() {
                           handleStartGuestChat(prompt, []);
                         }, 150);
                       }}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="h-10 px-4 rounded-full text-base transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background border border-border/80 dark:border-white/10 select-none cursor-pointer bg-background hover:bg-secondary text-muted-foreground"
                     >
                       What can CloseAI do?
                     </button>

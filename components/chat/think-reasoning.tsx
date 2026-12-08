@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AnimatedChevron } from "@/components/ui/animated";
+import { ChevronRight } from "lucide-react";
 
 export type ThinkingStepItem = string | React.ReactNode;
 
@@ -376,13 +376,9 @@ export function ThinkReasoning({
             <span className="font-normal text-base opacity-90 text-muted-foreground">{formattedElapsed}</span>
           </span>
         )}
-        <AnimatedChevron
-          open={open}
-          orientation="right-down"
+        <ChevronRight
           size={20}
-          disableHover
-          data-state={open ? "open" : "closed"}
-          className="text-muted-foreground group-hover:text-foreground group-data-[state=open]:text-foreground data-[state=open]:text-foreground shrink-0 transition-colors"
+          className="shrink-0 stroke-[1.5] text-muted-foreground group-aria-expanded:rotate-90 group-aria-expanded:text-foreground group-hover:text-foreground transition-[transform,color] duration-150 motion-reduce:transition-none"
         />
       </button>
 
