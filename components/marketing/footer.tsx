@@ -8,7 +8,7 @@ import { CloseAIIcon } from "@/components/brand/logo";
 import {
   ArrowUpRightIcon,
   GithubLogoIcon,
-  InstagramLogoIcon,
+  // InstagramLogoIcon,
   LinkedinLogoIcon,
   LinktreeLogoIcon,
   XLogoIcon,
@@ -549,16 +549,16 @@ export function Footer() {
               {/* <span>X</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
-            <a
+            {/* <a
               href="https://www.instagram.com/ayanali_ig/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <InstagramLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
-              {/* <span>Instagram</span> */}
-              {/* <AnimatedArrowUpRight size={15} /> */}
-            </a>
+              <span>Instagram</span>
+              <AnimatedArrowUpRight size={15} />
+            </a> */}
             <a
               href="https://linktr.ee/ayanali_tree"
               target="_blank"
