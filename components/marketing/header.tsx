@@ -1207,7 +1207,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(true);
                   }
                 }}
-                className="w-8 h-8 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
                 <Search className="w-5 h-5" />

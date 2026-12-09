@@ -301,6 +301,14 @@ export function ChatInput({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
+  const leftActionsRef = useRef<HTMLDivElement>(null);
+  const rightActionsRef = useRef<HTMLDivElement>(null);
+  const guestCompactWidthRef = useRef<{
+    contentW: number;
+    pillW: number;
+    isSm: boolean;
+    dictation: boolean;
+  } | null>(null);
   const plusButtonRef = useRef<HTMLButtonElement>(null);
   const [isListening, setIsListening] = useState(false);
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
@@ -400,9 +408,8 @@ export function ChatInput({
   );
 
   const isExpandedLayout =
-    isFullyExpanded ||
-    uploadedFiles.length > 0 ||
-    isTextMultiLine;
+    isFullyExpanded || uploadedFiles.length > 0 || isTextMultiLine;
+  const isCompactGuest = isGuestMode && !isExpandedLayout;
 
   // Dynamic max height based on viewport
   const getDynamicMaxHeight = useCallback(() => {
@@ -443,18 +450,72 @@ export function ChatInput({
     setScrollMask(el ? getScrollMask(el) : undefined);
   }, []);
 
+  // Compute the 1-row compact textarea content width for guest mode so collapse checks match the narrower row
+  const getGuestCompactContentWidth = useCallback(() => {
+    if (typeof window === "undefined") return 0;
+
+    const isSm = window.innerWidth >= 640;
+    const currentPillW = pillRef.current?.clientWidth ?? 0;
+    const cached = guestCompactWidthRef.current;
+
+    if (
+      cached &&
+      cached.contentW > 0 &&
+      cached.isSm === isSm &&
+      cached.dictation === dictationEnabled &&
+      Math.abs(cached.pillW - currentPillW) < 1
+    ) {
+      return cached.contentW;
+    }
+
+    if (pillRef.current && leftActionsRef.current && rightActionsRef.current) {
+      const leftW =
+        leftActionsRef.current.getBoundingClientRect().width +
+        (isExpandedLayout ? (isSm ? 4 : 2) : 0);
+      const rightW = rightActionsRef.current.getBoundingClientRect().width;
+      const pillPaddingX = 8; // p-1
+      const flexGaps = isSm ? 16 : 8; // gap-x-1 sm:gap-x-2 across 3 flex children
+      const textareaPadX = isSm ? 8 : 4; // px-0.5 sm:px-1 in compact mode
+      const computedW =
+        currentPillW - pillPaddingX - flexGaps - leftW - rightW - textareaPadX;
+      if (computedW > 0) {
+        return computedW;
+      }
+    }
+
+    return cached?.contentW ?? 0;
+  }, [dictationEnabled, isExpandedLayout]);
+
   // Auto-resize textarea height dynamically
   const adjustHeight = useCallback(() => {
     const el = textareaRef.current;
     if (!el) return;
+
+    if (isGuestMode && !isExpandedLayout && typeof window !== "undefined") {
+      const elStyles = getComputedStyle(el);
+      const elPadX =
+        (parseFloat(elStyles.paddingLeft) || 0) +
+        (parseFloat(elStyles.paddingRight) || 0);
+      const measuredCompactContentW = el.getBoundingClientRect().width - elPadX;
+      if (measuredCompactContentW > 0) {
+        guestCompactWidthRef.current = {
+          contentW: measuredCompactContentW,
+          pillW: pillRef.current?.clientWidth ?? 0,
+          isSm: window.innerWidth >= 640,
+          dictation: dictationEnabled,
+        };
+      }
+    }
 
     // When message is completely empty (no text and no newlines), collapse to 1 row
     if (!message || message === "") {
       el.style.transition = "height 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
       el.style.height = "26px";
       el.style.overflowY = "hidden";
+      el.scrollTop = 0;
       setIsMultiLine(false);
       if (isFullyExpanded) setIsFullyExpanded(false);
+      updateScrollMask();
       return;
     }
 
@@ -480,18 +541,61 @@ export function ChatInput({
       } else {
         el.style.height = `${dynamicH}px`;
         el.style.overflowY = "hidden";
+        el.scrollTop = 0;
       }
     } else {
       el.style.height = "26px";
       el.style.overflowY = "hidden";
-      // Avoid oscillation when text wraps in narrower layout but fits 1 line in wider layout
-      if (!message || message.length < 45) {
-        setIsMultiLine(false);
+      el.scrollTop = 0;
+
+      if (isGuestMode) {
+        if (isExpandedLayout) {
+          // Collapse back to 1-row guest pill only when text also fits on 1 line at the narrower compact width
+          const compactContentW = getGuestCompactContentWidth();
+          if (compactContentW > 0 && !isFullyExpanded) {
+            const testW = Math.max(40, compactContentW - 2);
+            const prevWidth = el.style.width;
+            const prevBoxSizing = el.style.boxSizing;
+            const prevPadLeft = el.style.paddingLeft;
+            const prevPadRight = el.style.paddingRight;
+            el.style.boxSizing = "content-box";
+            el.style.paddingLeft = "0px";
+            el.style.paddingRight = "0px";
+            el.style.width = `${testW}px`;
+            el.style.height = "auto";
+            const compactScrollH = el.scrollHeight;
+            el.style.width = prevWidth;
+            el.style.boxSizing = prevBoxSizing;
+            el.style.paddingLeft = prevPadLeft;
+            el.style.paddingRight = prevPadRight;
+            el.style.height = "26px";
+
+            if (compactScrollH <= 34) {
+              setIsMultiLine(false);
+            }
+          }
+        } else {
+          setIsMultiLine(false);
+        }
+      } else {
+        // Avoid oscillation when text wraps in narrower layout but fits 1 line in wider layout
+        if (!message || message.length < 45) {
+          setIsMultiLine(false);
+        }
       }
     }
     updateScrollMask();
     requestAnimationFrame(updateScrollMask);
-  }, [message, isFullyExpanded, getDynamicMaxHeight, updateScrollMask]);
+  }, [
+    message,
+    isFullyExpanded,
+    getDynamicMaxHeight,
+    updateScrollMask,
+    isGuestMode,
+    isExpandedLayout,
+    dictationEnabled,
+    getGuestCompactContentWidth,
+  ]);
 
   useIsomorphicLayoutEffect(() => {
     adjustHeight();
@@ -505,6 +609,22 @@ export function ChatInput({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, [adjustHeight, updateScrollMask]);
+
+  useEffect(() => {
+    if (!isGuestMode || !pillRef.current || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    let lastWidth = pillRef.current.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const nextWidth = pillRef.current?.clientWidth ?? 0;
+      if (Math.abs(nextWidth - lastWidth) >= 1) {
+        lastWidth = nextWidth;
+        adjustHeight();
+      }
+    });
+    observer.observe(pillRef.current);
+    return () => observer.disconnect();
+  }, [isGuestMode, adjustHeight]);
 
   useEffect(() => {
     updateScrollMask();
@@ -698,7 +818,7 @@ export function ChatInput({
 
     // Immediately handle long or multiline text paste to expand dynamically and smoothly
     const pastedText = clipboardData.getData("text");
-    if (pastedText && (pastedText.includes("\n") || pastedText.length > 25)) {
+    if (pastedText && (pastedText.includes("\n") || (!isGuestMode && pastedText.length > 25))) {
       setIsMultiLine(true);
     }
   };
@@ -877,12 +997,90 @@ export function ChatInput({
     </Tooltip>
   );
 
+  const showExpandButton = isExpandedLayout && isBigContent;
+
+  const renderActionDivider = (hideWithDictation = false) => (
+    <div
+      data-dictation-button={hideWithDictation ? "true" : undefined}
+      className={cn(
+        "h-5 w-px",
+        isGuest ? "bg-border/80 dark:bg-white/10" : "bg-border/80",
+        "mx-1 shrink-0 select-none"
+      )}
+    />
+  );
+
+  const renderExpandButton = () => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={(e) => {
+            (e.currentTarget as HTMLElement)?.blur();
+            setIsFullyExpanded((prev) => !prev);
+          }}
+          onKeyDown={handlePillButtonKeyDown}
+          className={cn(
+            "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-muted-foreground transition-all shrink-0 cursor-pointer",
+            pillButtonFocusRing,
+            isGuest
+              ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground"
+              : "hover:bg-secondary hover:text-foreground"
+          )}
+          aria-label={isFullyExpanded ? "Collapse" : "Expand"}
+        >
+          {isFullyExpanded ? (
+            <Minimize2 className="w-5 h-5 sm:w-5 sm:h-5" />
+          ) : (
+            <Maximize2 className="w-5 h-5 sm:w-5 sm:h-5" />
+          )}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={5} className="text-base">
+        {isFullyExpanded ? "Collapse" : "Expand"}
+      </TooltipContent>
+    </Tooltip>
+  );
+
   const renderSmallScreenThinkGroup = () => (
     <div className="flex sm:hidden items-center">
-      <div className={cn(
-        "h-5 w-px", isGuest ? "bg-border/80 dark:bg-white/10" : "bg-border/80", "mx-1 shrink-0 select-none")} />
+      {renderActionDivider()}
       {renderThinkButton(true)}
     </div>
+  );
+
+  const renderMicButton = () => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          data-dictation-button="true"
+          onClick={(e) => {
+            (e.currentTarget as HTMLElement)?.blur();
+            toggleDictation();
+          }}
+          onKeyDown={handlePillButtonKeyDown}
+          className={cn(
+            "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0",
+            pillButtonFocusRing,
+            isListening
+              ? "bg-red-500/15 text-red-500 hover:bg-red-500/25 ring-red-500/30"
+              : "text-muted-foreground",
+            !isListening && (isGuest ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground" : "hover:bg-secondary hover:text-foreground")
+          )}
+          aria-label={isListening ? "Stop dictation" : "Start dictation"}
+        >
+          {isListening ? (
+            <MicOff className="w-5 h-5 text-red-500" />
+          ) : (
+            <Mic className="w-5 h-5" />
+          )}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={5} className="text-base">
+        {isListening ? "Stop dictation" : "Start dictation"}
+      </TooltipContent>
+    </Tooltip>
   );
 
   const renderRightActions = () => (
@@ -892,39 +1090,17 @@ export function ChatInput({
         {renderThinkButton(false)}
       </div>
 
-      {/* Dictate / Mic */}
-      {dictationEnabled ? (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            data-dictation-button="true"
-            onClick={(e) => {
-              (e.currentTarget as HTMLElement)?.blur();
-              toggleDictation();
-            }}
-            onKeyDown={handlePillButtonKeyDown}
-            className={cn(
-              "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0",
-              pillButtonFocusRing,
-              isListening
-                ? "bg-red-500/15 text-red-500 hover:bg-red-500/25 ring-red-500/30"
-                : "text-muted-foreground",
-              !isListening && (isGuest ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground" : "hover:bg-secondary hover:text-foreground")
-            )}
-            aria-label={isListening ? "Stop dictation" : "Start dictation"}
-          >
-            {isListening ? (
-              <MicOff className="w-5 h-5 text-red-500" />
-            ) : (
-              <Mic className="w-5 h-5" />
-            )}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={5} className="text-base">
-          {isListening ? "Stop dictation" : "Start dictation"}
-        </TooltipContent>
-      </Tooltip>
+      {/* Expand (small screens) + Dictate / Mic */}
+      {showExpandButton ? (
+        <div className={cn("flex items-center", !dictationEnabled && "sm:hidden")}>
+          <div className="flex sm:hidden items-center">
+            {renderExpandButton()}
+            {dictationEnabled ? renderActionDivider(true) : null}
+          </div>
+          {dictationEnabled ? renderMicButton() : null}
+        </div>
+      ) : dictationEnabled ? (
+        renderMicButton()
       ) : null}
 
       {/* Send / Stop Button */}
@@ -1006,6 +1182,8 @@ export function ChatInput({
             : "rounded-[25px] sm:rounded-[25px]",
           isExpandedLayout
             ? "pt-2.5 px-3 pb-2.5 sm:pt-3 sm:px-3 sm:pb-3"
+            : isCompactGuest
+            ? "p-1 min-h-[50px] flex flex-col justify-center"
             : "pt-2.5 px-3 pb-2.5 sm:px-1 sm:py-1 sm:min-h-[50px] sm:flex sm:items-center",
           isDragActive && "ring-2 ring-primary border-primary"
         )}
@@ -1077,12 +1255,18 @@ export function ChatInput({
         )}
 
         <div className={cn(
-          "grid w-full grid-cols-2",
+          "w-full",
+          isCompactGuest ? "flex items-center gap-x-1 sm:gap-x-2" : "grid grid-cols-2",
           isExpandedLayout ? "gap-y-1" : "gap-y-1.5 sm:flex sm:items-center sm:gap-x-2"
         )}>
           <div className={cn(
-            "col-span-2 row-start-1 flex w-full",
-            isExpandedLayout ? "items-start pt-0.5 pb-1" : "items-center px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
+            "flex items-center",
+            isCompactGuest
+              ? "min-w-0 flex-1 px-0 sm:order-2"
+              : cn(
+                  "col-span-2 row-start-1 w-full",
+                  isExpandedLayout ? "items-start pt-0.5 pb-1" : "px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
+                )
           )}>
             <div
               className={cn("min-w-0 flex-1", isExpandedLayout && "relative overflow-hidden px-1 sm:px-1.5")}
@@ -1099,7 +1283,7 @@ export function ChatInput({
                 rows={1}
                 disabled={isTyping || isUploading}
                 className={cn(
-                  "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text sm:text-[16.5px]",
+                  "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text [overflow-wrap:anywhere] sm:text-[16.5px]",
                   isExpandedLayout
                     ? "px-0"
                     : "h-[26px] overflow-hidden px-0.5 scrollbar-none transition-colors sm:px-1",
@@ -1107,48 +1291,27 @@ export function ChatInput({
                 )}
               />
             </div>
-            {isExpandedLayout && isBigContent && (
-              <div className="shrink-0 flex items-center justify-center pl-1 pr-0.5 sm:pr-1">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        (e.currentTarget as HTMLElement)?.blur();
-                        setIsFullyExpanded((prev) => !prev);
-                      }}
-                      onKeyDown={handlePillButtonKeyDown}
-                      className={cn(
-                        "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground transition-all shrink-0 cursor-pointer",
-                        pillButtonFocusRing,
-                        isGuest
-                          ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground"
-                          : "hover:bg-secondary hover:text-foreground"
-                      )}
-                      aria-label={isFullyExpanded ? "Collapse" : "Expand"}
-                    >
-                      {isFullyExpanded ? (
-                        <Minimize2 className="w-5 h-5 sm:w-5 sm:h-5" />
-                      ) : (
-                        <Maximize2 className="w-5 h-5 sm:w-5 sm:h-5" />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="top" sideOffset={5} className="text-base">
-                    {isFullyExpanded ? "Collapse" : "Expand"}
-                  </TooltipContent>
-                </Tooltip>
+            {showExpandButton && (
+              <div className="hidden sm:flex shrink-0 items-center justify-center pl-1 pr-0.5 sm:pr-1">
+                {renderExpandButton()}
               </div>
             )}
           </div>
-          <div className={cn(
-            "col-start-1 row-start-2 flex items-center justify-self-start",
-            !isExpandedLayout && "pl-0.5 sm:order-1 sm:shrink-0 sm:pl-1"
-          )}>
+          <div
+            ref={leftActionsRef}
+            className={cn(
+              "col-start-1 row-start-2 flex items-center justify-self-start",
+              !isExpandedLayout && "pl-0.5 sm:order-1 sm:shrink-0 sm:pl-1",
+              isCompactGuest && "order-first shrink-0"
+            )}
+          >
             {renderPlusButton()}
             {renderSmallScreenThinkGroup()}
           </div>
-          <div className="col-start-2 row-start-2 flex shrink-0 items-center justify-self-end gap-2 pr-0.5 sm:order-3 sm:pr-1">
+          <div
+            ref={rightActionsRef}
+            className="col-start-2 row-start-2 flex shrink-0 items-center justify-self-end gap-2 pr-0.5 sm:order-3 sm:pr-1"
+          >
             {renderRightActions()}
           </div>
         </div>

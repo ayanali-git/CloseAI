@@ -1664,8 +1664,12 @@ export function Sidebar({
                       onClick={() => {
                         handleNewChatAction();
                       }}
-                      className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       aria-label="New Chat"
+                      aria-current={isNewChat ? "page" : undefined}
+                      className={cn(
+                        "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
+                        isNewChat && "bg-secondary"
+                      )}
                     >
                       <SquarePen className="w-5 h-5" />
                     </button>
@@ -2087,7 +2091,7 @@ export function Sidebar({
                 <>
                   <Link
                     href="/"
-                    className="xl:hidden flex items-center gap-2 max-xl:-ml-1.5 px-1.5 py-0.5 rounded-xl outline-none focus:outline-none focus-visible:outline-none"
+                    className="xl:hidden flex items-center gap-2 max-xl:-ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none"
                     aria-label="CloseAI"
                   >
                     <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
@@ -2107,7 +2111,8 @@ export function Sidebar({
                       <PopoverTrigger asChild>
                         <Link
                           href="/"
-                          className="h-10 px-3 flex items-center text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background group select-none"
+                          className="h-10 px-3 flex items-center rounded-full text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background group select-none"
+                          aria-label="CloseAI"
                         >
                           <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">CloseAI</span>
                           {/* <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-data-[state=open]:text-foreground shrink-0 transition-colors" /> */}
@@ -2165,7 +2170,7 @@ export function Sidebar({
               ) : (
                 <Link
                   href="/"
-                  className="flex items-center gap-2 max-xl:-ml-1.5 px-1.5 xl:px-3 py-0.5 rounded-xl outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                  className="flex items-center gap-2 max-xl:-ml-1.5 px-1.5 xl:px-3 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                   aria-label="CloseAI"
                 >
                   <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
@@ -2274,10 +2279,11 @@ export function Sidebar({
                   handleNewChatAction();
                 }}
                 className={cn(
-                  "w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-xl hover:bg-secondary text-foreground text-base group cursor-pointer transition-colors duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
-                  isNewChat && "max-xl:bg-secondary",
+                  "ml-0.5 w-[calc(100%-0.125rem)] flex items-center justify-between h-10 px-2.5 rounded-full hover:bg-secondary text-foreground text-base group cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                  isNewChat && "bg-secondary",
                   "max-xl:hidden"
                 )}
+                aria-current={isNewChat ? "page" : undefined}
               >
                 <div className="flex items-center gap-2">
                   <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
@@ -2291,7 +2297,7 @@ export function Sidebar({
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
-                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-xl hover:bg-secondary text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
+                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
                   >
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
@@ -2307,7 +2313,7 @@ export function Sidebar({
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
-                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-xl hover:bg-secondary text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
+                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
                   >
                     <div className="flex items-center gap-2">
                       <Globe className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
@@ -2331,7 +2337,7 @@ export function Sidebar({
                         description: "To continue with Create images",
                       });
                     }}
-                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-xl hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                    className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                   >
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
@@ -2380,7 +2386,7 @@ export function Sidebar({
                           });
                         }}
                         className={cn(
-                          "w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-xl hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                          "w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                           webSearchHoverOpen && "bg-secondary"
                         )}
                       >
@@ -2748,14 +2754,14 @@ export function Sidebar({
                 <div className="w-full space-y-1.5 select-none">
                   {/* Desktop Only: Expanded Help, Plans, Settings, and Callout Card */}
                   <div className="hidden xl:block space-y-1.5">
-                    {/* Expanded Plans */}
+                    {/* Plans */}
                     <Link
                       id="guest-sidebar-pricing-plans"
                       href="/product/plans"
                       target="_blank"
                       rel="noopener noreferrer"
                       tabIndex={!isOpen ? -1 : 0}
-                      className="w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-xl hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-full hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       aria-label="Plans"
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -2767,7 +2773,7 @@ export function Sidebar({
                       <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity duration-150" />
                     </Link>
 
-                    {/* Expanded Help (Middle) */}
+                    {/* Expanded Help */}
                     <DropdownMenu
                       open={guestHelpMenuOpen && !isMobileScreen}
                       onOpenChange={(open) => {
@@ -2780,7 +2786,7 @@ export function Sidebar({
                           type="button"
                           tabIndex={!isOpen ? -1 : 0}
                           className={cn(
-                            "w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-xl hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
+                            "w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-full hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
                             guestHelpMenuOpen && !isMobileScreen && "bg-secondary"
                           )}
                           aria-label="Help"
@@ -2807,7 +2813,7 @@ export function Sidebar({
                       </DropdownMenuContent>
                     </DropdownMenu>
 
-                    {/* Expanded Settings */}
+                    {/* Settings */}
                     <button
                       type="button"
                       tabIndex={!isOpen ? -1 : 0}
@@ -2816,7 +2822,7 @@ export function Sidebar({
                           isMobileScreen ? undefined : "general"
                         )
                       }
-                      className="w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-xl hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-full hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       aria-label="Settings"
                     >
                       <div className="flex items-center gap-2 min-w-0">

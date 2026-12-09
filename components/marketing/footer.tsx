@@ -23,7 +23,11 @@ const socialArrow = <ArrowUpRightIcon size={24} stroke="none" />;
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const footerPickerClass = "w-28 max-w-full justify-center md:w-auto md:min-w-[7rem] max-md:gap-1 max-md:px-2 max-[360px]:px-1 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4";
+const footerPickerClass =
+  "w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4";
+
+const socialLinkClass =
+  "inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground";
 
 export function Footer() {
   const { user } = useAuth();
@@ -162,8 +166,8 @@ export function Footer() {
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     GPT-6.2 Astra
+                   <AnimatedArrowUpRight size={15} />
                   </Link>
-                  <AnimatedArrowUpRight size={15} />
                 </li>
                 <li>
                   <Link
@@ -498,18 +502,19 @@ export function Footer() {
           className="w-full border-b border-border/80"
         />
 
-        <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 md:gap-x-4 text-base text-muted-foreground">
+        <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 max-[360px]:gap-x-0.5 md:gap-x-4 text-base text-muted-foreground">
           <div className="min-w-0 max-w-full justify-self-start">
             <ThemeDropdownMenu className={footerPickerClass} />
           </div>
-          <div className="flex items-center justify-center gap-x-2 max-[360px]:gap-x-1 max-[360px]:[&_svg]:w-4 sm:gap-x-4">
+          <div className="flex items-center justify-center gap-x-1 max-[420px]:gap-x-0 sm:gap-x-4 max-[360px]:[&_svg]:w-4 max-[360px]:[&_svg]:h-4">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              aria-label="LinkedIn"
+              className={socialLinkClass}
             >
-              <LinkedinLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
+              <LinkedinLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>LinkedIn</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -517,9 +522,10 @@ export function Footer() {
               href="https://github.com/ayanali-git"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              aria-label="GitHub"
+              className={socialLinkClass}
             >
-              <GithubLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
+              <GithubLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>GitHub</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -527,9 +533,10 @@ export function Footer() {
               href="https://x.com/ayanali_x"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              aria-label="X"
+              className={socialLinkClass}
             >
-              <XLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
+              <XLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>X</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
@@ -537,7 +544,7 @@ export function Footer() {
               href="https://www.instagram.com/ayanali_ig/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              className="w-10 h-10 text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <InstagramLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
               <span>Instagram</span>
@@ -547,9 +554,10 @@ export function Footer() {
               href="https://linktr.ee/ayanali_tree"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground transition-colors whitespace-nowrap -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+              aria-label="Linktree"
+              className={socialLinkClass}
             >
-              <LinktreeLogoIcon aria-hidden="true" size={20} className="block text-muted-foreground hover:text-foreground" />
+              <LinktreeLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>Linktree</span> */}
               {/* <AnimatedArrowUpRight size={15} /> */}
             </a>
