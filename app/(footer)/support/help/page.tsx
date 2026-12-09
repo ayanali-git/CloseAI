@@ -32,7 +32,7 @@ const FAQS: FAQItem[] = [
     id: 3,
     question: "Can I use generated content for commercial purposes?",
     answer:
-      "Yes. You retain full ownership rights to all text, images, code snippets, and creative content you generate on the platform, subject to our standard Terms of Service. You are welcome to use generated material for client deliverables, published products, advertising campaigns, and enterprise software.",
+      "Yes. You retain full ownership rights to all text, images, code snippets, and creative content you generate on the platform, subject to our standard Terms of Use. You are welcome to use generated material for client deliverables, published products, advertising campaigns, and enterprise software.",
     category: "getting-started",
   },
   {

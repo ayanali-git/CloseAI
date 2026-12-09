@@ -3,14 +3,14 @@
 export default function TermsPage() {
   return (
     <div className="py-12 sm:py-16 w-full min-w-0">
-      <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">Terms of Service</h1>
+      <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">Terms of Use</h1>
       <div className="text-base sm:text-base text-muted-foreground mb-8 sm:mb-12">Last updated: August 23, 2026</div>
 
       <div className="space-y-8 sm:space-y-12 text-base sm:text-lg text-muted-foreground leading-relaxed">
         <section>
           <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">1. Agreement to Terms</h2>
           <p>
-            By accessing or using the services provided by closeAI, you agree to be bound by these Terms of Service. If you disagree with any part of the terms, you may not access the service.
+            By accessing or using the services provided by closeAI, you agree to be bound by these Terms of Use. If you disagree with any part of the terms, you may not access the service.
           </p>
         </section>
 

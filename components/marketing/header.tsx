@@ -889,11 +889,11 @@ export function MarketingHeader() {
             >
               {isSearchOpen ? (
                 <CloseAIIcon
-                  size={50}
+                  size={25}
                   className="w-5 h-5 hover:opacity-90 transition-colors"
                 />
               ) : (
-                <span className="font-medium text-2xl leading-none tracking-tight text-foreground hover:opacity-90 -translate-y-[1px]">
+                <span className="font-medium text-xl leading-none tracking-tight text-foreground hover:opacity-90 -translate-y-[1px]">
                   CloseAI
                 </span>
               )}
@@ -919,7 +919,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("research")
                   )}
                 >
@@ -972,7 +972,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("products")
                   )}
                 >
@@ -1025,7 +1025,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("business")
                   )}
                 >
@@ -1078,7 +1078,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("developers")
                   )}
                 >
@@ -1133,7 +1133,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(false);
                   }}
                   className={cn(
-                    "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
                     getNavButtonColor("company")
                   )}
                 >

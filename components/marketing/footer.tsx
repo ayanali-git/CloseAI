@@ -103,8 +103,8 @@ export function Footer() {
                 href="https://openai.com/codex/"
                 className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
               >
-                <Image src="/codex.svg" alt="codex icon" width={15} height={15} className="shrink-0 dark:invert" />
-                {/* <Image src="/openai.svg" alt="openai icon" width={15} height={15} className="ml-1 shrink-0 dark:invert" /> */}
+                {/* <Image src="/codex.svg" alt="codex icon" width={15} height={15} className="shrink-0 dark:invert" /> */}
+                <Image src="/openai.svg" alt="openai icon" width={15} height={15} className="shrink-0 dark:invert" />
                 Codex
               </a>
               <span className="relative">.</span>

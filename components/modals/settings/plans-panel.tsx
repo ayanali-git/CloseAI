@@ -239,7 +239,7 @@ export function PlansPanel() {
             onClick={handleManage}
             disabled={loading !== null}
             aria-busy={loading === "manage"}
-            className="rounded-full bg-foreground text-sm text-background disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50"
+            className="rounded-full bg-foreground text-sm text-background disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:opacity-60"
           >
             <LoadingButtonLabel loading={loading === "manage"}>Manage plan</LoadingButtonLabel>
           </Button>
@@ -282,7 +282,7 @@ export function PlansPanel() {
                 disabled={!canUpgrade || loading !== null}
                 aria-busy={loading === plan.id}
                 onClick={() => handleUpgrade(plan.id)}
-                className={`h-10 w-full rounded-full text-base disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:opacity-50 ${
+                className={`h-10 w-full rounded-full text-base disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:opacity-60 ${
                   !canUpgrade
                     ? "border-border/80 dark:border-white/10 bg-transparent text-muted-foreground hover:bg-transparent hover:text-muted-foreground"
                     : isPlus

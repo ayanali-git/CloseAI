@@ -1271,7 +1271,7 @@ export default function ActiveChatPage() {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
         {/* Transparent Floating Header - Buttons float cleanly on top, no background bar/patti */}
-        <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
+        <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none">
           {showHeaderButtons && (
             activePreviewFile ? (
             /* PREVIEW HEADER: Filename on left, Download + Close on right */

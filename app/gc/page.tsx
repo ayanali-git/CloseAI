@@ -286,7 +286,7 @@ function GuestChatContent() {
 
           {/* Center Brand Text — properly centered on small screens */}
           <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
-            <span className="bg-background rounded-full h-10 px-4 flex items-center justify-center font-medium text-2xl tracking-tight text-foreground select-none">
+            <span className="bg-background rounded-full h-10 px-4 flex items-center justify-center font-medium text-xl tracking-tight text-foreground select-none">
               <span className="leading-none -translate-y-px supports-[text-box:trim-both_cap_alphabetic]:translate-y-0 [text-box:trim-both_cap_alphabetic]">CloseAI</span>
             </span>
           </div>

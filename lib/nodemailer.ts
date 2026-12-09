@@ -84,15 +84,16 @@ const FOOTER_SOCIAL_LINKS = [
   },
 ] as const;
 
+const FOOTER_ARROW_HTML = `<img src="cid:${ARROW_UP_RIGHT_ICON.cid}" alt="" width="15" height="15" style="display: inline-block; vertical-align: bottom; border: 0; width: 15px; height: 15px;" />`;
+
 function renderSocialLinks(): string {
   return FOOTER_SOCIAL_LINKS.map((link, index) => {
     const marginRight =
       index < FOOTER_SOCIAL_LINKS.length - 1 ? " margin-right: 16px;" : "";
     return `
               <a href="${link.href}" class="footer-link" aria-label="${link.name}" target="_blank" rel="noopener noreferrer" style="color: #71717a; text-decoration: none; display: inline-block; vertical-align: middle;${marginRight}">
-                <img src="cid:${link.cid}" alt="${link.name}" width="20" height="20" style="display: inline-block; vertical-align: middle; border: 0; width: 20px; height: 20px;" />
-                <!-- <span style="margin-left: 4px; text-decoration: underline; vertical-align: middle;">${link.name}</span> -->
-                <!-- <img src="cid:${ARROW_UP_RIGHT_ICON.cid}" alt="" width="15" height="15" style="display: inline-block; vertical-align: middle; margin-left: 2px; border: 0; width: 15px; height: 15px;" /> -->
+                <!-- <img src="cid:${link.cid}" alt="${link.name}" width="20" height="20" style="display: inline-block; vertical-align: middle; border: 0; width: 20px; height: 20px;" /> -->
+                <span style="margin-left: 4px; text-decoration: underline; vertical-align: middle;">${link.name}</span>${FOOTER_ARROW_HTML}
               </a>`;
   }).join("");
 }
@@ -312,9 +313,9 @@ export async function sendContactEmail(payload: ContactEmailPayload) {
             </div>
 
             <div style="margin-bottom: 12px; font-size: 14px; line-height: 1.5;">
-              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: underline;">Terms</a>
+              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
               <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: underline;">Privacy</a>
+              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
             </div>
 
             <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}
@@ -510,9 +511,9 @@ export async function sendFeedbackEmail(payload: FeedbackEmailPayload) {
             </div>
 
             <div style="margin-bottom: 12px; font-size: 14px; line-height: 1.5;">
-              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: underline;">Terms</a>
+              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
               <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: underline;">Privacy</a>
+              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
             </div>
 
             <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}

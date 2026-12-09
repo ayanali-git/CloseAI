@@ -802,7 +802,7 @@ export function Sidebar({
         >
           <div className="flex items-center gap-2">
             <FileText className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
-            <span>Terms of Service</span>
+            <span>Terms of Use</span>
           </div>
           <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
         </Link>
@@ -1630,7 +1630,7 @@ export function Sidebar({
                     >
                       {isAuthenticated && !shouldShowPanelIcon ? (
                         <CloseAIIcon
-                          size={30}
+                          size={25}
                           className="w-5 h-5 hover:opacity-90 transition-colors"
                         />
                       ) : (
@@ -2090,7 +2090,7 @@ export function Sidebar({
                     className="xl:hidden flex items-center gap-2 max-xl:-ml-1.5 px-1.5 py-0.5 rounded-xl outline-none focus:outline-none focus-visible:outline-none"
                     aria-label="CloseAI"
                   >
-                    <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">
+                    <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
                       CloseAI
                     </span>
                   </Link>
@@ -2109,7 +2109,7 @@ export function Sidebar({
                           href="/"
                           className="h-10 px-3 flex items-center text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background group select-none"
                         >
-                          <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">CloseAI</span>
+                          <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">CloseAI</span>
                           {/* <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-data-[state=open]:text-foreground shrink-0 transition-colors" /> */}
                         </Link>
                       </PopoverTrigger>
@@ -2168,7 +2168,7 @@ export function Sidebar({
                   className="flex items-center gap-2 max-xl:-ml-1.5 px-1.5 xl:px-3 py-0.5 rounded-xl outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                   aria-label="CloseAI"
                 >
-                  <span className="font-medium text-2xl tracking-tight text-foreground hover:opacity-90">
+                  <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
                     CloseAI
                   </span>
                 </Link>

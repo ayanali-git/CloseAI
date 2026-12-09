@@ -67,6 +67,7 @@ export function ShareProfileModal({
   const displayUrl = `${productionDomain}/u/@${cleanUsername}`;
 
   const handleCopy = async () => {
+    if (copied) return;
     try {
       await navigator.clipboard.writeText(profileUrl);
       setCopied(true);
@@ -182,12 +183,14 @@ export function ShareProfileModal({
         <button
           type="button"
           onClick={handleCopy}
+          disabled={copied}
           className={cn(
             "group w-full flex items-center justify-between gap-3 px-4 h-10 rounded-2xl border transition-colors cursor-pointer select-none text-left outline-none focus:outline-none",
             "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+            "disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
             isGuest
-              ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-              : "border-border/80 bg-white dark:bg-[#101010] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
+              ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] disabled:hover:bg-transparent dark:disabled:hover:bg-[#303030] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+              : "border-border/80 bg-white dark:bg-[#101010] hover:bg-secondary dark:hover:bg-[#404040] disabled:hover:bg-white dark:disabled:hover:bg-[#101010] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
           )}
           aria-label={ copied ? "Link copied" : "Copy link"}
           title={ copied ? "Link copied" : "Copy link"}
@@ -211,7 +214,7 @@ export function ShareProfileModal({
             type="button"
             onClick={handleShareX}
             className={cn(
-              "h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
+              "group h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
               "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
               isGuest
                 ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -220,7 +223,7 @@ export function ShareProfileModal({
             aria-label="Share on X"
             title="Share on X"
           >
-            <XLogoIcon className="w-5 h-5" />
+            <XLogoIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
 
           {/* LinkedIn */}
@@ -228,7 +231,7 @@ export function ShareProfileModal({
             type="button"
             onClick={handleShareLinkedIn}
             className={cn(
-              "h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
+              "group h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
               "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
               isGuest
                 ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -237,7 +240,7 @@ export function ShareProfileModal({
             aria-label="Share on LinkedIn"
             title="Share on LinkedIn"
           >
-            <LinkedinLogoIcon className="w-5 h-5" />
+            <LinkedinLogoIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
 
           {/* Reddit */}
@@ -245,7 +248,7 @@ export function ShareProfileModal({
             type="button"
             onClick={handleShareReddit}
             className={cn(
-              "h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
+              "group h-10 rounded-2xl border transition-all cursor-pointer outline-none focus:outline-none flex items-center justify-center text-foreground",
               "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
               isGuest
                 ? "border-border/80 dark:border-white/10 dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -254,7 +257,7 @@ export function ShareProfileModal({
             aria-label="Share on Reddit"
             title="Share on Reddit"
           >
-            <RedditLogoIcon className="w-5 h-5" />
+            <RedditLogoIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
           </button>
         </div>
       </div>

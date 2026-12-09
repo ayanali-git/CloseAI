@@ -336,7 +336,7 @@ export function ShareResponseModal({
     responseText.length > 200 ? responseText.slice(0, 200) + "…" : responseText;
 
   const handleCopyLink = async () => {
-    if (isCopyingLink) return;
+    if (isCopyingLink || linkCopied) return;
     if (!activeId || !shareUrl) {
       toast.error("Please start or save a conversation to share");
       return;
@@ -639,11 +639,12 @@ export function ShareResponseModal({
           <button
             type="button"
             onClick={handleCopyLink}
-            className="flex flex-col items-center gap-2 group cursor-pointer focus-visible:outline-none"
+            disabled={linkCopied || isCopyingLink}
+            className="flex flex-col items-center gap-2 group cursor-pointer focus-visible:outline-none disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:opacity-60"
             aria-label={linkCopied ? "Link copied" : "Copy link"}
             title={linkCopied ? "Link copied" : "Copy link"}
           >
-            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60", shareButtonRing)}>
+            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center", !(linkCopied || isCopyingLink) && "hover:opacity-90 active:opacity-60", shareButtonRing)}>
               {linkCopied ? (
                 <CheckIcon className="w-6 h-6" />
               ) : (

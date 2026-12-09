@@ -241,6 +241,7 @@ const CodeBlock = React.memo(
   const headerRef = useRef<HTMLDivElement>(null);
 
   const handleCopy = () => {
+    if (copied) return;
     navigator.clipboard.writeText(cleanCode);
     setCopied(true);
     setTooltipOpen(true);
@@ -332,10 +333,12 @@ const CodeBlock = React.memo(
         <div
           ref={headerRef}
           className={cn(
+            "flex items-center justify-between px-4 pt-2 text-xs font-sans text-foreground select-none",
             isGuest
-              ? "flex items-center justify-between px-4 h-10 text-xs font-sans text-foreground select-none bg-transparent rounded-t-[25px] sm:rounded-t-3xl"
+              ? "bg-transparent rounded-t-[25px] sm:rounded-t-3xl"
               : cn(
-                  "sticky top-0 z-10 flex items-center justify-between px-4 h-10 text-xs font-sans text-foreground select-none border-b border-transparent",
+                  "sticky top-0 z-10 border-b border-transparent",
+                  headerState !== "top" && "pb-2",
                   headerState === "stuck"
                     ? "bg-bubble rounded-b-[25px] sm:rounded-b-3xl border-bubble"
                     : headerState === "bottom"
@@ -360,8 +363,10 @@ const CodeBlock = React.memo(
               <button
                 type="button"
                 onClick={handleCopy}
-                className={cn("inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer",
-                  isGuest ? "dark:hover:bg-[#404040]" : "dark:hover:bg-[#202020]"
+                disabled={copied}
+                className={cn(
+                  "inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent",
+                  isGuest ? "dark:hover:bg-[#404040] dark:disabled:hover:bg-transparent" : "dark:hover:bg-[#202020] dark:disabled:hover:bg-transparent"
                 )}
                 aria-label={copied ? "Copied" : "Copy"}
               >
@@ -883,6 +888,7 @@ export function MessageList({
   // Auto-scroll is handled by the parent scroll container in app/c/[id]/page.tsx
 
   const copyToClipboard = (text: string, id: string) => {
+    if (copiedId === id) return;
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     toast.success("Copied to clipboard");
@@ -1067,7 +1073,8 @@ export function MessageList({
                           <button
                             type="button"
                             onClick={() => copyToClipboard(msg.content, msgId)}
-                            className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                            disabled={isCopied}
+                            className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                             aria-label="Copy message"
                           >
                             {isCopied ? (
@@ -1269,7 +1276,8 @@ export function MessageList({
                         <button
                           type="button"
                           onClick={() => copyToClipboard(msg.content, msgId)}
-                          className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                          disabled={isCopied}
+                          className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                           aria-label="Copy response"
                         >
                           {isCopied ? (
@@ -1812,7 +1820,8 @@ export function MessageList({
                       onClick={() =>
                         copyToClipboard(pendingMessage.content, "pending-msg")
                       }
-                      className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      disabled={copiedId === "pending-msg"}
+                      className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                       aria-label="Copy message"
                     >
                       {copiedId === "pending-msg" ? (
