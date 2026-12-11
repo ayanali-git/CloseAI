@@ -424,7 +424,7 @@ export function LangDropdownMenu({
                         ? "text-foreground cursor-pointer hover:opacity-90"
                         : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
-                    aria-label={search ? "Clear search" : "Search"}
+                    aria-label={search ? "Clear search" : "Search languages"}
                   >
                     <AnimatedSearchClose
                       isOpen={Boolean(search.trim())}

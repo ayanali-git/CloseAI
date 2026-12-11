@@ -288,7 +288,7 @@ export function ThemeDropdownMenu({ className }: { className?: string }) {
                         ? "text-foreground cursor-pointer hover:opacity-90"
                         : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
-                    aria-label={search ? "Clear search" : "Search"}
+                    aria-label={search ? "Clear search" : "Search themes"}
                   >
                     <AnimatedSearchClose
                       isOpen={Boolean(search.trim())}

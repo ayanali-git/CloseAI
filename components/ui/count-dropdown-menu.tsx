@@ -240,7 +240,7 @@ export function CountDropdownMenu({
                         ? "text-foreground cursor-pointer hover:opacity-90"
                         : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
                     )}
-                    aria-label={search ? "Clear search" : "Search"}
+                    aria-label={search ? "Clear search" : "Search countries"}
                   >
                     <AnimatedSearchClose
                       isOpen={Boolean(search.trim())}

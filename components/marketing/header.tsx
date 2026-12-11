@@ -3,11 +3,11 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUp, ArrowLeft, Search, X, ChevronLeft } from "lucide-react";
+import { ArrowUp, ArrowLeft, X, ChevronLeft } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { CloseAIIcon } from "@/components/brand/logo";
 import {
-  AnimatedArrow,
+  AnimatedSearchClose,
   AnimatedChevron,
   AnimatedPanelToggle,
   AnimatedComingSoonText,
@@ -483,6 +483,7 @@ export function MarketingHeader() {
   const [mounted, setMounted] = useState(false);
   const [activeMenu, setActiveMenu] = useState<MegaMenuCategory>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [search, setSearch] = React.useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
@@ -1204,7 +1205,7 @@ export function MarketingHeader() {
                 className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
-                <Search className="w-5 h-5" />
+                <AnimatedSearchClose isOpen={Boolean(search.trim())} size={20} />
               </button>
             </nav>
             )}
@@ -1352,7 +1353,7 @@ export function MarketingHeader() {
                   className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={isSearchOpen ? "Close search" : "Open search"}
                 >
-                  <Search className="w-5 h-5" />
+                  <AnimatedSearchClose isOpen={Boolean(search.trim())} size={20} />
                 </button>
                 <button
                   onClick={() => {
@@ -1415,29 +1416,23 @@ export function MarketingHeader() {
                         : "max-w-[460px]"
                     )}
                   >
-                    {searchQuery ? (
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => {
-                          setSearchQuery("");
-                          searchInputRef.current?.focus();
-                        }}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground cursor-pointer hover:opacity-90"
-                        aria-label="Clear search"
-                      >
-                        <X size={20} />
-                      </button>
-                    ) : (
-                      <Search
-                        aria-hidden="true"
-                        size={20}
-                        className={cn(
-                          "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground",
-                          isCompactSearch && "hidden group-focus-within:block"
-                        )}
-                      />
-                    )}
+                    <button
+                      type="button"
+                      disabled={!searchQuery}
+                      aria-hidden={!searchQuery}
+                      aria-label="Clear search"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setSearchQuery("");
+                        searchInputRef.current?.focus();
+                      }}
+                      className={cn(
+                        "absolute left-4 top-1/2 flex -translate-y-1/2 items-center text-foreground hover:opacity-90 disabled:pointer-events-none disabled:text-muted-foreground group-focus-within:disabled:text-foreground",
+                        isCompactSearch && !searchQuery && "invisible group-focus-within:visible"
+                      )}
+                    >
+                      <AnimatedSearchClose isOpen={Boolean(searchQuery)} size={20} />
+                    </button>
                     <input
                       ref={searchInputRef}
                       type="text"
@@ -1447,11 +1442,11 @@ export function MarketingHeader() {
                       aria-label="Search CloseAI"
                       className={cn(
                         "block w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
-                        hasSubmittedSearch ? "h-10" : "py-4",
+                        hasSubmittedSearch ? "h-10" : "py-2.5",
                         isCompactSearch
                           ? "px-4 text-center focus:pl-10 focus:text-left"
                           : "pl-10",
-                        searchQuery.trim() ? "pr-10" : "pr-4"
+                        searchQuery.trim() ? "pr-10" : "pr-2.5",
                       )}
                     />
                     {searchQuery.trim().length > 0 && (
@@ -1459,10 +1454,10 @@ export function MarketingHeader() {
                         type="submit"
                         onMouseDown={(e) => e.preventDefault()}
                         className={cn(
-                          "absolute top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
+                          "absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
                           hasSubmittedSearch
-                            ? "right-1.5 w-8 h-8"
-                            : "right-2.5 w-10 h-10"
+                            ? "w-8 h-8"
+                            : "w-10 h-10"
                         )}
                         aria-label="Submit search"
                       >
