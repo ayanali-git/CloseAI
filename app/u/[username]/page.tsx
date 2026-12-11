@@ -181,7 +181,7 @@ export default function UserProfilePage() {
                     <button
                       type="button"
                       onClick={() => toggleSidebar()}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
                       aria-label="Open sidebar"
                     >
                       <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -208,7 +208,7 @@ export default function UserProfilePage() {
                         }
                         router.push("/c");
                       }}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
                       aria-label="New Chat"
                     >
                       <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -244,7 +244,7 @@ export default function UserProfilePage() {
                           setShareModalOpen(true);
                         }, 300);
                       }}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none shrink-0"
+                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none shrink-0"
                       aria-label="Share your profile"
                     >
                       {isSharing ? (
@@ -270,7 +270,7 @@ export default function UserProfilePage() {
                     <button
                       type="button"
                       onClick={() => setEditDrawerOpen(true)}
-                      className="group h-10 w-10 gap-2 rounded-full bg-background hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                      className="group h-10 w-10 gap-2 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
                       aria-label="Edit profile"
                     >
                       <Pencil className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />

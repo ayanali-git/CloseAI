@@ -671,7 +671,7 @@ export default function CompanyBrandGuidelinesPage() {
                 CloseAI
               </span>
             </div>
-            <div className="w-px sm:w-[1.5px] h-6 sm:h-8 md:h-9 bg-foreground/40 shrink-0" />
+            <div className="w-px sm:w-[1.5px] h-6 sm:h-8 md:h-10 bg-foreground/40 shrink-0" />
             <span className="text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-foreground shrink-0">
               Partner Brand
             </span>

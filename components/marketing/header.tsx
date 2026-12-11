@@ -4,12 +4,11 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUp, ArrowLeft, Search, X, ChevronLeft } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { CloseAIIcon } from "@/components/brand/logo";
 import {
   AnimatedArrow,
   AnimatedChevron,
-  AnimatedSearchClose,
   AnimatedPanelToggle,
   AnimatedComingSoonText,
   AnimatedArrowUpRight,
@@ -18,7 +17,6 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { LogoutModal } from "@/components/modals/log-out-modal";
 import { cn } from "@/lib/utils";
-import { EASE_DRAWER } from "@/lib/ease";
 import { openSettings } from "@/lib/settings-hash";
 import { posts, coverUrl, displayDate } from "@/app/(footer)/company/blogs/posts";
 import { ta } from "zod/v4/locales";
@@ -487,7 +485,6 @@ export function MarketingHeader() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileSubMenu, setMobileSubMenu] = useState<MegaMenuCategory>(null);
@@ -626,7 +623,6 @@ export function MarketingHeader() {
     setIsSearchOpen(false);
     setSearchQuery("");
     setSubmittedQuery("");
-    setIsSearchFocused(false);
     setShowSearchScrollTop(false);
   };
 
@@ -635,7 +631,6 @@ export function MarketingHeader() {
     if (!trimmed) return;
     setSubmittedQuery(trimmed);
     setSearchQuery("");
-    setIsSearchFocused(false);
     setShowSearchScrollTop(false);
     searchInputRef.current?.blur();
     if (searchScrollRef.current) {
@@ -818,8 +813,7 @@ export function MarketingHeader() {
   };
 
   const hasSubmittedSearch = submittedQuery.trim().length > 0;
-  const isCompactSearchExpanded =
-    !hasSubmittedSearch || isSearchFocused || searchQuery.length > 0;
+  const isCompactSearch = hasSubmittedSearch && !searchQuery;
 
   return (
     <>
@@ -889,7 +883,7 @@ export function MarketingHeader() {
             >
               {isSearchOpen ? (
                 <CloseAIIcon
-                  size={25}
+                  size={30}
                   className="w-5 h-5 hover:opacity-90 transition-colors"
                 />
               ) : (
@@ -1308,7 +1302,7 @@ export function MarketingHeader() {
                           <span>Log in</span>
                           <AnimatedChevron
                             open={loginDropdownOpen}
-                            size={25}
+                            size={20}
                           />
                         </button>
       
@@ -1370,7 +1364,7 @@ export function MarketingHeader() {
                   className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
                 >
-                  <AnimatedPanelToggle open={mobileNavOpen} size={25} />
+                  <AnimatedPanelToggle open={mobileNavOpen} size={20} />
                 </button>
               </div>
             </>
@@ -1404,7 +1398,6 @@ export function MarketingHeader() {
               </div>
 
               <div className="relative flex-1 w-full max-w-[1500px] mx-auto px-6 sm:px-8 flex flex-col">
-                {/* Search Bar Wrapper (Initial center-upper -> transitions up on submit) */}
                 <div
                   className={cn(
                     "w-full flex flex-col items-center",
@@ -1413,85 +1406,70 @@ export function MarketingHeader() {
                       : "pt-10 sm:pt-16 pb-10"
                   )}
                 >
-                  <motion.form
-                    layout={!shouldReduceMotion ? "position" : false}
-                    transition={{ duration: 0.35, ease: EASE_DRAWER }}
+                  <form
                     onSubmit={handleSearchSubmit}
-                    className="w-full flex justify-center"
+                    className={cn(
+                      "group relative w-full",
+                      isCompactSearch
+                        ? "max-w-[230px] sm:max-w-[250px] focus-within:max-w-[460px]"
+                        : "max-w-[460px]"
+                    )}
                   >
-                    <div
-                      className={cn(
-                        "relative w-full mx-auto group transition-[max-width] duration-300 ease-out",
-                        hasSubmittedSearch
-                          ? isCompactSearchExpanded
-                            ? "max-w-[460px]"
-                            : "max-w-[230px] sm:max-w-[250px]"
-                          : "max-w-[460px]"
-                      )}
-                    >
-                      {isCompactSearchExpanded && (
-                        <button
-                          type="button"
-                          onMouseDown={(e) => {
-                            if (searchQuery) e.preventDefault();
-                          }}
-                          disabled={!searchQuery}
-                          onClick={() => setSearchQuery("")}
-                          className={cn(
-                            "absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors z-10",
-                            searchQuery
-                              ? "text-foreground cursor-pointer hover:opacity-90"
-                              : "text-muted-foreground group-focus-within:text-foreground pointer-events-none"
-                          )}
-                          aria-label={searchQuery ? "Clear search" : "Search"}
-                        >
-                          <AnimatedSearchClose
-                            isOpen={Boolean(searchQuery.trim())}
-                            size={25}
-                          />
-                        </button>
-                      )}
-                      <input
-                        ref={searchInputRef}
-                        type="text"
-                        value={searchQuery}
-                        onFocus={() => setIsSearchFocused(true)}
-                        onBlur={() => setIsSearchFocused(false)}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search CloseAI"
-                        aria-label="Search CloseAI"
+                    {searchQuery ? (
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => {
+                          setSearchQuery("");
+                          searchInputRef.current?.focus();
+                        }}
+                        className="absolute left-4 top-1/2 -translate-y-1/2 text-foreground cursor-pointer hover:opacity-90"
+                        aria-label="Clear search"
+                      >
+                        <X size={20} />
+                      </button>
+                    ) : (
+                      <Search
+                        aria-hidden="true"
+                        size={20}
                         className={cn(
-                          "w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none focus:outline-none text-foreground placeholder:text-muted-foreground transition-all cursor-text select-text",
-                          hasSubmittedSearch
-                            ? isCompactSearchExpanded
-                              ? cn(
-                                  "pl-12 py-2 sm:py-2.5",
-                                  searchQuery.trim().length > 0 ? "pr-12" : "pr-4"
-                                )
-                              : "px-4 h-10 sm:py-2.5 text-center"
-                            : cn(
-                                "pl-12 py-3.5 sm:py-4",
-                                searchQuery.trim().length > 0 ? "pr-12" : "pr-4"
-                              )
+                          "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-foreground",
+                          isCompactSearch && "hidden group-focus-within:block"
                         )}
                       />
-                      {isCompactSearchExpanded && searchQuery.trim().length > 0 && (
-                        <button
-                          type="submit"
-                          onMouseDown={(e) => e.preventDefault()}
-                          className={cn(
-                            "absolute top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
-                            hasSubmittedSearch
-                              ? "right-1.5 w-8 h-8"
-                              : "right-2.5 w-9 h-9"
-                          )}
-                          aria-label="Submit search"
-                        >
-                          <ArrowUp className="w-5 h-5 stroke-[2.25]" />
-                        </button>
+                    )}
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search CloseAI"
+                      aria-label="Search CloseAI"
+                      className={cn(
+                        "block w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
+                        hasSubmittedSearch ? "h-10" : "py-4",
+                        isCompactSearch
+                          ? "px-4 text-center focus:pl-10 focus:text-left"
+                          : "pl-10",
+                        searchQuery.trim() ? "pr-10" : "pr-4"
                       )}
-                    </div>
-                  </motion.form>
+                    />
+                    {searchQuery.trim().length > 0 && (
+                      <button
+                        type="submit"
+                        onMouseDown={(e) => e.preventDefault()}
+                        className={cn(
+                          "absolute top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
+                          hasSubmittedSearch
+                            ? "right-1.5 w-8 h-8"
+                            : "right-2.5 w-10 h-10"
+                        )}
+                        aria-label="Submit search"
+                      >
+                        <ArrowUp className="w-5 h-5 stroke-[2.25]" />
+                      </button>
+                    )}
+                  </form>
 
                   {/* Suggested searches (Shown ONLY in initial state before submitting) */}
                   {!hasSubmittedSearch && (
@@ -1517,13 +1495,7 @@ export function MarketingHeader() {
 
                 {/* Results or No-Results Section (Shown ONLY when submitted) */}
                 {hasSubmittedSearch && (
-                  <motion.div
-                    key={submittedQuery}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.28, ease: EASE_DRAWER }}
-                    className="flex-1"
-                  >
+                  <div className="flex-1">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
                       <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
 
@@ -1632,7 +1604,7 @@ export function MarketingHeader() {
                         </>
                       )}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
               </div>
 

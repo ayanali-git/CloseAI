@@ -1621,7 +1621,7 @@ export function Sidebar({
                       onBlur={() => setIsLogoHovered(false)}
                       style={{ cursor: isAuthenticated ? "ew-resize" : "pointer" }}
                       className={cn(
-                        "group w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
+                        "group w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-secondary border border-border/80 dark:border-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
                         isAuthenticated
                           ? "!cursor-ew-resize [&_*]:!cursor-ew-resize"
                           : "cursor-pointer [&_*]:cursor-pointer"
@@ -1630,7 +1630,7 @@ export function Sidebar({
                     >
                       {isAuthenticated && !shouldShowPanelIcon ? (
                         <CloseAIIcon
-                          size={25}
+                          size={30}
                           className="w-5 h-5 hover:opacity-90 transition-colors"
                         />
                       ) : (
@@ -2192,7 +2192,7 @@ export function Sidebar({
                       variant="ghost"
                       size="icon"
                       aria-label="Search anything"
-                      className="hidden xl:inline-flex w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                      className="hidden xl:inline-flex w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary border border-border/80 dark:border-none cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       onClick={handleOpenSearchModal}
                     >
                       <Search className="w-5 h-5" />
@@ -2232,7 +2232,7 @@ export function Sidebar({
                       size="icon"
                       aria-label="Close sidebar"
                       className={cn(
-                        "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
+                        "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary border border-border/80 dark:border-none cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                         isGuestMode && "hidden xl:inline-flex"
                       )}
                       onClick={(e) => {
@@ -2716,7 +2716,7 @@ export function Sidebar({
                         <button
                           type="button"
                           onClick={handleOpenSearchModal}
-                          className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
+                          className="w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0"
                           aria-label="Search anything"
                         >
                           <Search className="w-5 h-5 shrink-0" />
@@ -2727,7 +2727,7 @@ export function Sidebar({
                           <button
                             type="button"
                             className={cn(
-                              "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0",
+                              "w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none shrink-0",
                               mobileAccountMenuOpen && "bg-secondary text-foreground"
                             )}
                             aria-label="Account menu"
