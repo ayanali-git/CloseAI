@@ -293,8 +293,8 @@ export default function LandingPage() {
                   className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
-                    src="/assets/images/gpt-6.2.png"
-                    alt="Introducing GPT-6.2 Astra and Sol"
+                    src="/assets/images/gpt-6.3.png"
+                    alt="Introducing GPT-6.3 Astra"
                     fill
                     className="object-cover"
                     priority
@@ -309,14 +309,14 @@ export default function LandingPage() {
                       getCardColor(hoveredSpotlight, 0)
                     )}
                   >
-                    Introducing GPT-6.2 Astra and Sol
+                    Introducing GPT-6.3 Astra
                   </h2>
                   <div className="flex items-center gap-2 text-sm xl:text-base text-muted-foreground">
                     <span className="font-medium text-foreground">
                       Product
                     </span>
                     <span>·</span>
-                    <span>Nov 17, 2026</span>
+                    <span>Dec 11, 2026</span>
                   </div>
                 </div>
               </Link>

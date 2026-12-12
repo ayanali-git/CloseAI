@@ -165,6 +165,17 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
+                    <span>GPT-6.3 Astra</span>
+                    <AnimatedArrowUpRight size={15} />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/research/overview"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
                     GPT-6.2 Astra
                    <AnimatedArrowUpRight size={15} />
                   </Link>
@@ -188,9 +199,12 @@ export function Footer() {
                 <li>
                   <Link
                     href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     GPT-6 Astra
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>

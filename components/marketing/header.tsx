@@ -51,6 +51,24 @@ const SUGGESTED_SEARCHES = [
 
 const SITE_SEARCH_INDEX: SiteSearchItem[] = [
   {
+    id: "res-63",
+    category: "Research",
+    title: "GPT-6.3 Astra: The Next Generation of AI",
+    description:
+      "Introducing GPT-6.3 Astra, the latest advancement in AI technology with enhanced reasoning capabilities and real-time multimodal processing.",
+    url: "/research/overview",
+    date: "Dec 11, 2026",
+    image: "/assets/images/gpt-6.3.png",
+    keywords: [
+      "6.3",
+      "GPT-6.3",
+      "astra",
+      "reasoning",
+      "multimodal",
+      "inference",
+    ],
+  },
+  {
     id: "res-62",
     category: "Research",
     title: "GPT-6.2 Astra: The Next Generation of AI",
@@ -1734,6 +1752,18 @@ export function MarketingHeader() {
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
+                          GPT-6.3 Astra
+                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/research/overview"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setActiveMenu(null)}
+                          className="text-foreground transition-colors"
+                        >
                           GPT-6.2 Astra
                           <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
@@ -1759,10 +1789,13 @@ export function MarketingHeader() {
                       <li>
                         <Link
                           href="/research/overview"
+                          target="_blank"
+                          rel="noopener noreferrer"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
                           GPT-6 Astra
+                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                     </ul>
@@ -2307,6 +2340,13 @@ export function MarketingHeader() {
                         <div className="space-y-2.5">
                           {[
                             {
+                              label: "GPT-6.3 Astra",
+                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
+                              href: "/research/overview",
+                              target: "_blank",
+                              rel: "noopener noreferrer",
+                            },
+                            {
                               label: "GPT-6.2 Astra",
                               icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
@@ -2319,11 +2359,14 @@ export function MarketingHeader() {
                             },
                             { 
                               label: "GPT-6.1 Terra",
-                              href: "/research/overview"
+                              href: "/research/overview",
                             },
                             { 
                               label: "GPT-6 Astra",
-                              href: "/research/overview"
+                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
+                              href: "/research/overview",
+                              target: "_blank",
+                              rel: "noopener noreferrer",
                            },
                           ].map((adv, i) => (
                             <Link
