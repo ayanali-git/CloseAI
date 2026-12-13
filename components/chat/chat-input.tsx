@@ -317,7 +317,6 @@ export function ChatInput({
   const [plusMenuLayout, setPlusMenuLayout] = useState<{
     width: number;
     maxHeight: number;
-    side: "top" | "bottom";
     sideOffset: number;
     alignOffset: number;
   }>();
@@ -636,28 +635,25 @@ export function ChatInput({
 
     const pillRect = pillRef.current.getBoundingClientRect();
     const buttonRect = plusButtonRef.current.getBoundingClientRect();
-    const isSmallScreen = window.innerWidth < 640;
-    const viewport = window.visualViewport;
-    const viewportTop = viewport?.offsetTop ?? 0;
+    const viewportTop = window.visualViewport?.offsetTop ?? 0;
     const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
     const gap = 10;
-    const spaceAbove = pillRect.top - Math.max(viewportTop, headerBottom) - 2 * gap;
-    const spaceBelow = viewportTop + (viewport?.height ?? window.innerHeight) - pillRect.bottom - 2 * gap;
-    const opensBelow = spaceBelow > spaceAbove || (!isSmallScreen && isWelcomePage && spaceBelow >= 100);
-    const distanceToPillEdge = opensBelow
-      ? pillRect.bottom - buttonRect.bottom
-      : buttonRect.top - pillRect.top;
+    const topBoundary = Math.max(viewportTop, headerBottom) + gap;
+    // A tall draft can leave less than one padded menu row above the composer.
+    const minMenuHeight = 56;
+    const anchorTop = pillRect.top - gap - topBoundary >= minMenuHeight
+      ? pillRect.top
+      : buttonRect.top;
 
     setPlusMenuLayout({
       width: pillRect.width,
-      maxHeight: Math.max(0, opensBelow ? spaceBelow : spaceAbove),
-      side: opensBelow ? "bottom" : "top",
-      sideOffset: distanceToPillEdge + gap,
+      maxHeight: Math.max(0, anchorTop - gap - topBoundary),
+      sideOffset: buttonRect.top - anchorTop + gap,
       alignOffset: getComputedStyle(pillRef.current).direction === "rtl"
         ? buttonRect.right - pillRect.right
         : pillRect.left - buttonRect.left,
     });
-  }, [isWelcomePage]);
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     if (!plusMenuOpen) return;
@@ -927,7 +923,7 @@ export function ChatInput({
         onCloseAutoFocus={(e) => {
           e.preventDefault();
         }}
-        side={plusMenuLayout?.side ?? "top"}
+        side="top"
         align="start"
         sideOffset={plusMenuLayout?.sideOffset ?? 8}
         alignOffset={plusMenuLayout?.alignOffset ?? 0}

@@ -18,7 +18,7 @@ export const posts = [
   {
     slug: "commitment-to-ai-safety-guidelines",
     title: "Commitment to AI Safety Guidelines",
-    category: "Trust and Transparency",
+    category: "Transparencies",
     date: "2026-08-02",
     intro: "An update on our ongoing efforts to establish robust safety guidelines and benchmarks for future AI models.",
     body: "A helpful benchmark starts with a concrete expectation. For a question with missing context, the desired behavior might be a clarifying question. Comparing responses against that expectation helps reviewers distinguish a careful answer from a confident guess.",
@@ -66,7 +66,7 @@ export const posts = [
   {
     slug: "what-to-crop-before-sharing-a-screenshot",
     title: "What to crop before sharing a screenshot",
-    category: "Terms and Policies",
+    category: "Policies",
     date: "2026-06-25",
     intro: "A screenshot of one error can capture an entire workspace.",
     body: "Start with the smallest rectangle that still shows the problem. Keep the error message and the control that triggered it in the frame. Before sending, open the cropped image and check the remaining tabs, account names, and notifications for details you meant to keep private.",
@@ -122,7 +122,7 @@ export const posts = [
   {
     slug: "building-an-example-without-personal-data",
     title: "Building an example without personal data",
-    category: "Terms and Policies",
+    category: "Policies",
     date: "2026-06-12",
     intro: "A useful support example can fit in just a few invented rows.",
     body: "If a table sorts incorrectly, build a smaller table with made-up names and the same date formats. Try the sort again. Once it shows the same behavior, share the little table and the sort steps without including the original records.",
@@ -138,7 +138,7 @@ export const posts = [
   {
     slug: "choosing-examples-for-an-evaluation",
     title: "Choosing examples for an evaluation",
-    category: "Trust and Transparency",
+    category: "Transparencies",
     date: "2026-06-10",
     intro: "The examples in an evaluation shape what a good score tells you.",
     body: "For a summarization task, include a note with two conflicting dates. Decide beforehand that a good summary should mention the conflict. Save that expectation alongside the note so reviewers can judge the answer against the same criterion.",
@@ -194,7 +194,7 @@ export const posts = [
   {
     slug: "checking-the-margins-of-a-shared-document",
     title: "Checking the margins of a shared document",
-    category: "Terms and Policies",
+    category: "Policies",
     date: "2026-06-03",
     intro: "Information outside the main text is easy to overlook when preparing a document for sharing.",
     body: "Review the headers, footers, comments, and suggested edits in the version you plan to send. Open the exported copy and look through it from the recipient’s point of view. A clean main paragraph can still sit under a header with a private project name.",

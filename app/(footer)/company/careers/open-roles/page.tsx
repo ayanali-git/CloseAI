@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { withSearchSelections } from '@/lib/url';
-import { Check } from 'lucide-react';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import {
   AnimatedArrowUpRight,
   AnimatedChevronDown,
@@ -49,12 +49,14 @@ function RoleFilter({ name, options, value, align }: {
   align: 'start' | 'end';
 }) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
 
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         asChild
+        ref={triggerRef}
         // Wait for the completed click or tap, as the Blogs popovers do.
         onPointerDown={event => {
           if (event.button === 0 && !event.ctrlKey) event.preventDefault();
@@ -65,14 +67,20 @@ function RoleFilter({ name, options, value, align }: {
       >
         <button
           type="button"
-          className="group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors hover:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-background px-3 text-sm text-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary dark:border-white/10 sm:gap-2.5 sm:px-4 sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <span className="truncate">{value}</span>
-          <AnimatedChevronDown open={open} disableHover size={20} className="shrink-0 text-muted-foreground group-hover:text-foreground" />
+          <ChevronsUpDown size={20} className="shrink-0 text-muted-foreground group-hover:text-foreground" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         aria-label={`Filter by ${name}`}
+        onInteractOutside={event => {
+          // The trigger's click handles its own toggle after pointerdown.
+          if (event.target instanceof Node && triggerRef.current?.contains(event.target)) {
+            event.preventDefault();
+          }
+        }}
         align={align}
         sideOffset={8}
         collisionPadding={12}

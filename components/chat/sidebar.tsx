@@ -46,6 +46,7 @@ import {
   X,
   CreditCard,
   Database,
+  ChevronsUpDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -989,7 +990,7 @@ export function Sidebar({
           <div className={cn("h-[1px] bg-neutral-200 my-1", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
           <DropdownMenuItem
             onClick={handleOpenReportBug}
-            className="group flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none w-full text-left cursor-pointer"
+            className="group flex items-center justify-between px-3 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none w-full text-left cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Bug className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
@@ -1283,7 +1284,7 @@ export function Sidebar({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleOpenReportBug}
-                className="group flex items-center justify-between px-2 py-2 cursor-pointer rounded-xl text-base text-foreground"
+                className="group flex items-center justify-between px-3 py-2 cursor-pointer rounded-xl text-base text-foreground"
               >
                 <div className="flex items-center gap-2">
                   <Bug className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
@@ -1405,7 +1406,7 @@ export function Sidebar({
               setMobileGuestSettingsMenuOpen(false);
               handleOpenReportBug();
             }}
-            className="group flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] transition-colors outline-none focus:outline-none focus-visible:outline-none w-full text-left cursor-pointer"
+            className="group flex items-center justify-between px-3 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] transition-colors outline-none focus:outline-none focus-visible:outline-none w-full text-left cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Bug className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
@@ -2797,7 +2798,7 @@ export function Sidebar({
                               Help
                             </span>
                           </div>
-                          <ChevronRight className={cn(
+                          <ChevronsUpDown className={cn(
                             "w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-all duration-150",
                             guestHelpMenuOpen && !isMobileScreen ? "opacity-100" : "opacity-100 xl:opacity-0 xl:group-hover:opacity-100"
                           )} />

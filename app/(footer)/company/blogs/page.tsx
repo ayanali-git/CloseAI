@@ -14,23 +14,30 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import { posts, displayDate, coverUrl, topics, years, toCategorySlug, categoryFromSlug } from './posts';
+import { ChevronsUpDown } from 'lucide-react';
 
 const categories = ['All', ...topics];
 const filterGroups = { Topic: topics, Year: years };
 type Filters = Record<keyof typeof filterGroups, string[]>;
+const defaultFilterLabels: Record<keyof Filters, string> = {
+  Topic: 'All topics',
+  Year: 'All years',
+};
+const sortOptions = [
+  { value: 'all', label: 'All sorts' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+] as const;
+type SortOption = (typeof sortOptions)[number]['value'];
+const triggerButtonClassName =
+  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary dark:border-none dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:[[data-marketing-guest=true]_&]:data-[state=open]:bg-[#404040] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4';
+const optionLabelClassName =
+  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
+const checkboxClassName =
+  'shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none';
 type Post = (typeof posts)[number];
 
-const focusRingClass =
-  'outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-const triggerClass = `group flex h-10 w-full min-w-0 items-center justify-between gap-1 rounded-full border border-border/80 bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none sm:gap-2.5 sm:px-4 ${focusRingClass}`;
-const panelClass = 'z-30 select-none rounded-xl !border !border-border/80 !bg-background backdrop-blur-none dark:!border-white/10';
 const pageSize = 9;
-const checkboxClass =
-  'shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none';
-const radioClass =
-  'shrink-0 border-muted-foreground bg-background text-foreground transition-[border-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-background data-[state=checked]:text-foreground motion-reduce:transition-none';
-const optionClass =
-  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -131,8 +138,7 @@ function BlogPostView({ post }: { post: Post }) {
                 key={topic}
                 href={`/company/blogs/${toCategorySlug(topic)}`}
                 className={cn(
-                  'inline-flex items-center rounded-full px-3.5 py-1.5 text-md font-normal text-muted-foreground transition-colors hover:bg-secondary',
-                  focusRingClass,
+                  'inline-flex items-center rounded-full px-3.5 py-1.5 text-md font-normal text-muted-foreground transition-colors hover:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                   isGuest
                     ? 'dark:bg-[#303030] dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:focus-visible:ring-offset-[#303030]'
                     : 'dark:bg-[#101010] dark:hover:bg-[#202020] dark:active:bg-[#202020] dark:focus-visible:ring-offset-[#101010]'
@@ -168,7 +174,12 @@ function BlogsIndexView({
   };
   const [draft, setDraft] = useState<Filters>(filters);
   const [filterOpen, setFilterOpen] = useState(false);
-  const sort = searchParams.sort === 'oldest' ? 'oldest' : 'newest';
+  const sort: SortOption =
+    searchParams.sort === 'newest'
+      ? 'newest'
+      : searchParams.sort === 'oldest'
+        ? 'oldest'
+        : 'all';
   const [sortOpen, setSortOpen] = useState(false);
   const openedByPointer = useRef(false);
   const categoryRow = useRef<HTMLDivElement>(null);
@@ -233,8 +244,8 @@ function BlogsIndexView({
   function categoryHref(item: string) {
     const queryParams = new URLSearchParams();
     if (filters.Year.length) queryParams.set('year', filters.Year.join(','));
-    if (searchParams.sort === 'oldest' || searchParams.sort === 'newest') {
-      queryParams.set('sort', String(searchParams.sort));
+    if (sort === 'oldest' || sort === 'newest') {
+      queryParams.set('sort', sort);
     }
     const query = queryParams.toString();
     const base = item === 'All' ? '/company/blogs' : `/company/blogs/${toCategorySlug(item)}`;
@@ -248,6 +259,9 @@ function BlogsIndexView({
   }
 
   const popoverWidthStyle = controlsWidth ? { width: controlsWidth } : undefined;
+  const selectedFilters = [...filters.Topic, ...filters.Year];
+  const filterTriggerLabel = selectedFilters.length ? selectedFilters.join(', ') : 'All filters';
+  const sortTriggerLabel = sortOptions.find(option => option.value === sort)?.label ?? 'All sorts';
 
   const matching = posts
     .filter(
@@ -256,7 +270,11 @@ function BlogsIndexView({
         (!filters.Topic.length || filters.Topic.includes(post.category)) &&
         (!filters.Year.length || filters.Year.includes(post.date.slice(0, 4)))
     )
-    .sort((a, b) => (sort === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
+    .sort((a, b) => {
+      if (sort === 'newest') return b.date.localeCompare(a.date);
+      if (sort === 'oldest') return a.date.localeCompare(b.date);
+      return 0;
+    });
 
   return (
     <div className="w-full min-w-0 py-12 text-foreground sm:py-20">
@@ -274,8 +292,7 @@ function BlogsIndexView({
                     scroll={false}
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
-                      'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-normal transition-colors sm:text-base',
-                      focusRingClass,
+                      'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-normal transition-colors sm:text-base outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                       isActive
                         ? 'bg-foreground text-background'
                         : 'text-muted-foreground hover:bg-secondary'
@@ -312,7 +329,7 @@ function BlogsIndexView({
           >
             <PopoverTrigger asChild>
               <button
-                className={triggerClass}
+                className={triggerButtonClassName}
                 type="button"
                 onPointerDown={() => {
                   openedByPointer.current = true;
@@ -321,10 +338,8 @@ function BlogsIndexView({
                   openedByPointer.current = false;
                 }}
               >
-                Filter
-                <AnimatedChevronDown
-                  open={filterOpen}
-                  disableHover
+                <span className="truncate">{filterTriggerLabel}</span>
+                <ChevronsUpDown
                   size={20}
                   className="shrink-0 text-muted-foreground group-hover:text-foreground"
                 />
@@ -337,7 +352,7 @@ function BlogsIndexView({
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
-              className={`${panelClass} w-[min(26rem,calc(100vw-3rem))] p-3`}
+              className="z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 !bg-background p-3 backdrop-blur-none dark:!border-white/10"
             >
               <form
                 onSubmit={event => {
@@ -359,10 +374,24 @@ function BlogsIndexView({
                       <fieldset className="min-w-0">
                         <legend className="px-2 pb-1 text-sm text-muted-foreground">{group}</legend>
                         <FilterScrollArea>
+                          <label className={optionLabelClassName}>
+                            <Checkbox
+                              className={checkboxClassName}
+                              aria-label={defaultFilterLabels[group]}
+                              checked={draft[group].length === 0}
+                              onCheckedChange={() => {
+                                setDraft(previous => ({
+                                  ...previous,
+                                  [group]: [],
+                                }));
+                              }}
+                            />
+                            {defaultFilterLabels[group]}
+                          </label>
                           {filterGroups[group].map(option => (
-                            <label key={option} className={optionClass}>
+                            <label key={option} className={optionLabelClassName}>
                               <Checkbox
-                                className={checkboxClass}
+                                className={checkboxClassName}
                                 aria-label={option}
                                 checked={draft[group].includes(option)}
                                 onCheckedChange={checked => {
@@ -370,7 +399,7 @@ function BlogsIndexView({
                                     ...previous,
                                     [group]:
                                       checked === true
-                                        ? [...previous[group], option]
+                                        ? (previous[group].includes(option) ? previous[group] : [...previous[group], option])
                                         : previous[group].filter(value => value !== option),
                                   }));
                                 }}
@@ -398,7 +427,7 @@ function BlogsIndexView({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className={triggerClass}
+                className={triggerButtonClassName}
                 onPointerDown={() => {
                   openedByPointer.current = true;
                 }}
@@ -406,10 +435,8 @@ function BlogsIndexView({
                   openedByPointer.current = false;
                 }}
               >
-                Sort
-                <AnimatedChevronDown
-                  open={sortOpen}
-                  disableHover
+                <span className="truncate">{sortTriggerLabel}</span>
+                <ChevronsUpDown
                   size={20}
                   className="shrink-0 text-muted-foreground group-hover:text-foreground"
                 />
@@ -422,21 +449,30 @@ function BlogsIndexView({
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
-              className={`${panelClass} w-[min(26rem,calc(100vw-3rem))] p-1.5`}
+              className="z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 !bg-background p-3 backdrop-blur-none dark:!border-white/10"
             >
-              <RadioGroup
-                aria-label="Sort order"
-                className="gap-0"
-                value={sort}
-                onValueChange={value => router.push(withSearchSelections({ sort: [value] }), { scroll: false })}
-              >
-                {['Newest', 'Oldest'].map(label => (
-                  <label key={label} className={optionClass}>
-                    <RadioGroupItem aria-label={label} value={label.toLowerCase()} className={radioClass} />
-                    {label}
-                  </label>
-                ))}
-              </RadioGroup>
+              <fieldset className="min-w-0">
+                <legend className="px-2 pb-1 text-sm text-muted-foreground">Sort</legend>
+                <RadioGroup
+                  aria-label="Sort order"
+                  className="gap-0"
+                  value={sort}
+                  onValueChange={value =>
+                    router.push(withSearchSelections({ sort: value === 'all' ? [] : [value] }), { scroll: false })
+                  }
+                >
+                  {sortOptions.map(option => (
+                    <label key={option.value} className={optionLabelClassName}>
+                      <RadioGroupItem
+                        aria-label={option.label}
+                        value={option.value}
+                        className="shrink-0 border-muted-foreground bg-background text-foreground transition-[border-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-background data-[state=checked]:text-foreground motion-reduce:transition-none"
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </RadioGroup>
+              </fieldset>
             </PopoverContent>
           </Popover>
         </div>
