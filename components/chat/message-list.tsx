@@ -1040,7 +1040,7 @@ export function MessageList({
                             onClick={() => submitEdit(msg, index)}
                             disabled={isUnchangedOrEmpty || isTyping}
                             className={cn(
-                              "px-4 py-1.5 rounded-full text-[15px] font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble",
+                              "px-4 py-1.5 rounded-full text-[15px] font-medium transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble",
                               !isUnchangedOrEmpty && !isTyping
                                 ? "bg-bubble-foreground text-bubble hover:opacity-90 active:opacity-60 cursor-pointer"
                                 : "bg-bubble-foreground/20 text-bubble-foreground/40 cursor-not-allowed opacity-60"

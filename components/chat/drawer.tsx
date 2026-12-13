@@ -1401,7 +1401,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
                       <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>
@@ -1442,7 +1442,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
                       <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>

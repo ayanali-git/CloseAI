@@ -73,6 +73,12 @@ function parseParamList(value: string | string[] | undefined) {
     .filter(Boolean);
 }
 
+function sameSelection(a: string[], b: string[]) {
+  const setA = new Set(a);
+  const setB = new Set(b);
+  return setA.size === setB.size && Array.from(setA).every(item => setB.has(item));
+}
+
 function BlogCover({ title, wide = false }: { title: string; wide?: boolean }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'failed'>('loading');
 
@@ -170,6 +176,9 @@ function BlogsIndexView({
   };
   const [draft, setDraft] = useState<Filters>(filters);
   const [filterOpen, setFilterOpen] = useState(false);
+  const hasFilterChanges = (Object.keys(filterGroups) as (keyof Filters)[]).some(
+    group => !sameSelection(draft[group], filters[group])
+  );
   const sort: SortOption =
     searchParams.sort === 'newest'
       ? 'newest'
@@ -255,9 +264,8 @@ function BlogsIndexView({
   }
 
   const popoverWidthStyle = controlsWidth ? { width: controlsWidth } : undefined;
-  const selectedFilters = [...filters.Topic, ...filters.Year];
-  const filterTriggerLabel = selectedFilters.length ? selectedFilters.join(', ') : 'All filters';
-  const sortTriggerLabel = sortOptions.find(option => option.value === sort)?.label ?? 'All sorts';
+  const filterTriggerLabel = 'All filters';
+  const sortTriggerLabel = 'All sorts';
 
   const matching = posts
     .filter(
@@ -354,13 +362,14 @@ function BlogsIndexView({
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
               className={cn(
-                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 dark:!border-white/10 bg-white p-3 backdrop-blur-none',
-                isGuest ? 'dark:bg-[#303030]' : 'dark:bg-[#101010]'
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border bg-white p-3 backdrop-blur-none',
+                isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'
               )}
             >
               <form
                 onSubmit={event => {
                   event.preventDefault();
+                  if (!hasFilterChanges) return;
                   applyFilters(draft);
                   setFilterOpen(false);
                 }}
@@ -443,7 +452,11 @@ function BlogsIndexView({
                   >
                     Cancel
                   </Button>
-                  <Button type="submit" className="rounded-full bg-foreground text-sm font-normal text-background">
+                  <Button
+                    type="submit"
+                    disabled={!hasFilterChanges}
+                    className="rounded-full bg-foreground hover:opacity-90 active:opacity-60 transition-colors text-sm font-medium text-background disabled:pointer-events-auto disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:opacity-60"
+                  >
                     Apply
                   </Button>
                 </div>
@@ -482,8 +495,8 @@ function BlogsIndexView({
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
               className={cn(
-                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 dark:!border-white/10 bg-white p-3 backdrop-blur-none',
-                isGuest ? 'dark:bg-[#303030]' : 'dark:bg-[#101010]'
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border bg-white p-3 backdrop-blur-none',
+                isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'
               )}
             >
               <fieldset className="min-w-0">
