@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   Bell,
   CreditCard,
   Lock,
@@ -13,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { LoginModal } from "@/components/modals/log-in-modal";
 import { AccountPanel } from "@/components/modals/settings/account-panel";
@@ -72,7 +74,6 @@ export function SettingsModal({
   section: SettingsSection | "root";
 }) {
   const { user, loading } = useAuth();
-  const router = useRouter();
   const [loginOpen, setLoginOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
@@ -86,6 +87,7 @@ export function SettingsModal({
   const contentRef = useRef<HTMLDivElement>(null);
   const [navEl, setNavEl] = useState<HTMLElement | null>(null);
   const [isNavOverflowing, setIsNavOverflowing] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
   const visibleNav = NAV.filter((item) => !item.auth || user);
   const { isGuest } = useModalTheme(undefined, open);
 
@@ -100,6 +102,11 @@ export function SettingsModal({
   // Search works on every screen size for signed-in users (same header on
   // mobile and desktop). Guests never filter, even if a stale query exists.
   const normalizedQuery = showSearch ? query.trim().toLowerCase() : "";
+  const username: string = user?.user_metadata?.username?.trim() ||
+    user?.user_metadata?.user_name?.trim() || user?.email?.split("@")[0] || "user";
+  const displayName: string = user?.user_metadata?.name?.trim() ||
+    user?.user_metadata?.full_name?.trim() || user?.email?.split("@")[0] || "User";
+  const showProfile = Boolean(user) && `profile ${displayName} @${username}`.toLowerCase().includes(normalizedQuery);
   const filteredNav = normalizedQuery
     ? visibleNav.filter((item) =>
         item.label.toLowerCase().includes(normalizedQuery)
@@ -226,6 +233,7 @@ export function SettingsModal({
     const check = () => {
       // +1px tolerance for subpixel rounding, same as the content area.
       setIsNavOverflowing(navEl.scrollHeight > navEl.clientHeight + 1);
+      setNavScrolled(navEl.scrollTop > 0);
     };
 
     check();
@@ -236,7 +244,7 @@ export function SettingsModal({
     observer.observe(navEl);
     Array.from(navEl.children).forEach((child) => observer.observe(child));
     return () => observer.disconnect();
-  }, [navEl, filteredNav.length, showMobileNav, isMobile]);
+  }, [navEl, filteredNav.length, showProfile, showMobileNav, isMobile]);
 
   return (
     <>
@@ -275,13 +283,16 @@ export function SettingsModal({
           >
             {/* Same header on every screen size: close button top-left on desktop,
                 plus clean "Settings" title on mobile and rounded search bar for signed-in users */}
-            <div className="flex flex-col gap-3 px-3 pt-2 pb-3 min-[1280px]:pt-3">
+            <div className={cn(
+              "shrink-0 flex flex-col gap-3 px-3 pt-2 pb-3 min-[1280px]:pt-3 border-b transition-colors duration-200",
+              isNavOverflowing && navScrolled ? "border-border/80 dark:border-white/10" : "border-transparent"
+            )}>
               {/* Close button - only on desktop/large screens */}
               <button
                 type="button"
                 onClick={() => closeSettings()}
                 className={cn(
-                  "hidden min-[1280px]:flex w-10 h-10 rounded-sm items-center justify-center text-muted-foreground hover:text-foreground bg-muted hover:bg-secondary active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                  "hidden min-[1280px]:flex w-10 h-10 rounded-xl items-center justify-center text-muted-foreground hover:text-foreground bg-muted hover:bg-secondary active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                   isGuest
                     ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                     : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
@@ -331,12 +342,8 @@ export function SettingsModal({
                     placeholder="Search settings"
                     aria-label="Search settings"
                     // 16px on small screens so iOS Safari doesn't zoom the page on focus
-                    className={cn(
-                      "w-full h-10 rounded-full bg-transparent border pl-10 pr-4 text-base min-[1280px]:text-[15px] placeholder:text-foreground outline-none focus:outline-none transition-colors",
-                      isGuest
-                        ? "border-border/80 dark:border-white/10"
-                        : "border-border/80"
-                    )}
+                    className=
+                      "w-full h-10 rounded-full bg-transparent border border-border/80 dark:border-white/10 pl-10 pr-4 text-base min-[1280px]:text-[15px] placeholder:text-foreground outline-none focus:outline-none transition-colors"
                   />
                 </div>
               ) : null}
@@ -344,6 +351,7 @@ export function SettingsModal({
 
             <nav
               ref={setNavEl}
+              onScroll={(event) => setNavScrolled(event.currentTarget.scrollTop > 0)}
               className={cn(
                 // min-h-0 lets the list shrink to the sheet so overflow can be detected
                 "flex-1 min-h-0 px-2 pt-1 pb-4",
@@ -353,6 +361,30 @@ export function SettingsModal({
                     "overflow-hidden touch-none"
               )}
             >
+              {showProfile && (
+                <div className="mb-3">
+                  <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">Profile</h3>
+                  <button
+                    type="button"
+                    onClick={() => window.open(`/u/@${encodeURIComponent(username)}`, "_blank", "noopener,noreferrer")}
+                    aria-label={`Open ${displayName}'s profile in a new tab`}
+                    className={cn(
+                      "group flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-left text-[15px] text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground min-[1280px]:py-2",
+                      darkHover
+                    )}
+                  >
+                    <Avatar className="h-5 w-5">
+                      <AvatarImage src={user?.user_metadata?.avatar_url || user?.user_metadata?.picture} alt="" />
+                      <AvatarFallback className="bg-secondary text-xs">{displayName.charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <span className="min-w-0 flex-1 truncate">{displayName}</span>
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                  </button>
+                </div>
+              )}
+              {filteredNav.length > 0 && (
+                <h3 className="px-3 py-2 text-xs font-semibold text-muted-foreground">Settings</h3>
+              )}
               {filteredNav.map((item) => {
                 const Icon = item.icon;
                 const selected = !showMobileNav && active === item.id;
@@ -362,23 +394,9 @@ export function SettingsModal({
                     type="button"
                     // The search is cleared by the effect above once the list
                     // has slid out of view, not here.
-                    onClick={() => {
-                      if (item.id === "profile") {
-                        closeSettings();
-                        const rawUser =
-                          user?.user_metadata?.username ||
-                          user?.user_metadata?.user_name ||
-                          user?.email?.split("@")[0];
-                        const targetUrl = rawUser
-                          ? `/u/@${encodeURIComponent(rawUser.trim())}`
-                          : "/profile";
-                        router.push(targetUrl);
-                        return;
-                      }
-                      openSettings(item.id);
-                    }}
+                    onClick={() => openSettings(item.id)}
                     className={cn(
-                      "group relative w-full flex items-center gap-2 rounded-sm px-3 text-[15px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                      "group relative w-full flex items-center gap-2 rounded-xl px-3 text-[15px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                       isGuest
                         ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                         : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
@@ -405,21 +423,15 @@ export function SettingsModal({
                       )}
                     />
                     <span
-                      className={cn(
-                        "flex-1 transition-colors",
-                        selected
-                          ? "text-foreground"
-                          : showMobileNav
-                          ? "text-foreground"
-                          : "text-muted-foreground"
-                      )}
+                      className=
+                        "flex-1 transition-colors text-foreground"
                     >
                       {item.label}
                     </span>
                   </button>
                 );
               })}
-              {normalizedQuery && filteredNav.length === 0 ? (
+              {normalizedQuery && !showProfile && filteredNav.length === 0 ? (
                 <p className="px-3 py-2 text-sm text-muted-foreground">
                   No settings found
                 </p>
@@ -554,10 +566,10 @@ export function SettingsSelect<T extends string>({
 export function SettingsPanelSkeleton() {
   return (
     <div className="space-y-4 py-2">
-      <div className="h-4 w-28 rounded-sm bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-      <div className="h-10 w-full rounded-sm bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-      <div className="h-10 w-full rounded-sm bg-secondary dark:bg-neutral-800/60 animate-pulse" />
-      <div className="h-10 w-full rounded-sm bg-secondary dark:bg-neutral-800/50 animate-pulse" />
+      <div className="h-4 w-28 rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+      <div className="h-10 w-full rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+      <div className="h-10 w-full rounded-xl bg-secondary dark:bg-neutral-800/60 animate-pulse" />
+      <div className="h-10 w-full rounded-xl bg-secondary dark:bg-neutral-800/50 animate-pulse" />
     </div>
   );
 }

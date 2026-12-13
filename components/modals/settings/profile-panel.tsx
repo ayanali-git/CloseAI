@@ -578,7 +578,7 @@ export function ProfilePanel({
   const activeSavedUsername = (savedUsername || initialUsername || user?.user_metadata?.user_name || user?.email?.split("@")[0] || "user").trim();
   const displayName = (savedName || initialName || activeSavedUsername).trim();
   const planLabel = formatPlanLabel(plan);
-  const usersubtitle = `@${activeSavedUsername} · ${planLabel}`;
+  const usersubtitle = `@${activeSavedUsername}`;
 
   const avatarShape =
     (user?.user_metadata?.avatar_shape as AvatarShapeId) ||
@@ -621,7 +621,7 @@ export function ProfilePanel({
                 onLoad={() => setImageLoaded(true)}
                 onError={() => setImageError(true)}
                 className={cn(
-                  "w-full h-full object-cover select-none transition-opacity duration-150 pointer-events-none",
+                  "w-full h-full object-cover select-none transition-all duration-150 pointer-events-none",
                   imageLoaded ? "opacity-100" : "opacity-0"
                 )}
                 loading="eager"

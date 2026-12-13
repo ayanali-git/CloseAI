@@ -173,13 +173,13 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     ],
   },
   {
-    id: "res-residency",
+    id: "res-economic",
     category: "Research",
-    title: "Research Residency Program",
+    title: "Economic Research",
     description:
-      "An intensive six-month program for researchers and engineers transitioning into frontier AI research.",
+      "Economic research on the impact of AI on labor markets, productivity, and global financial systems, including fellowship programs for researchers.",
     url: "/research/overview",
-    keywords: ["residency", "fellowship", "careers", "researchers", "program"],
+    keywords: ["economic", "fellowship", "careers", "researchers"],
   },
   {
     id: "prod-closeai-chat",
@@ -957,7 +957,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "research"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1010,7 +1010,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "products"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1063,7 +1063,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "business"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1118,7 +1118,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "developers"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1171,7 +1171,7 @@ export function MarketingHeader() {
                     )
                   }
                   className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-opacity",
+                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
                     "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
                     focusedChevron === "company"
                       ? "w-5 h-5 opacity-60 pointer-events-auto"
@@ -1220,7 +1220,7 @@ export function MarketingHeader() {
                     setIsSearchOpen(true);
                   }
                 }}
-                className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                 aria-label={isSearchOpen ? "Close search" : "Open search"}
               >
                 <AnimatedSearchClose isOpen={Boolean(search.trim())} size={20} />
@@ -1274,7 +1274,7 @@ export function MarketingHeader() {
                   <>
                     <Link
                       href="/company/contact"
-                      className="text-[15px] hover:opacity-90 transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       Talk to us
                     </Link>
@@ -1327,7 +1327,7 @@ export function MarketingHeader() {
       
                         {loginDropdownOpen && (
                           <div className="absolute top-full right-0 pt-2 z-50">
-                            <div className="min-w-[200px] p-2 rounded-sm bg-card border border-border/80 dark:border-white/10 space-y-0.5 select-none">
+                            <div className="min-w-[200px] p-2 rounded-xl bg-card border border-border/80 dark:border-white/10 space-y-0.5 select-none">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -1335,14 +1335,14 @@ export function MarketingHeader() {
                                   setLoginDropdownOpen(false);
                                   openLoginModal();
                                 }}
-                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-sm px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
+                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-xl px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
                               >
                                 <span>CloseAI chat</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={(e) => e.preventDefault()}
-                                className="w-full text-left relative flex cursor-default select-none items-center rounded-sm px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
+                                className="w-full text-left relative flex cursor-default select-none items-center rounded-xl px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
                               >
                                 <AnimatedComingSoonText
                                   label="API platform"
@@ -1472,7 +1472,7 @@ export function MarketingHeader() {
                         type="submit"
                         onMouseDown={(e) => e.preventDefault()}
                         className={cn(
-                          "absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-opacity outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
+                          "absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
                           hasSubmittedSearch
                             ? "w-8 h-8"
                             : "w-10 h-10"
@@ -1536,7 +1536,7 @@ export function MarketingHeader() {
                                   key={item.id}
                                   href={targetUrl}
                                   onClick={closeSearch}
-                                  className="group flex items-start justify-between gap-5 sm:gap-8 rounded-sm outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-4 ring-offset-background"
+                                  className="group flex items-start justify-between gap-5 sm:gap-8 rounded-xl outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-4 ring-offset-background"
                                 >
                                   <div className="flex-1 min-w-0 space-y-1.5">
                                     <div className="flex items-center gap-2.5 text-xs sm:text-[13px]">
@@ -1560,7 +1560,7 @@ export function MarketingHeader() {
                                   </div>
 
                                   {item.image && (
-                                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-sm overflow-hidden bg-secondary border border-border/80 dark:border-white/10 shrink-0">
+                                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-secondary border border-border/80 dark:border-white/10 shrink-0">
                                       <img
                                         src={item.image}
                                         alt={item.title}
@@ -2314,7 +2314,7 @@ export function MarketingHeader() {
                               rel: "noopener noreferrer",
                             },
                             {
-                              label: "Research Residency",
+                              label: "Economic Research",
                               href: "/research/overview",
                             },
                           ].map((item, i) => (

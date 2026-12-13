@@ -214,7 +214,7 @@ const SidebarChatItem = React.memo(
         onTouchEnd={() => setIsPressed(false)}
         onTouchCancel={() => setIsPressed(false)}
         className={cn(
-          "group relative flex items-center justify-between pl-3 pr-2 py-2.5 rounded-sm text-base cursor-pointer transition-all duration-150",
+          "group relative flex items-center justify-between pl-3 pr-2 py-2.5 rounded-xl text-base cursor-pointer transition-all duration-150",
           isSelected
             ? "bg-secondary text-foreground"
             : cn(
@@ -227,7 +227,7 @@ const SidebarChatItem = React.memo(
           type="button"
           aria-current={isSelected ? "page" : undefined}
           className={cn(
-            "group min-w-0 flex-1 cursor-pointer rounded-sm text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 max-xl:mr-[78px] xl:group-hover:mr-[78px] xl:group-focus-within:mr-[78px]",
+            "group min-w-0 flex-1 cursor-pointer rounded-xl text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 max-xl:mr-[78px] xl:group-hover:mr-[78px] xl:group-focus-within:mr-[78px]",
             showActions && "xl:mr-[78px]"
           )}
         >
@@ -245,7 +245,7 @@ const SidebarChatItem = React.memo(
         {/* Actions */}
         <div
           className={cn(
-            "absolute right-2 inset-y-0 flex items-center gap-0.5 z-10 transition-opacity duration-150",
+            "absolute right-2 inset-y-0 flex items-center gap-0.5 z-10 transition-all duration-150",
             // Desktop (>= 1280px): position at right edge, completely transparent background so it matches the row seamlessly!
             "xl:right-0 xl:pl-1 xl:pr-1 xl:rounded-r-xl",
             // Small screens (< 1280px): completely transparent, no gradient box, seamless with hover box!
@@ -804,7 +804,7 @@ export function Sidebar({
             <FileText className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
             <span>Terms of Use</span>
           </div>
-          <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+          <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
         </Link>
       </DropdownMenuItem>
 
@@ -819,7 +819,7 @@ export function Sidebar({
             <Info className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
             <span>Privacy Policy</span>
           </div>
-          <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+          <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
         </Link>
       </DropdownMenuItem>
 
@@ -968,7 +968,7 @@ export function Sidebar({
                 <FileText className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                 <span>Terms of Use</span>
               </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
@@ -983,7 +983,7 @@ export function Sidebar({
                 <Info className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                 <span>Privacy Policy</span>
               </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
             </Link>
           </DropdownMenuItem>
           <div className={cn("h-[1px] bg-neutral-200 my-1", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
@@ -1263,7 +1263,7 @@ export function Sidebar({
                     <FileText className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                     <span>Terms of Use</span>
                   </div>
-                  <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+                  <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
@@ -1277,7 +1277,7 @@ export function Sidebar({
                     <Info className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                     <span>Privacy Policy</span>
                   </div>
-                  <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+                  <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -1381,7 +1381,7 @@ export function Sidebar({
                 <FileText className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                 <span>Terms of Use</span>
               </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
             </Link>
           </DropdownMenuItem>
           <div className="h-[1px] bg-neutral-200 dark:bg-[#404040] my-1" />
@@ -1397,7 +1397,7 @@ export function Sidebar({
                 <Info className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                 <span>Privacy Policy</span>
               </div>
-              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-opacity duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
+              <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -2490,7 +2490,7 @@ export function Sidebar({
                           disableHover
                           orientation="right-down"
                           size={20}
-                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-opacity duration-150"
+                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-all duration-150"
                         />
                       </button>
                       {!collapsedSections["Pinned"] && (
@@ -2521,7 +2521,7 @@ export function Sidebar({
                           disableHover
                           orientation="right-down"
                           size={20}
-                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-opacity duration-150"
+                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-all duration-150"
                         />
                       </button>
                       {!collapsedSections["Archived"] && (
@@ -2552,7 +2552,7 @@ export function Sidebar({
                           disableHover
                           orientation="right-down"
                           size={20}
-                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-opacity duration-150"
+                          className="text-muted-foreground group-hover/section:text-foreground shrink-0 xl:opacity-0 xl:group-hover/section:opacity-100 transition-all duration-150"
                         />
                       </button>
 
@@ -2770,7 +2770,7 @@ export function Sidebar({
                           Plans
                         </span>
                       </div>
-                      <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-opacity duration-150" />
+                      <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 opacity-100 xl:opacity-0 xl:group-hover:opacity-100 transition-all duration-150" />
                     </Link>
 
                     {/* Expanded Help */}
@@ -2798,7 +2798,7 @@ export function Sidebar({
                             </span>
                           </div>
                           <ChevronRight className={cn(
-                            "w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-opacity duration-150",
+                            "w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-all duration-150",
                             guestHelpMenuOpen && !isMobileScreen ? "opacity-100" : "opacity-100 xl:opacity-0 xl:group-hover:opacity-100"
                           )} />
                         </button>

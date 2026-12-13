@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export type ThinkingStepItem = string | React.ReactNode;
 
@@ -11,6 +12,7 @@ export interface ThinkReasoningProps {
   promptText?: string;
   thinkingSteps?: ThinkingStepItem[];
   elapsedSeconds?: number;
+  isGuest?: boolean;
 }
 
 function extractKeyTopic(prompt?: string): string {
@@ -257,6 +259,7 @@ export function ThinkReasoning({
   promptText,
   thinkingSteps,
   elapsedSeconds,
+  isGuest = false,
 }: ThinkReasoningProps) {
   const baseSentences = useMemo<ThinkingStepItem[]>(() => {
     if (thinkingSteps && thinkingSteps.length > 0) return thinkingSteps;
@@ -361,14 +364,20 @@ export function ThinkReasoning({
       <button
         type="button"
         data-state={open ? "open" : "closed"}
-        className="inline-flex items-center gap-2 self-start min-h-[22px] p-0 border-0 bg-transparent cursor-pointer outline-none select-none group"
+        className={cn(
+          "inline-flex items-center gap-1.5 self-start rounded-full p-1.5 border-0 bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer select-none group",
+          "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+          isGuest
+            ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+            : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
+        )}
         aria-expanded={open}
         aria-label="Toggle thinking steps"
         onClick={toggle}
       >
         {done ? (
           <span className="text-base leading-[18px] font-normal text-muted-foreground tracking-[-0.005em]">
-            <span className="font-medium text-foreground">Worked</span> for {formattedElapsed}
+            <span className="font-normal text-foreground">Worked</span> for {formattedElapsed}
           </span>
         ) : (
           <span className="inline-flex items-center gap-2 text-[13.5px] leading-[18px] text-muted-foreground">

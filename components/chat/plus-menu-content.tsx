@@ -436,7 +436,7 @@ function ModelSliderCard({
       <div className="relative h-[22px] flex items-center justify-between mb-3 select-none">
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-between transition-opacity duration-150",
+            "absolute inset-0 flex items-center justify-between transition-all duration-150",
             showHeaderLabels ? "opacity-0 pointer-events-none" : "opacity-100"
           )}
         >
@@ -451,7 +451,7 @@ function ModelSliderCard({
 
         <div
           className={cn(
-            "absolute inset-0 flex items-center justify-between pointer-events-none transition-opacity duration-150",
+            "absolute inset-0 flex items-center justify-between pointer-events-none transition-all duration-150",
             showHeaderLabels ? "opacity-100" : "opacity-0"
           )}
         >

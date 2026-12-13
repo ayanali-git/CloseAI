@@ -102,10 +102,10 @@ export function Footer() {
               CloseAI © 2026. All rights reserved.
             </p>
             <p className="mt-2 flex items-center">
-              <span className="mr-1">Build with</span>
+              <span className="mr-1">Built and Developed with</span>
               <a
                 href="https://openai.com/codex/"
-                className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+                className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 transition-all outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
               >
                 <Image src="/codex.svg" alt="codex icon" width={15} height={15} className="shrink-0 dark:invert" />
                 {/* <Image src="/openai.svg" alt="openai icon" width={15} height={15} className="shrink-0 dark:invert" /> */}

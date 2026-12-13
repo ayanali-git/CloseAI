@@ -434,7 +434,7 @@ export function ShareResponseModal({
               "hidden min-[1280px]:flex w-10 h-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer shrink-0",
               isGuest
                 ? "hover:bg-[#404040] dark:focus-visible:ring-offset-[#303030] rounded-full"
-                : "hover:bg-secondary dark:focus-visible:ring-offset-card rounded-sm"
+                : "hover:bg-secondary dark:focus-visible:ring-offset-card rounded-xl"
             )}
             aria-label="Close"
           >
@@ -601,7 +601,7 @@ export function ShareResponseModal({
                     return (
                       <code
                         className={cn(
-                          "px-1.5 py-0.5 rounded-sm font-mono text-[15px] font-normal select-text text-foreground",
+                          "px-1.5 py-0.5 rounded-xl font-mono text-[15px] font-normal select-text text-foreground",
                           isGuest
                             ? "bg-white dark:bg-[#303030]"
                             : "bg-white dark:bg-[#101010]"

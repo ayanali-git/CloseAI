@@ -601,11 +601,11 @@ function FileItemRow({
     <button
       type="button"
       onClick={onSelect}
-      className="group w-full flex items-center gap-3.5 px-3 py-1.5 rounded-sm hover:bg-secondary dark:hover:bg-[#202020] active:bg-secondary dark:active:bg-[#202020]/80 transition-colors text-left cursor-pointer outline-none focus:outline-none focus-visible:ring-1.5 focus-visible:ring-foreground"
+      className="group w-full flex items-center gap-3.5 px-3 py-1.5 rounded-xl hover:bg-secondary dark:hover:bg-[#202020] active:bg-secondary dark:active:bg-[#202020]/80 transition-colors text-left cursor-pointer outline-none focus:outline-none focus-visible:ring-1.5 focus-visible:ring-foreground"
       title={`${fileName}`}
     >
       {/* File Icon Squircle */}
-      <div className="w-10 h-10 rounded-sm flex items-center justify-center shrink-0 border border-border/80 dark:border-none overflow-hidden">
+      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-border/80 dark:border-none overflow-hidden">
         {isImg && fileUrl ? (
           <img
             src={fileUrl}
@@ -848,7 +848,7 @@ export function FilePreviewViewer({
                   <button
                     type="button"
                     onClick={handleDownload}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 cursor-pointer"
                   >
                     <Download className="w-5 h-5" />
                     Download File

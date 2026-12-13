@@ -671,7 +671,7 @@ export default function GuestChatSessionPage() {
                 <PopoverTrigger asChild>
                   <button
                     type="button"
-                    className="h-10 px-2 sm:px-4 flex items-center gap-2 rounded-sm hover:bg-secondary text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer data-[state=open]:bg-secondary"
+                    className="h-10 px-2 sm:px-4 flex items-center gap-2 rounded-xl hover:bg-secondary text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer data-[state=open]:bg-secondary"
                   >
                     <span className="leading-none">CloseAI</span>
                     <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -684,7 +684,7 @@ export default function GuestChatSessionPage() {
                   animate={false}
                   onOpenAutoFocus={(e) => e.preventDefault()}
                   className={cn(
-                    "p-0 rounded-sm bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0",
+                    "p-0 rounded-xl bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0",
                     isMobileScreen ? "w-[calc(100vw-2rem)] max-w-[350px]" : "w-[350px]"
                   )}
                 >

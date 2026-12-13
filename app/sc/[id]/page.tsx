@@ -71,7 +71,7 @@ function SharedHeaderTitleMarquee({
       <div className={cn(sharedHeaderTitleClassName, "flex items-center overflow-hidden")}>
         <div
           style={{ width: "var(--shared-title-w, 180px)" }}
-          className="h-4 rounded-sm bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
+          className="h-4 rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
         />
       </div>
     );
@@ -432,7 +432,7 @@ export default function PublicSharedChatPage() {
                     "group h-10 w-10 rounded-full border text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
                     isGuest
                       ? "rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
-                      : "rounded-sm bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
+                      : "rounded-xl bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
                   )}
                   aria-label="New Chat"
                 >

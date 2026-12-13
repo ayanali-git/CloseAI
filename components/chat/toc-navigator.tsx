@@ -7,6 +7,7 @@ import {
   type MouseEvent,
 } from "react";
 import { OverflowMarquee } from "@/components/ui/animated";
+import { useModalTheme } from "@/hooks/use-modal-theme";
 import { cn } from "@/lib/utils";
 import { Message } from "@/lib/chat-service";
 
@@ -29,11 +30,13 @@ export type Heading = {
 
 function TocItemRow({
   heading,
+  isGuest,
   isActive,
   activeItemRef,
   onNavigate,
 }: {
   heading: Heading;
+  isGuest: boolean;
   isActive: boolean;
   activeItemRef?: React.Ref<HTMLAnchorElement>;
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
@@ -46,10 +49,14 @@ function TocItemRow({
       data-selected={isActive ? "true" : undefined}
       title={heading.text}
       className={cn(
-        "group hover-box relative mx-1 rounded-sm px-3 py-2 text-[15px] leading-snug cursor-pointer transition-colors duration-150 flex items-center min-w-0 overflow-hidden text-left",
-        isActive
-          ? "bg-secondary dark:bg-[#303030] text-foreground"
-          : "text-muted-foreground hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#303030]"
+        "group hover-box relative mx-1 rounded-xl px-3 py-2 text-[15px] leading-snug cursor-pointer transition-colors duration-150 flex items-center min-w-0 text-left outline-none focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+        isGuest
+          ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+          : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
+        isActive ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary",
+        isGuest
+          ? (isActive ? "dark:bg-[#404040]" : "dark:hover:bg-[#404040]")
+          : cn("dark:before:hidden dark:hover:bg-[#202020] dark:active:bg-[#202020]", isActive && "dark:bg-[#202020]")
       )}
     >
       <OverflowMarquee text={heading.text || "Prompt"} className="flex-1 pr-1" />
@@ -68,6 +75,7 @@ function TocPopup({
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
 }) {
   const activeItemRef = useRef<HTMLAnchorElement | null>(null);
+  const { isGuest } = useModalTheme();
 
   useEffect(() => {
     if (activeItemRef.current) {
@@ -76,7 +84,12 @@ function TocPopup({
   }, [scrollActiveSectionId]);
 
   return (
-    <div className="w-[min(20rem,calc(100vw-2rem))] rounded-sm bg-white dark:bg-[#101010] border border-border/80 dark:border-none py-2">
+    <div
+      className={cn(
+        "w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-border/80 dark:border-none py-2",
+        isGuest ? "bg-white dark:bg-[#303030]" : "bg-white dark:bg-[#101010]"
+      )}
+    >
       <nav className="flex flex-col max-h-[360px] overflow-y-auto p-1 scrollbar-thin">
         {headings.map((heading) => {
           const isActive = heading.id === scrollActiveSectionId;
@@ -85,6 +98,7 @@ function TocPopup({
             <TocItemRow
               key={heading.id}
               heading={heading}
+              isGuest={isGuest}
               isActive={isActive}
               activeItemRef={isActive ? activeItemRef : undefined}
               onNavigate={onNavigate}
@@ -238,6 +252,7 @@ function PreviewRail({
   const [isRailHovered, setIsRailHovered] = useState(false);
   const hoverLeaveTimer = useRef<number | null>(null);
   const isHorizontal = orientation === "horizontal";
+  const { isGuest } = useModalTheme();
 
   const validScrollActiveSectionId =
     scrollActiveSectionId &&
@@ -329,7 +344,10 @@ function PreviewRail({
                 }}
                 onClick={(event) => onNavigate(event, heading.id)}
                 className={cn(
-                  "relative flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer",
+                  "relative flex rounded-xl cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                  isGuest
+                    ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                    : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                   isHorizontal
                     ? "h-13 w-full min-w-2 items-end justify-center"
                     : "h-5 w-5 items-center justify-end"
@@ -338,7 +356,7 @@ function PreviewRail({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "block rounded-full transition-colors duration-150",
+                    "block rounded-xl transition-colors duration-150",
                     isHorizontal
                       ? "h-8 w-0.5 origin-bottom"
                       : "h-[2px] w-7 origin-right",

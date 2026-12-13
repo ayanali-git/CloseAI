@@ -365,8 +365,8 @@ const CodeBlock = React.memo(
                 onClick={handleCopy}
                 disabled={copied}
                 className={cn(
-                  "inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent",
-                  isGuest ? "dark:hover:bg-[#404040] dark:disabled:hover:bg-transparent" : "dark:hover:bg-[#202020] dark:disabled:hover:bg-transparent"
+                  "inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent",
+                  isGuest ? "dark:hover:bg-[#404040] dark:disabled:hover:bg-transparent focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]" : "dark:hover:bg-[#202020] dark:disabled:hover:bg-transparent focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
                 )}
                 aria-label={copied ? "Copied" : "Copy"}
               >
@@ -726,7 +726,7 @@ export function MessageList({
         return (
           <code
             className={cn(
-              "px-1.5 py-0.5 rounded-sm font-mono text-[15px] font-normal select-text text-foreground",
+              "px-1.5 py-0.5 rounded-xl font-mono text-[15px] font-normal select-text text-foreground",
               isGuestMode
                 ? "bg-white dark:bg-[#303030]"
                 : "bg-white dark:bg-[#101010]"
@@ -979,6 +979,7 @@ export function MessageList({
                         key={file.id || file.url || i}
                         file={file}
                         onPreview={setPreviewFile}
+                        isGuest={isGuestMode}
                       />
                     ))}
                   </div>
@@ -1066,7 +1067,7 @@ export function MessageList({
                     </div>
 
                     {/* User Hover Actions Toolbar */}
-                    <div className="flex items-center gap-1 mt-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 mt-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 sm:group-focus-within:opacity-100 transition-all">
                       {/* 1. Copy message */}
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -1074,7 +1075,7 @@ export function MessageList({
                             type="button"
                             onClick={() => copyToClipboard(msg.content, msgId)}
                             disabled={isCopied}
-                            className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                            className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                             aria-label="Copy message"
                           >
                             {isCopied ? (
@@ -1104,7 +1105,7 @@ export function MessageList({
                                 onClick={() =>
                                   startEditing(msgId, msg.content)
                                 }
-                                className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                 aria-label="Edit message"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -1138,7 +1139,7 @@ export function MessageList({
                                       });
                                     }, 300);
                                   }}
-                                  className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                   aria-label="Share message"
                                 >
                                   {loadingShareId === msgId ? (
@@ -1171,7 +1172,7 @@ export function MessageList({
                                         onClick={() =>
                                           startEditing(msgId, msg.content)
                                         }
-                                        className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                        className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                         aria-label="Edit message"
                                       >
                                         <Pencil className="w-4 h-4" />
@@ -1201,7 +1202,7 @@ export function MessageList({
                                           files: msg.files,
                                         })
                                       }
-                                      className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
+                                      className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
                                       aria-label="Delete message"
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -1236,6 +1237,7 @@ export function MessageList({
                   <div className="pt-1 pb-1">
                     <ThinkReasoning
                       isThinking={false}
+                      isGuest={isGuestMode}
                       promptText={
                         (() => {
                           for (let i = index - 1; i >= 0; i--) {
@@ -1277,7 +1279,7 @@ export function MessageList({
                           type="button"
                           onClick={() => copyToClipboard(msg.content, msgId)}
                           disabled={isCopied}
-                          className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                          className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                           aria-label="Copy response"
                         >
                           {isCopied ? (
@@ -1305,7 +1307,7 @@ export function MessageList({
                             type="button"
                             onClick={() => handleReadAloud(msgId, msg.content)}
                             className={cn(
-                              "p-1.5 rounded-sm hover:bg-secondary transition-colors cursor-pointer",
+                              "p-1.5 rounded-full hover:bg-secondary transition-colors cursor-pointer",
                               speakingMessageId === msgId
                                 ? "text-foreground bg-secondary"
                                 : "text-muted-foreground hover:text-foreground"
@@ -1354,7 +1356,7 @@ export function MessageList({
                                     });
                                   }, 300);
                                 }}
-                                className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                                 aria-label="Share response"
                               >
                                 {loadingShareId === msgId ? (
@@ -1384,7 +1386,7 @@ export function MessageList({
                                   onClick={() => handleFeedback(msgId, "up")}
                                 disabled={loadingFeedbackId === `${msgId}-up`}
                                 className={cn(
-                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
+                                  "p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
                                   feedback[msgId] === "up"
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -1419,7 +1421,7 @@ export function MessageList({
                                 onClick={() => handleFeedback(msgId, "down")}
                                 disabled={loadingFeedbackId === `${msgId}-down`}
                                 className={cn(
-                                  "p-1.5 rounded-sm transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
+                                  "p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
                                   feedback[msgId] === "down"
                                     ? "text-foreground"
                                     : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -1466,7 +1468,7 @@ export function MessageList({
                                   <button
                                     type="button"
                                     className={cn(
-                                      "p-1.5 rounded-sm transition-colors cursor-pointer data-[state=open]:bg-secondary data-[state=open]:text-foreground",
+                                      "p-1.5 rounded-full transition-colors cursor-pointer data-[state=open]:bg-secondary data-[state=open]:text-foreground",
                                       speakingMessageId === msgId || openMoreOptionsId === msgId
                                         ? "text-foreground bg-secondary"
                                         : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -1797,6 +1799,7 @@ export function MessageList({
                       key={i}
                       file={file}
                       onPreview={setPreviewFile}
+                      isGuest={isGuestMode}
                     />
                   ))}
                 </div>
@@ -1812,7 +1815,7 @@ export function MessageList({
               </div>
 
               {/* User Hover Actions Toolbar — Copy and Select buttons during pending/thinking (Edit hidden while thinking) */}
-              <div className="flex items-center gap-1 mt-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 mt-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 sm:group-focus-within:opacity-100 transition-all">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
@@ -1821,7 +1824,7 @@ export function MessageList({
                         copyToClipboard(pendingMessage.content, "pending-msg")
                       }
                       disabled={copiedId === "pending-msg"}
-                      className="p-1.5 rounded-sm hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+                      className="p-1.5 rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
                       aria-label="Copy message"
                     >
                       {copiedId === "pending-msg" ? (
@@ -1854,6 +1857,7 @@ export function MessageList({
               {pendingMessage?.isThinkMode ? (
                 <ThinkReasoning
                   isThinking={true}
+                  isGuest={isGuestMode}
                   promptText={
                     pendingMessage?.content ||
                     (messages.length &&

@@ -61,7 +61,7 @@ export function GeneralPanel() {
   const [contrast, setContrast] = useState<ContrastMode>("system");
   const [accent, setAccent] = useState<AccentColor>("white");
   const [language, setLanguage] = useState("auto");
-  const [dictation, setDictation] = useState(true);
+  // const [dictation, setDictation] = useState(true);
 
   useEffect(() => {
     setMounted(true);
@@ -69,7 +69,7 @@ export function GeneralPanel() {
       setContrast(getContrastMode());
       setAccent(getAccentColor());
       setLanguage(getLanguagePref());
-      setDictation(getDictationEnabled());
+      // setDictation(getDictationEnabled());
     };
     syncPrefs();
     window.addEventListener(PREFERENCE_EVENT, syncPrefs);
@@ -158,7 +158,7 @@ export function GeneralPanel() {
         />
       </SettingsRow>
 
-      {isAuthed ? (
+      {/* {isAuthed ? (
         <SettingsRow
           label="Enable Dictation"
           description="Use dictation in the chat composer."
@@ -171,7 +171,7 @@ export function GeneralPanel() {
             }}
           />
         </SettingsRow>
-      ) : null}
+      ) : null} */}
     </div>
   );
 }

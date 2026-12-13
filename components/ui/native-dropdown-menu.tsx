@@ -676,7 +676,7 @@ export function NativeDropdownMenu<T extends string = string>({
         aria-label={ariaLabel}
         disabled={disabled}
         className={cn(
-          "inline-flex items-center gap-1 text-[15px] text-muted-foreground hover:text-foreground hover:bg-secondary outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 rounded-sm px-3 py-2 cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-60 select-none",
+          "inline-flex items-center gap-1 text-[15px] text-muted-foreground hover:text-foreground hover:bg-secondary outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 rounded-xl px-3 py-2 cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-60 select-none",
           isGuest
             ? "dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
             : "dark:hover:bg-[#202020] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
@@ -760,7 +760,7 @@ export function NativeDropdownMenu<T extends string = string>({
                     disabled={option.disabled}
                     data-option-index={index}
                     className={cn(
-                      "relative flex w-full cursor-pointer select-none items-center justify-between rounded-sm px-3 py-2 text-[15px] outline-none transition-colors",
+                      "relative flex w-full cursor-pointer select-none items-center justify-between rounded-xl px-3 py-2 text-[15px] outline-none transition-colors",
                       "text-foreground/90 hover:bg-secondary hover:text-foreground",
                       "focus:bg-secondary focus:text-foreground",
                       "data-[highlighted]:bg-secondary data-[highlighted]:text-foreground",

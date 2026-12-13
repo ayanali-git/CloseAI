@@ -316,6 +316,7 @@ export function ChatInput({
   const [isFullyExpanded, setIsFullyExpanded] = useState(false);
   const [plusMenuLayout, setPlusMenuLayout] = useState<{
     width: number;
+    maxHeight: number;
     side: "top" | "bottom";
     sideOffset: number;
     alignOffset: number;
@@ -636,16 +637,22 @@ export function ChatInput({
     const pillRect = pillRef.current.getBoundingClientRect();
     const buttonRect = plusButtonRef.current.getBoundingClientRect();
     const isSmallScreen = window.innerWidth < 640;
-    const spaceBelow = window.innerHeight - pillRect.bottom;
-    const opensBelow = !isSmallScreen && isWelcomePage && (spaceBelow >= 288 || spaceBelow > pillRect.top);
+    const viewport = window.visualViewport;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    const gap = 10;
+    const spaceAbove = pillRect.top - Math.max(viewportTop, headerBottom) - 2 * gap;
+    const spaceBelow = viewportTop + (viewport?.height ?? window.innerHeight) - pillRect.bottom - 2 * gap;
+    const opensBelow = spaceBelow > spaceAbove || (!isSmallScreen && isWelcomePage && spaceBelow >= 100);
     const distanceToPillEdge = opensBelow
       ? pillRect.bottom - buttonRect.bottom
       : buttonRect.top - pillRect.top;
 
     setPlusMenuLayout({
       width: pillRect.width,
+      maxHeight: Math.max(0, opensBelow ? spaceBelow : spaceAbove),
       side: opensBelow ? "bottom" : "top",
-      sideOffset: isSmallScreen ? 8 : distanceToPillEdge + 8,
+      sideOffset: distanceToPillEdge + gap,
       alignOffset: getComputedStyle(pillRef.current).direction === "rtl"
         ? buttonRect.right - pillRect.right
         : pillRect.left - buttonRect.left,
@@ -659,9 +666,16 @@ export function ChatInput({
     if (!pillRef.current) return;
     const ro = new ResizeObserver(updateMenuPosition);
     ro.observe(pillRef.current);
+    const header = document.querySelector("header");
+    if (header) ro.observe(header);
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", updateMenuPosition);
+    viewport?.addEventListener("scroll", updateMenuPosition);
     window.addEventListener("resize", updateMenuPosition);
     return () => {
       ro.disconnect();
+      viewport?.removeEventListener("resize", updateMenuPosition);
+      viewport?.removeEventListener("scroll", updateMenuPosition);
       window.removeEventListener("resize", updateMenuPosition);
     };
   }, [isExpandedLayout, plusMenuOpen, updateMenuPosition]);
@@ -922,6 +936,7 @@ export function ChatInput({
         className="flex min-w-0 max-h-[var(--radix-dropdown-menu-content-available-height)] flex-col select-none"
         style={{
           width: plusMenuLayout?.width,
+          maxHeight: plusMenuLayout?.maxHeight,
           WebkitFontSmoothing: "antialiased",
           MozOsxFontSmoothing: "grayscale",
         }}

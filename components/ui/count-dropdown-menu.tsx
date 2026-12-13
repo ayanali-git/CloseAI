@@ -309,7 +309,7 @@ export function CountDropdownMenu({
                           aria-selected={isSelected}
                           onClick={() => handleSelect(country)}
                           className={cn(
-                            "relative w-full flex items-center gap-3 px-4 h-10 rounded-sm text-foreground text-left cursor-pointer transition-colors outline-none focus:outline-none",
+                            "relative w-full flex items-center gap-3 px-4 h-10 rounded-xl text-foreground text-left cursor-pointer transition-colors outline-none focus:outline-none",
                             isGuest
                               ? "hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
                               : "hover:bg-secondary focus:bg-secondary"

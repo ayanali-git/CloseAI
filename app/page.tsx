@@ -150,7 +150,7 @@ export default function LandingPage() {
   return (
     <div
       data-marketing-guest={!user}
-      className="min-h-screen bg-background text-foreground flex flex-col select-none antialiased"
+      className="[--marketing-header-height:3.5rem] min-h-screen bg-background text-foreground flex flex-col select-none antialiased"
     >
       <MarketingHeader />
 
@@ -276,14 +276,14 @@ export default function LandingPage() {
             {/* STICKY LEFT COLUMN TRACK */}
             <div
               ref={leftColRef}
-              className="w-full md:w-[56%] lg:w-[58%] xl:w-[70%] relative md:sticky md:top-24 md:self-start"
+              className="w-full md:w-[56%] lg:w-[58%] xl:w-[70%] relative md:sticky md:top-[var(--marketing-header-height)] md:self-start"
             >
               <Link
                 href={user ? "/c" : "/gc"}
                 onMouseEnter={() => setHoveredSpotlight(0)}
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
-                  "block transition-opacity duration-200",
+                  "block transition-all duration-200",
                   getOpacity(hoveredSpotlight, 0)
                 )}
               >
@@ -337,7 +337,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredSpotlight(1)}
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
-                  "flex flex-col transition-opacity duration-200",
+                  "flex flex-col transition-all duration-200",
                   getOpacity(hoveredSpotlight, 1)
                 )}
               >
@@ -377,7 +377,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredSpotlight(2)}
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
-                  "flex flex-col transition-opacity duration-200",
+                  "flex flex-col transition-all duration-200",
                   getOpacity(hoveredSpotlight, 2)
                 )}
               >
@@ -414,7 +414,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredSpotlight(3)}
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
-                  "flex flex-col transition-opacity duration-200",
+                  "flex flex-col transition-all duration-200",
                   getOpacity(hoveredSpotlight, 3)
                 )}
               >
@@ -519,7 +519,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredNews(i)}
                 onMouseLeave={() => setHoveredNews(null)}
                 className={cn(
-                  "group flex items-center gap-4 sm:gap-6 transition-opacity duration-200 cursor-pointer",
+                  "group flex items-center gap-4 sm:gap-6 transition-all duration-200 cursor-pointer",
                   getOpacity(hoveredNews, i)
                 )}
               >
@@ -604,7 +604,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredResearch(i)}
                 onMouseLeave={() => setHoveredResearch(null)}
                 className={cn(
-                  "group flex flex-col transition-opacity duration-200 cursor-pointer",
+                  "group flex flex-col transition-all duration-200 cursor-pointer",
                   getOpacity(hoveredResearch, i)
                 )}
               >
@@ -677,10 +677,10 @@ export default function LandingPage() {
               },
               {
                 title:
-                  "Empowering millions with autonomous multi-agent task execution",
+                  "Economic Research: Analyzing the Impact of AI on Financial Markets",
                 category: "Case study",
                 date: "Aug 10, 2026",
-                seed: "Empowering millions with autonomous multi-agent task execution",
+                seed: "Economic Research: Analyzing the Impact of AI on Financial Markets",
               },
             ].map((study, i) => (
               <Link
@@ -689,7 +689,7 @@ export default function LandingPage() {
                 onMouseEnter={() => setHoveredBusiness(i)}
                 onMouseLeave={() => setHoveredBusiness(null)}
                 className={cn(
-                  "group flex flex-col transition-opacity duration-200 cursor-pointer",
+                  "group flex flex-col transition-all duration-200 cursor-pointer",
                   getOpacity(hoveredBusiness, i)
                 )}
               >

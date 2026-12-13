@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { chatService } from "@/lib/chat-service";
 import { Sidebar } from "@/components/chat/sidebar";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
+import { ChatWorkPill } from "@/components/chat/chat-work";
 import { ChatInput } from "@/components/chat/chat-input";
 import { Loader, PanelRight, ChevronDown, Check } from "lucide-react";
 import {
@@ -23,68 +24,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   AnimatedArrowUpRight,
-  AnimatedComingSoonText,
   AnimatedTempChat,
 } from "@/components/ui/animated";
 import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { isTemporaryChatParam, addTemporaryChat } from "@/lib/temporary-chat";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
-
-function ChatWorkPill() {
-  const [showComingSoon, setShowComingSoon] = useState(false);
-
-  return (
-    <div
-      role="group"
-      aria-label="Chat and Work"
-      onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") setShowComingSoon(false);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setShowComingSoon(false);
-      }}
-      className="pointer-events-auto mx-1 flex h-10 w-60 min-w-0 items-stretch rounded-full bg-white dark:bg-[#101010] border border-border/80 dark:border-none text-sm font-normal"
-    >
-      {[
-        ["Chat", "Coming", "Ask questions with your files, images, and more"],
-        ["Work", "Soon", "Get tasks done with your files, images, and more"],
-      ].map(([label, feedback, description]) => (
-        <Tooltip key={label} open={showComingSoon ? false : undefined}>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={label}
-              aria-current={label === "Chat" ? "true" : undefined}
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                setShowComingSoon(true);
-              }}
-              className={cn(
-                "flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
-                label === "Chat"
-                  ? "bg-secondary text-foreground"
-                  : "text-muted-foreground"
-              )}
-            >
-              <AnimatedComingSoonText
-                label={label}
-                comingSoonText={feedback}
-                isHovered={showComingSoon}
-                align="center"
-              />
-              <span className="hidden motion-reduce:inline">{showComingSoon ? feedback : label}</span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" sideOffset={5} className="text-sm">
-            {description}
-          </TooltipContent>
-        </Tooltip>
-      ))}
-      <span className="sr-only" role="status">{showComingSoon ? "Coming soon" : ""}</span>
-    </div>
-  );
-}
 
 function NewChatContent() {
   const { user, token, loading, isSigningOut } = useAuth();

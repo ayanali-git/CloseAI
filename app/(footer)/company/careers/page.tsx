@@ -421,7 +421,7 @@ export default function CareersPage() {
               onMouseEnter={() => setHoveredStory(i)}
               onMouseLeave={() => setHoveredStory(null)}
               className={cn(
-                'group flex flex-col transition-opacity duration-200 cursor-pointer',
+                'group flex flex-col transition-all duration-200 cursor-pointer',
                 getOpacity(hoveredStory, i)
               )}
             >

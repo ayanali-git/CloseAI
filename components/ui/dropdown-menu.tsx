@@ -33,7 +33,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
       onPointerMove?.(e);
     }}
     className={cn(
-      'flex cursor-pointer select-none items-center rounded-sm px-3 py-2 text-base outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
+      'flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-base outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
       inset && 'pl-8',
       className
     )}
@@ -145,7 +145,7 @@ const DropdownMenuItem = React.forwardRef<
       onPointerMove?.(e);
     }}
     className={cn(
-      'relative flex cursor-pointer select-none items-center rounded-sm px-3 py-2 text-base outline-none transition-colors duration-75 data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
+      'relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-base outline-none transition-colors duration-75 data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
       !useRadixHighlight && 'hover:bg-secondary focus:bg-secondary',
       inset && 'pl-8',
       className
@@ -162,7 +162,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center rounded-sm py-2 pl-8 pr-3 text-base outline-none transition-colors duration-100 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground focus:outline-none focus:ring-0 ring-0 text-left',
+      'relative flex cursor-pointer select-none items-center rounded-xl py-2 pl-8 pr-3 text-base outline-none transition-colors duration-100 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground focus:outline-none focus:ring-0 ring-0 text-left',
       className
     )}
     checked={checked}
@@ -186,7 +186,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      'relative flex cursor-pointer select-none items-center justify-between rounded-sm px-3 py-2 text-base outline-none transition-colors duration-100 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
+      'relative flex cursor-pointer select-none items-center justify-between rounded-xl px-3 py-2 text-base outline-none transition-colors duration-100 hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary data-[disabled]:pointer-events-none data-[disabled]:opacity-60 text-foreground group focus:outline-none focus:ring-0 ring-0 text-left',
       className
     )}
     {...props}
