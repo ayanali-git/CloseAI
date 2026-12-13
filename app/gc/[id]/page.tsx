@@ -581,7 +581,7 @@ export default function GuestChatSessionPage() {
       {/* Main Chat Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
         {/* Transparent Floating Header - Buttons float cleanly on top, matching c/[id] and sc/[id] */}
-        <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
+        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
           {/* Left area: Sidebar toggle & New Chat on small screens */}
           <div className="flex items-center pointer-events-auto pl-3 sm:pl-0">
             <div className="xl:hidden flex items-center gap-2">

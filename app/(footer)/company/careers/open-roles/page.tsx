@@ -130,7 +130,7 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
 
   return (
     <div className="py-12 sm:py-20 w-full min-w-0 select-none">
-      <header className="mb-10 sm:mb-14 text-center">
+      <header className="mb-12 sm:mb-16 text-center">
         <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mb-3">
           Careers
         </p>

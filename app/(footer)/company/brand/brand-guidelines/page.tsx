@@ -448,8 +448,8 @@ export default function CompanyBrandGuidelinesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="p-6 rounded-2xl sm:rounded-sm border border-border/80 dark:border-none bg-card flex flex-col justify-between">
               <div className="h-44 sm:h-52 rounded-2xl bg-secondary flex items-center justify-center p-6 relative">
-                <img src="/closeai-new.png" alt="Distorted" className="w-14 h-14 object-contain scale-y-50 dark:hidden" />
-                <img src="/closeai-new-white.png" alt="Distorted" className="w-14 h-14 object-contain scale-y-50 hidden dark:block" />
+                <img src="/closeai-new.png" alt="Distorted" className="w-14 h-12 sm:h-16 object-contain scale-y-50 dark:hidden" />
+                <img src="/closeai-new-white.png" alt="Distorted" className="w-14 h-12 sm:h-16 object-contain scale-y-50 hidden dark:block" />
                 <div className="absolute bottom-3.5 right-3.5 w-7 h-7 rounded-full bg-background text-foreground border border-border/80 dark:border-none flex items-center justify-center">
                   <X className="w-5 h-5 stroke-[2]" />
                 </div>
@@ -474,8 +474,8 @@ export default function CompanyBrandGuidelinesPage() {
             <div className="p-6 rounded-2xl sm:rounded-sm border border-border/80 dark:border-none bg-card flex flex-col justify-between">
               <div className="h-44 sm:h-52 rounded-2xl bg-muted/90 flex items-center justify-center p-6 relative overflow-hidden">
                 <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#000_1px,transparent_1px)] dark:bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:8px_8px]" />
-                <img src="/closeai-new.png" alt="Busy" className="w-14 h-14 object-contain dark:hidden relative z-10" />
-                <img src="/closeai-new-white.png" alt="Busy" className="w-14 h-14 object-contain hidden dark:block relative z-10" />
+                <img src="/closeai-new.png" alt="Busy" className="w-14 h-12 sm:h-16 object-contain dark:hidden relative z-10" />
+                <img src="/closeai-new-white.png" alt="Busy" className="w-14 h-12 sm:h-16 object-contain hidden dark:block relative z-10" />
                 <div className="absolute bottom-3.5 right-3.5 w-7 h-7 rounded-full bg-background text-foreground border border-border/80 dark:border-none flex items-center justify-center z-20">
                   <X className="w-5 h-5 stroke-[2]" />
                 </div>

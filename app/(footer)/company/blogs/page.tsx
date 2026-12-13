@@ -29,12 +29,6 @@ const sortOptions = [
   { value: 'oldest', label: 'Oldest' },
 ] as const;
 type SortOption = (typeof sortOptions)[number]['value'];
-const triggerButtonClassName =
-  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary dark:border-none dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:[[data-marketing-guest=true]_&]:data-[state=open]:bg-[#404040] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4';
-const optionLabelClassName =
-  'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary';
-const checkboxClassName =
-  'shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none';
 type Post = (typeof posts)[number];
 
 const pageSize = 9;
@@ -166,6 +160,8 @@ function BlogsIndexView({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const router = useRouter();
+  const { user } = useAuth();
+  const isGuest = !user;
   const rawTopics = parseParamList(searchParams.topic);
   const rawYears = parseParamList(searchParams.year);
   const filters: Filters = {
@@ -329,7 +325,12 @@ function BlogsIndexView({
           >
             <PopoverTrigger asChild>
               <button
-                className={triggerButtonClassName}
+                className={cn(
+                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
+                  isGuest
+                    ? 'dark:hover:bg-[#404040] dark:data-[state=open]:bg-[#404040]'
+                    : 'dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020]'
+                )}
                 type="button"
                 onPointerDown={() => {
                   openedByPointer.current = true;
@@ -352,7 +353,10 @@ function BlogsIndexView({
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
-              className="z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 !bg-background p-3 backdrop-blur-none dark:!border-white/10"
+              className={cn(
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 dark:!border-white/10 bg-white p-3 backdrop-blur-none',
+                isGuest ? 'dark:bg-[#303030]' : 'dark:bg-[#101010]'
+              )}
             >
               <form
                 onSubmit={event => {
@@ -368,15 +372,22 @@ function BlogsIndexView({
                       className={
                         index === 0
                           ? 'min-w-0 pr-3'
-                          : 'min-w-0 border-l border-border/80 pl-3'
+                          : 'min-w-0 border-l border-border/80 dark:border-white/10 pl-3'
                       }
                     >
                       <fieldset className="min-w-0">
                         <legend className="px-2 pb-1 text-sm text-muted-foreground">{group}</legend>
                         <FilterScrollArea>
-                          <label className={optionLabelClassName}>
+                          <label
+                            className={cn(
+                              'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary',
+                              isGuest
+                                ? 'dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:[&:has(:focus-visible)]:bg-[#404040]'
+                                : 'dark:hover:bg-[#202020] dark:active:bg-[#202020] dark:[&:has(:focus-visible)]:bg-[#202020]'
+                            )}
+                          >
                             <Checkbox
-                              className={checkboxClassName}
+                              className="shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none"
                               aria-label={defaultFilterLabels[group]}
                               checked={draft[group].length === 0}
                               onCheckedChange={() => {
@@ -389,9 +400,17 @@ function BlogsIndexView({
                             {defaultFilterLabels[group]}
                           </label>
                           {filterGroups[group].map(option => (
-                            <label key={option} className={optionLabelClassName}>
+                            <label
+                              key={option}
+                              className={cn(
+                                'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary',
+                                isGuest
+                                  ? 'dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:[&:has(:focus-visible)]:bg-[#404040]'
+                                  : 'dark:hover:bg-[#202020] dark:active:bg-[#202020] dark:[&:has(:focus-visible)]:bg-[#202020]'
+                              )}
+                            >
                               <Checkbox
-                                className={checkboxClassName}
+                                className="shrink-0 rounded-[5px] border-muted-foreground bg-background text-foreground transition-[border-color,background-color] duration-150 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background motion-reduce:transition-none"
                                 aria-label={option}
                                 checked={draft[group].includes(option)}
                                 onCheckedChange={checked => {
@@ -412,8 +431,16 @@ function BlogsIndexView({
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 flex justify-end gap-2 border-t border-border/80 pt-3">
-                  <Button type="button" variant="ghost" className="rounded-full text-sm font-normal" onClick={() => setFilterOpen(false)}>
+                <div className="mt-3 flex justify-end gap-2 border-t border-border/80 dark:border-white/10 pt-3">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className={cn(
+                      'rounded-full text-sm font-normal hover:bg-secondary active:bg-secondary border',
+                      isGuest ? 'dark:hover:bg-[#404040] border-border/80 dark:border-white/10' : 'dark:hover:bg-[#202020] border-border/80'
+                    )}
+                    onClick={() => setFilterOpen(false)}
+                  >
                     Cancel
                   </Button>
                   <Button type="submit" className="rounded-full bg-foreground text-sm font-normal text-background">
@@ -427,7 +454,12 @@ function BlogsIndexView({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className={triggerButtonClassName}
+                className={cn(
+                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
+                  isGuest
+                    ? 'dark:hover:bg-[#404040] dark:data-[state=open]:bg-[#404040]'
+                    : 'dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020]'
+                )}
                 onPointerDown={() => {
                   openedByPointer.current = true;
                 }}
@@ -449,7 +481,10 @@ function BlogsIndexView({
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
-              className="z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 !bg-background p-3 backdrop-blur-none dark:!border-white/10"
+              className={cn(
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border !border-border/80 dark:!border-white/10 bg-white p-3 backdrop-blur-none',
+                isGuest ? 'dark:bg-[#303030]' : 'dark:bg-[#101010]'
+              )}
             >
               <fieldset className="min-w-0">
                 <legend className="px-2 pb-1 text-sm text-muted-foreground">Sort</legend>
@@ -462,7 +497,15 @@ function BlogsIndexView({
                   }
                 >
                   {sortOptions.map(option => (
-                    <label key={option.value} className={optionLabelClassName}>
+                    <label
+                      key={option.value}
+                      className={cn(
+                        'flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary [&:has(:focus-visible)]:bg-secondary',
+                        isGuest
+                          ? 'dark:hover:bg-[#404040] dark:active:bg-[#404040] dark:[&:has(:focus-visible)]:bg-[#404040]'
+                          : 'dark:hover:bg-[#202020] dark:active:bg-[#202020] dark:[&:has(:focus-visible)]:bg-[#202020]'
+                      )}
+                    >
                       <RadioGroupItem
                         aria-label={option.label}
                         value={option.value}

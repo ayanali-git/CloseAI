@@ -478,7 +478,7 @@ function DrawerHeader({ className, children, ...props }: DrawerHeaderProps) {
   return (
     <div
       className={cn(
-        "drawer__header flex items-center justify-between px-5 py-4 border-b border-border/80 dark:border-neutral-800/80 shrink-0",
+        "drawer__header flex items-center justify-between px-5 py-4 border-b border-border/80 shrink-0",
         className
       )}
       {...props}
@@ -558,7 +558,7 @@ function DrawerFooter({ className, children, ...props }: DrawerFooterProps) {
   return (
     <div
       className={cn(
-        "drawer__footer px-5 py-3 border-t border-border/80 dark:border-neutral-800/80 flex items-center justify-between gap-2 shrink-0 bg-background",
+        "drawer__footer px-5 py-3 border-t border-border/80 flex items-center justify-between gap-2 shrink-0 bg-background",
         className
       )}
       {...props}
@@ -749,7 +749,7 @@ export function FilePreviewViewer({
     <div className="w-full flex-1 flex flex-col min-h-0 bg-transparent animate-in fade-in-50 duration-200">
       {/* Optional Top Header (only if showHeader is explicitly true) */}
       {showHeader && (
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border/80 dark:border-neutral-800/80 bg-background rounded-2xl mx-3 sm:mx-6 mt-1 shrink-0 z-10">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border/80 bg-background rounded-2xl mx-3 sm:mx-6 mt-1 shrink-0 z-10">
           <div className="flex items-center gap-3 min-w-0 pr-3">
             <span className="text-foreground font-semibold text-[14.5px] sm:text-base truncate">
               {fileName}
@@ -816,7 +816,7 @@ export function FilePreviewViewer({
             {/* Text / Markdown / Code Preview */}
             {isText && (
               <div className="w-full max-w-5xl h-[75dvh] max-h-[75dvh] rounded-2xl border border-border/80 dark:border-none bg-[#0d0d0d] overflow-hidden flex flex-col my-2">
-                <div className="flex items-center justify-between px-4 py-2.5 bg-[#141414] border-b border-neutral-800 text-xs text-muted-foreground font-mono">
+                <div className="flex items-center justify-between h-12 sm:h-16 px-4 bg-[#141414] border-b border-neutral-800 text-xs text-muted-foreground font-mono">
                   <span>{fileExt.toUpperCase() || "CODE"}</span>
                 </div>
                 <div className="flex-1 overflow-auto p-4 sm:p-6 font-mono text-xs sm:text-[13.5px] leading-relaxed text-neutral-200 select-text whitespace-pre">
@@ -918,7 +918,7 @@ export function FilesDrawer({
             >
             <div className="w-[400px] h-full flex flex-col shrink-0">
               {/* Header */}
-              <div className="px-4 py-2.5 border-b border-border/80 flex items-center justify-between shrink-0">
+              <div className="h-12 sm:h-16 px-4 border-b border-border/80 flex items-center justify-between shrink-0">
                 <h2 className="text-base font-semibold text-foreground tracking-tight">
                   {title}
                 </h2>
@@ -994,8 +994,8 @@ export function FilesDrawer({
                   <Drawer.Handle />
                 )}
 
-                {/* Header matching EditProfileDrawer & desktop FilesDrawer: px-4 py-2.5 */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/80 shrink-0">
+                {/* Header */}
+                <div className="flex items-center justify-between h-12 sm:h-16 px-4 border-b border-border/80 shrink-0">
                   <h2 className="text-base font-semibold tracking-tight text-foreground">
                     {title}
                   </h2>
@@ -1262,7 +1262,7 @@ export function EditProfileDrawer({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="group w-full flex items-center justify-between px-4 py-3.5 text-sm font-medium text-foreground hover:bg-secondary dark:hover:[#202020] active:bg-secondary dark:active:bg-neutral-800 transition-colors cursor-pointer select-none"
+            className="group w-full flex items-center justify-between rounded-t-2xl px-4 py-3.5 text-sm font-medium text-foreground hover:bg-secondary dark:hover:[#202020] active:bg-secondary dark:active:bg-neutral-800 transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
           >
             <span>Upload photo</span>
             <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
@@ -1280,16 +1280,23 @@ export function EditProfileDrawer({
                     type="button"
                     onClick={() => setSelectedShape(shape.id)}
                     className="relative group shrink-0 focus-visible:outline-none cursor-pointer"
+                    aria-pressed={isSelected}
                     aria-label={`Select ${shape.label} shape`}
                     title={shape.label}
                   >
+                    {/* The avatar clip would cut off a box shadow, so trace it behind the preview. */}
+                    <span
+                      aria-hidden="true"
+                      style={clipStyle}
+                      className="pointer-events-none absolute -inset-1 hidden bg-foreground group-focus-visible:block"
+                    >
+                      <span style={clipStyle} className="absolute inset-0.5 bg-white dark:bg-[#101010]" />
+                    </span>
                     <div
                       style={clipStyle}
                       className={cn(
-                        "w-10 h-10 bg-secondary flex items-center justify-center overflow-hidden transition-all duration-150",
-                        isSelected
-                          ? "ring-2 ring-foreground ring-offset-2 ring-offset-sidebar"
-                          : "hover:opacity-90"
+                        "relative w-10 h-10 bg-secondary flex items-center justify-center overflow-hidden transition-all duration-150",
+                        !isSelected && "hover:opacity-90"
                       )}
                     >
                       {activeAvatar ? (
@@ -1377,7 +1384,7 @@ export function EditProfileDrawer({
             >
               <div className="w-[400px] h-full flex flex-col shrink-0">
                 {/* Header: Title on left, Cancel + Save on right (size matching file drawer close button) */}
-                <div className="px-4 py-2.5 border-b border-border/80 flex items-center justify-between shrink-0">
+                <div className="h-12 sm:h-16 px-4 border-b border-border/80 flex items-center justify-between shrink-0">
                   <h2 className="text-base font-semibold text-foreground tracking-tight">
                     Edit profile
                   </h2>
@@ -1386,7 +1393,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="h-10 px-4 rounded-full text-sm sm:text-base font-normal text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                      className="h-10 px-4 rounded-full text-sm sm:text-base font-normal text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>
@@ -1394,7 +1401,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
                       <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>
@@ -1418,7 +1425,7 @@ export function EditProfileDrawer({
             <Drawer.Content className="w-full max-w-full sm:w-[380px] sm:max-w-[380px] bg-sidebar text-foreground border-l-0 sm:border-l border-border/80">
               <Drawer.Dialog>
                 {/* Header: Title on left, Cancel + Save on right */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/80 shrink-0">
+                <div className="flex items-center justify-between h-12 sm:h-16 px-4 border-b border-border/80 shrink-0">
                   <h2 className="text-base font-semibold tracking-tight text-foreground">
                     Edit profile
                   </h2>
@@ -1427,7 +1434,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                      className="h-10 px-4 rounded-full text-sm sm:text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary border border-border/80 dark:border-white/10 flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
                     >
                       Cancel
                     </button>
@@ -1435,7 +1442,7 @@ export function EditProfileDrawer({
                       type="button"
                       onClick={() => handleSave()}
                       disabled={saving || !hasChanges || !name.trim() || !username.trim()}
-                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
+                      className="h-10 px-5 min-w-[76px] rounded-full bg-foreground text-background text-sm sm:text-base font-medium hover:opacity-90 active:opacity-60 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed flex items-center justify-center select-none"
                     >
                       <LoadingButtonLabel loading={saving}>Save</LoadingButtonLabel>
                     </button>

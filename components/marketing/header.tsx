@@ -874,7 +874,7 @@ export function MarketingHeader() {
         <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
           <div
             className={cn(
-              "h-14 flex items-center justify-between relative border-b transition-colors duration-200",
+              "h-12 sm:h-16 flex items-center justify-between relative border-b transition-colors duration-200",
               showHeaderBorder ? "border-border/80" : "border-transparent"
             )}
           >
@@ -1856,7 +1856,7 @@ export function MarketingHeader() {
 
                   <div>
                     <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                      Products
+                      Resources
                     </p>
                     <ul className="space-y-3 text-base">
                       <li>
@@ -1866,15 +1866,6 @@ export function MarketingHeader() {
                           className="text-foreground transition-colors"
                         >
                           CloseAI Business
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/business/enterprise"
-                          onClick={() => setActiveMenu(null)}
-                          className="text-foreground transition-colors"
-                        >
-                          CloseAI Education
                         </Link>
                       </li>
                       <li>
@@ -1943,6 +1934,15 @@ export function MarketingHeader() {
                           className="text-2xl font-medium text-foreground transition-colors"
                         >
                           Contact Sales
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/business/enterprise"
+                          onClick={() => setActiveMenu(null)}
+                          className="text-2xl font-medium text-foreground transition-colors"
+                        >
+                          Customer Support
                         </Link>
                       </li>
                     </ul>
@@ -2034,24 +2034,6 @@ export function MarketingHeader() {
                     <ul className="space-y-3 text-base">
                       <li>
                         <Link
-                          href="/product/api-docs"
-                          onClick={() => setActiveMenu(null)}
-                          className="inline-flex items-center text-foreground transition-colors"
-                        >
-                          <span>Use Cases</span>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
-                          href="/company/blogs"
-                          onClick={() => setActiveMenu(null)}
-                          className="inline-flex items-center text-foreground transition-colors"
-                        >
-                          <span>Developer Showcase</span>
-                        </Link>
-                      </li>
-                      <li>
-                        <Link
                           href="/company/blogs"
                           onClick={() => setActiveMenu(null)}
                           className="inline-flex items-center text-foreground transition-colors"
@@ -2061,11 +2043,11 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/company/about"
+                          href="/company/blogs"
                           onClick={() => setActiveMenu(null)}
                           className="inline-flex items-center text-foreground transition-colors"
                         >
-                          <span>Community & Discord</span>
+                          <span>Developer Showcase</span>
                         </Link>
                       </li>
                     </ul>
@@ -2425,16 +2407,12 @@ export function MarketingHeader() {
 
                       <div className="pt-4 border-t border-border/80">
                         <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                          Products
+                          Resources
                         </div>
                         <div className="space-y-2.5">
                           {[
                             {
                               label: "CloseAI Business",
-                              href: "/business/enterprise",
-                            },
-                            {
-                              label: "CloseAI Education",
                               href: "/business/enterprise",
                             },
                             {
@@ -2480,12 +2458,12 @@ export function MarketingHeader() {
                               icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                             },
                             {
-                              label: "Customer Stories",
-                              href: "/business/enterprise",
-                            },
-                            {
                               label: "Contact Sales",
                               href: "/company/contact",
+                            },
+                            {
+                              label: "Customer Support",
+                              href: "/business/enterprise",
                             },
                           ].map((item, i) => (
                             <Link
@@ -2576,20 +2554,12 @@ export function MarketingHeader() {
                         <div className="space-y-2.5">
                           {[
                             {
-                              label: "Use Cases",
-                              href: "/product/api-docs",
-                            },
-                            {
-                              label: "Developer Showcase",
-                              href: "/company/blogs",
-                            },
-                            {
                               label: "Developer Blogs",
                               href: "/company/blogs",
                             },
                             {
-                              label: "Community & Discord",
-                              href: "/company/about",
+                              label: "Developer Showcase",
+                              href: "/company/blogs",
                             },
                           ].map((adv, i) => (
                             <Link

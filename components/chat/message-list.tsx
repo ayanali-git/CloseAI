@@ -1025,7 +1025,7 @@ export function MessageList({
                       <button
                         type="button"
                         onClick={cancelEditing}
-                        className="px-3.5 py-1.5 rounded-full text-[15px] font-normal bg-bubble-foreground/10 hover:bg-bubble-foreground/20 active:bg-bubble-foreground/25 text-bubble-foreground transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full text-[15px] font-normal bg-bubble-foreground/10 hover:bg-bubble-foreground/20 active:bg-bubble-foreground/25 text-bubble-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble"
                       >
                         Cancel
                       </button>
@@ -1040,7 +1040,7 @@ export function MessageList({
                             onClick={() => submitEdit(msg, index)}
                             disabled={isUnchangedOrEmpty || isTyping}
                             className={cn(
-                              "px-4 py-1.5 rounded-full text-[15px] font-medium transition-all select-none",
+                              "px-4 py-1.5 rounded-full text-[15px] font-medium transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble",
                               !isUnchangedOrEmpty && !isTyping
                                 ? "bg-bubble-foreground text-bubble hover:opacity-90 active:opacity-60 cursor-pointer"
                                 : "bg-bubble-foreground/20 text-bubble-foreground/40 cursor-not-allowed opacity-60"

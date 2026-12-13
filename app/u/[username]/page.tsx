@@ -9,6 +9,7 @@ import { ProfilePanel } from "@/components/modals/settings/profile-panel";
 import { chatService } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
 import toast from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import { Loader, PanelRight, Pencil, Share2, SquarePen, Upload } from "lucide-react";
 import { EditProfileDrawer } from "@/components/chat/drawer";
 import { ShareProfileModal } from "@/components/modals/share-profile-modal";
@@ -27,6 +28,7 @@ export default function UserProfilePage() {
 
   const { user, loading, isSigningOut } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [editDrawerOpen, setEditDrawerOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -170,8 +172,12 @@ export default function UserProfilePage() {
 
       {/* Main Profile Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
-        {/* Transparent Floating Header for small-screen sidebar toggle */}
-        <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
+        <header
+          className={cn(
+            "z-30 h-12 sm:h-16 shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none bg-background border-b transition-colors duration-200",
+            scrolled ? "border-border/80" : "border-transparent"
+          )}
+        >
           {/* Left Header Area: Sidebar toggle on small screens */}
           <div className="flex items-center pointer-events-auto pl-3 sm:pl-0">
             {!sidebarOpen && (
@@ -290,11 +296,11 @@ export default function UserProfilePage() {
         </header>
 
         {/* Content Stream */}
-        <div className="flex-1 overflow-y-auto no-overscroll">
-          <div aria-hidden="true" className="pointer-events-none sticky top-0 z-20 h-0 shrink-0">
-            <div className="pt-5 pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-b from-background via-background/80 to-transparent" />
-          </div>
-          <div className="px-4 sm:px-6 pt-16 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12">
+        <div
+          className="flex-1 overflow-y-auto no-overscroll"
+          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+        >
+          <div className="px-4 sm:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12">
             <div className="w-full max-w-[820px] mx-auto py-2">
               <ProfilePanel
                 isLoading={isChatsLoading || loading || !user}

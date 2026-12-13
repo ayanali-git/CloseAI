@@ -185,7 +185,7 @@ export default function PlansPage() {
 
   return (
     <div className="mx-auto w-full min-w-0 py-12 text-foreground sm:py-20">
-      <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-16">
+      <header className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
         <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
           Plans
         </p>

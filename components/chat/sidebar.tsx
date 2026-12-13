@@ -1604,8 +1604,8 @@ export function Sidebar({
             }}
           >
             <div className="flex flex-col items-center relative z-20">
-              {/* Brand Emblem / Expand (h-14 container matching header h-14) */}
-              <div className="w-[60px] h-14 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center shrink-0">
+              {/* Brand Emblem / Expand (h-12 sm:h-16 container matching header h-12 sm:h-16) */}
+              <div className="w-[60px] h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center shrink-0">
                 <Tooltip open={isOpen || isAnyModalOpen ? false : undefined}>
                   <TooltipTrigger asChild>
                     <button
@@ -2084,7 +2084,7 @@ export function Sidebar({
           >
             <div
               className={cn(
-                "h-14 pt-[env(safe-area-inset-top,0px)] flex items-center justify-between relative z-20 shrink-0",
+                "h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] flex items-center justify-between relative z-20 shrink-0",
                 "pl-2 pr-2 max-xl:pl-6 sm:max-xl:pl-8"
               )}
             >
@@ -2866,7 +2866,7 @@ export function Sidebar({
                   >
                     <div
                       ref={dockRef}
-                      className="xl:hidden w-full h-14 pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-between gap-3"
+                      className="xl:hidden w-full h-12 sm:h-16 pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-between gap-3"
                     >
                       {/* New chat button */}
                       <button

@@ -209,30 +209,6 @@ export function Footer() {
                 </li>
               </ul>
             </div>
-
-            <div className="space-y-3">
-              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
-                Safety
-              </h4>
-              <ul className="space-y-2.5 text-base">
-                <li>
-                  <Link
-                    href="/research/safety"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Security & Privacy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research/safety"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Trust & Transparency
-                  </Link>
-                </li>
-              </ul>
-            </div>
           </div>
           <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
@@ -270,30 +246,6 @@ export function Footer() {
                     <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>CloseAI Business</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>CloseAI Education</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>CloseAI Enterprise</span>
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -323,6 +275,30 @@ export function Footer() {
                 </li>
               </ul>
             </div>
+
+            <div className="space-y-3">
+              <h4 className="text-base font-medium text-muted-foreground tracking-tight">
+                Safety
+              </h4>
+              <ul className="space-y-2.5 text-base">
+                <li>
+                  <Link
+                    href="/research/safety"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Security & Privacy
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/research/safety"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Trust & Transparency
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
           <div className="min-w-0 max-w-full space-y-8 lg:justify-self-center">
             <div className="space-y-3">
@@ -348,37 +324,29 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    href="/product/plans"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
-                    Resources
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Customer Stories
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/business/enterprise"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    Partner Network
+                    Plans
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/company/contact"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Contact Sales</span>
-                    <AnimatedArrowUpRight size={15} />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/business/enterprise"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Customer Support
                   </Link>
                 </li>
               </ul>

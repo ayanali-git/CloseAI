@@ -188,7 +188,7 @@ function FilePreviewCard({
         title="Preview image"
       >
         <ImagePreview src={imageUrl || ""} alt={file.name}>
-          <div className="w-14 h-14 rounded-xl overflow-hidden bg-neutral-100 dark:bg-[#262626] flex items-center justify-center shrink-0 hover:opacity-90 transition-all cursor-pointer">
+          <div className="w-14 h-12 sm:h-16 rounded-xl overflow-hidden bg-neutral-100 dark:bg-[#262626] flex items-center justify-center shrink-0 hover:opacity-90 transition-all cursor-pointer">
             {imageUrl ? (
               <img
                 src={imageUrl}

@@ -30,9 +30,6 @@ import { OverflowMarquee } from "@/components/ui/animated";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
 
-const sharedHeaderTitleClassName =
-  "relative flex-1 min-w-0 max-w-[140px] min-[400px]:max-w-[200px] min-[600px]:max-w-[280px] md:max-w-[253px] lg:max-w-[353px] xl:max-w-[453px] py-1 select-none";
-
 function SharedHeaderTitleMarquee({
   title,
   isLoading = false,
@@ -68,7 +65,7 @@ function SharedHeaderTitleMarquee({
   if (isError) return null;
   if (isLoading || !title) {
     return (
-      <div className={cn(sharedHeaderTitleClassName, "flex items-center overflow-hidden")}>
+      <div className="relative flex-1 min-w-0 max-w-[140px] min-[400px]:max-w-[200px] min-[600px]:max-w-[280px] md:max-w-[253px] lg:max-w-[353px] xl:max-w-[453px] py-1 select-none flex items-center overflow-hidden">
         <div
           style={{ width: "var(--shared-title-w, 180px)" }}
           className="h-4 rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
@@ -78,7 +75,10 @@ function SharedHeaderTitleMarquee({
   }
 
   return (
-    <span className={cn(sharedHeaderTitleClassName, "group")} tabIndex={0}>
+    <span
+      className="relative flex-1 min-w-0 max-w-[140px] min-[400px]:max-w-[200px] min-[600px]:max-w-[280px] md:max-w-[253px] lg:max-w-[353px] xl:max-w-[453px] py-1 select-none group"
+      tabIndex={0}
+    >
       <OverflowMarquee
         text={title}
         className="pr-1"
@@ -353,7 +353,7 @@ export default function PublicSharedChatPage() {
       </title>
 
       {/* Transparent Floating Header - Buttons float cleanly on top, matching c/[id] exactly */}
-      <header className="absolute top-0 left-0 right-0 z-30 h-14 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
+      <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
         <div
           className={cn(
             "flex items-center gap-2 sm:gap-2.5 min-w-0 pointer-events-auto ml-3 mr-3 sm:ml-0.5 h-10 px-3 bg-background rounded-full border select-none",
@@ -431,8 +431,8 @@ export default function PublicSharedChatPage() {
                   className={cn(
                     "group h-10 w-10 rounded-full border text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
                     isGuest
-                      ? "rounded-full bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
-                      : "rounded-xl bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
+                      ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
+                      : "bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
                   )}
                   aria-label="New Chat"
                 >
