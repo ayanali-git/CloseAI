@@ -101,7 +101,21 @@ export default function PublicSharedChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isError, setIsError] = useState<boolean>(false);
-  const [isSharing, setIsSharing] = useState<boolean>(false);
+  const [isSharing, setIsSharing] = useState(false);
+  const handleShareClick = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Public link copied");
+    } catch {
+      toast.error("Failed to copy public link");
+    } finally {
+      window.setTimeout(() => setIsSharing(false), 300);
+    }
+  };
+
+
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginModalDescription, setLoginModalDescription] = useState<string | undefined>(undefined);
@@ -290,18 +304,6 @@ export default function PublicSharedChatPage() {
     fetchSharedChat();
   }, [chatId]);
 
-  const handleShareClick = async () => {
-    setIsSharing(true);
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success("Public link copied");
-    } catch (e) {
-      toast.error("Failed to copy public link");
-    } finally {
-      setTimeout(() => setIsSharing(false), 300);
-    }
-  };
-
   // Extract full user prompt text if available to prevent truncated trailing "..." from DB titles
   const firstUserMsg = messages.find((m) => m.role === "user")?.content?.trim();
   const displayTitle = (firstUserMsg || chatTitle)
@@ -394,21 +396,21 @@ export default function PublicSharedChatPage() {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
+                    aria-label="Share chat"
                     disabled={isSharing}
                     onClick={handleShareClick}
                     className={cn(
-                      "group h-10 w-10 border text-foreground flex items-center justify-center rounded-full text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none",
+                      "group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/80 text-foreground transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:bg-secondary enabled:active:bg-secondary disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent",
                       isGuest
-                        ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
-                        : "bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
+                        ? "bg-white dark:bg-[#303030] dark:border-white/10 dark:enabled:hover:bg-[#404040] dark:enabled:active:bg-[#404040] dark:disabled:hover:bg-transparent dark:focus-visible:ring-offset-[#303030]"
+                        : "bg-background dark:border-none dark:focus-visible:ring-offset-[#101010]"
                     )}
                   >
                     {isSharing ? (
                       <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
                     ) : (
-                      <Upload className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      <Upload className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                     )}
-                    {/* <span className="hidden sm:inline">Share</span> */}
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={5} className="text-base">

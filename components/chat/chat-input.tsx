@@ -1185,8 +1185,8 @@ export function ChatInput({
           effectiveIsTemporary
             ? "border border-transparent"
             : isGuest
-            ? "border border-border/80 dark:border-none"
-            : "border border-border/80 dark:border-none",
+            ? "border border-border/80 dark:border-white/10"
+            : "border border-border/80",
           "focus-within:text-foreground dark:focus-within:text-foreground",
           isExpandedLayout
             ? "rounded-[25px] sm:rounded-3xl"

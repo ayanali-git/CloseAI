@@ -17,7 +17,6 @@ import { FilesDrawer, FilePreviewViewer } from "@/components/chat/drawer";
 import {
   ChevronDown,
   Share2,
-  Upload,
   MoreHorizontal,
   Folder,
   Pin,
@@ -26,6 +25,7 @@ import {
   ArchiveX,
   Trash2,
   Loader,
+  Upload,
   ArrowDown,
   PanelRight,
   SquarePen,
@@ -127,6 +127,20 @@ export default function ActiveChatPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+  const handleShareClick = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/sc/${chatId}`);
+      toast.success("Public link copied");
+    } catch {
+      toast.error("Failed to copy public link");
+    } finally {
+      window.setTimeout(() => setIsSharing(false), 300);
+    }
+  };
+
+
   const [isSidebarBtnHovered, setIsSidebarBtnHovered] = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(true);
   const [pendingMessage, setPendingMessage] = useState<{
@@ -1426,36 +1440,19 @@ export default function ActiveChatPage() {
                       <TooltipTrigger asChild>
                         <button
                           type="button"
+                          aria-label="Share chat"
                           disabled={isSharing}
-                          onClick={async () => {
-                            setIsSharing(true);
-                            try {
-                              const shareUrl = `${window.location.origin}/sc/${chatId}`;
-                              await navigator.clipboard.writeText(shareUrl);
-                              toast.success(
-                                "Public link copied"
-                              );
-                            } catch (e) {
-                              toast.error("Failed to copy public link");
-                            } finally {
-                              setTimeout(() => setIsSharing(false), 300);
-                            }
-                          }}
-                          className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none"
+                          onClick={handleShareClick}
+                          className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/80 text-foreground transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:bg-secondary enabled:active:bg-secondary disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent bg-background dark:border-none dark:focus-visible:ring-offset-[#101010]"
                         >
                           {isSharing ? (
                             <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
                           ) : (
-                            <Upload className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                            <Upload className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                           )}
-                          {/* <span className="hidden sm:inline">Share</span> */}
                         </button>
                       </TooltipTrigger>
-                      <TooltipContent
-                        side="bottom"
-                        sideOffset={5}
-                        className="text-base"
-                      >
+                      <TooltipContent side="bottom" sideOffset={5} className="text-base">
                         Share chat
                       </TooltipContent>
                     </Tooltip>

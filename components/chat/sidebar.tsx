@@ -847,16 +847,10 @@ export function Sidebar({
       align="start"
       sideOffset={side === "bottom" ? 6 : 20}
       collisionPadding={9}
-      className="w-[calc(100vw-2rem)] sm:w-[330px] max-w-[330px] p-0 rounded-xl bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 select-none transition-none animate-none duration-0 !transition-none !animate-none"
+      className="w-[calc(100vw-2rem)] sm:w-[330px] max-w-[330px] p-0 rounded-xl bg-background border border-border/80 overflow-hidden text-left z-50 select-none transition-none animate-none duration-0 !transition-none !animate-none"
     >
       {/* Search Simple Sky Blue & Soft Lilac Gradient Banner with DiceBear Glass SVG */}
-      <div className="h-32 w-full relative overflow-hidden bg-gradient-to-tr from-[#ebb8f7] via-[#5bb5f8] via-25% to-[#72ccfd]">
-        <img
-          src="https://api.dicebear.com/10.x/glass/svg?seed=Search%20the%20web"
-          alt="Search the web"
-          className="w-full h-full object-cover select-none pointer-events-none"
-        />
-      </div>
+      <div className="h-32 w-full relative overflow-hidden bg-gradient-to-tr from-[#ebb8f7] via-[#5bb5f8] via-25% to-[#72ccfd]" />
       <div className="p-4">
         <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
           Search the web
@@ -2126,13 +2120,7 @@ export function Sidebar({
                         onOpenAutoFocus={(e) => e.preventDefault()}
                         className="w-[330px] p-0 rounded-xl bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
                       >
-                        <div className="h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]">
-                          <img
-                            src="https://api.dicebear.com/10.x/glass/svg?seed=Try%20advanced%20features%20for%20free"
-                            alt="Try advanced features for free"
-                            className="w-full h-full object-cover select-none pointer-events-none"
-                          />
-                        </div>
+                        <div className="h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]" />
                         <div className="p-4">
                           <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
                             Try advanced features for free
