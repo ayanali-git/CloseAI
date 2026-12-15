@@ -362,7 +362,7 @@ function BlogsIndexView({
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
               className={cn(
-                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border bg-white p-3 backdrop-blur-none',
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-[25px] sm:rounded-3xl !border bg-white p-3 backdrop-blur-none',
                 isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'
               )}
             >
@@ -495,7 +495,7 @@ function BlogsIndexView({
               onOpenAutoFocus={handlePopoverAutoFocus}
               style={popoverWidthStyle}
               className={cn(
-                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-xl !border bg-white p-3 backdrop-blur-none',
+                'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-[25px] sm:rounded-3xl !border bg-white p-3 backdrop-blur-none',
                 isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'
               )}
             >

@@ -21,7 +21,7 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useDropzone } from "react-dropzone";
 import {
   Tooltip,
@@ -142,7 +142,6 @@ interface ChatInputProps {
   disableAttach?: boolean;
   isGuest?: boolean;
   isTemporary?: boolean;
-  isPersonalized?: boolean;
   isWelcomeScreen?: boolean;
   className?: string;
   onOpenLoginModal?: (options?: { description?: string; title?: string }) => void;
@@ -290,7 +289,6 @@ export function ChatInput({
   disableAttach = false,
   isGuest = false,
   isTemporary,
-  isPersonalized,
   isWelcomeScreen,
   className,
   onOpenLoginModal,
@@ -326,30 +324,14 @@ export function ChatInput({
   const [currentModel, setCurrentModel] = useState(selectedModel);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [dictationEnabled, setDictationEnabled] = useState(true);
-  const [urlIsTemporary, setUrlIsTemporary] = useState(false);
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const isWelcomePage = Boolean(
     isWelcomeScreen || pathname === "/c" || pathname === "/gc"
   );
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const checkTemp = () => {
-        if (isGuest || window.location.pathname === "/gc" || window.location.pathname.startsWith("/gc/")) {
-          setUrlIsTemporary(false);
-          return;
-        }
-        const params = new URLSearchParams(window.location.search);
-        setUrlIsTemporary(isTemporaryChatParam(params));
-      };
-      checkTemp();
-      window.addEventListener("popstate", checkTemp);
-      return () => window.removeEventListener("popstate", checkTemp);
-    }
-  }, [isGuest]);
-
   const isGuestMode = Boolean(isGuest || pathname === "/gc" || pathname?.startsWith("/gc/"));
-  const effectiveIsTemporary = Boolean(!isGuestMode && (isTemporary ?? urlIsTemporary));
+  const effectiveIsTemporary = !isGuestMode && (isTemporary ?? isTemporaryChatParam(searchParams));
 
   useEffect(() => {
     const syncDictation = () => setDictationEnabled(getDictationEnabled());
@@ -1133,15 +1115,11 @@ export function ChatInput({
             className={cn(
               "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0",
               pillButtonFocusRing,
-              isTyping
-                ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
-                : isUploading
+              isUploading && !isTyping
                 ? "bg-secondary text-foreground cursor-wait opacity-90"
-                : hasContent
+                : isTyping || hasContent
                 ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
-                : isGuest || (effectiveIsTemporary && isPersonalized === false)
-                ? "bg-send-btn border border-border/80 dark:border-none text-send-btn-foreground cursor-not-allowed opacity-60"
-                : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                : "bg-send-btn border border-border/80 dark:border-none text-send-btn-foreground cursor-not-allowed opacity-60"
             )}
             aria-label={isTyping ? "Stop generating" : "Send message"}
           >

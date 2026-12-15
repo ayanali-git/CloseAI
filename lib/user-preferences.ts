@@ -103,9 +103,6 @@ export function getAccentColor(): AccentColor {
 
 export function setAccentColor(color: AccentColor) {
   write(KEYS.accent, color);
-  if (typeof document !== "undefined") {
-    document.documentElement.dataset.accent = color;
-  }
 }
 
 export function getPersonalization(): PersonalizationPrefs {
@@ -160,7 +157,7 @@ export function setNotificationPrefs(prefs: NotificationPrefs) {
   write(KEYS.notifications, JSON.stringify(prefs));
 }
 
-export function applyStoredAppearance() {
+export function applyStoredAppearance(accentEnabled: boolean) {
   if (typeof document === "undefined") return;
   const contrast = getContrastMode();
   document.documentElement.classList.toggle(
@@ -171,7 +168,7 @@ export function applyStoredAppearance() {
     "contrast-less",
     contrast === "less"
   );
-  document.documentElement.dataset.accent = getAccentColor();
+  document.documentElement.dataset.accent = accentEnabled ? getAccentColor() : "white";
 }
 
 import languagesData from "@/data/languages.json";

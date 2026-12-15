@@ -5,6 +5,12 @@
  */
 
 const COOKIE_NAME = "temporary_chats";
+const TEMPORARY_CHATS_CHANGED = "closeai-temporary-chats-changed";
+
+export function subscribeToTemporaryChats(onChange: () => void) {
+  window.addEventListener(TEMPORARY_CHATS_CHANGED, onChange);
+  return () => window.removeEventListener(TEMPORARY_CHATS_CHANGED, onChange);
+}
 
 /**
  * Returns the set of all active temporary chat IDs from cookies.
@@ -33,18 +39,20 @@ export function isTemporaryChat(chatId: string | null | undefined): boolean {
   return getTemporaryChatIds().has(chatId);
 }
 
-/**
- * Adds a chat ID to temporary_chats cookie.
- */
-export function addTemporaryChat(chatId: string): void {
-  if (!chatId || typeof document === "undefined") return;
-  const currentIds = Array.from(getTemporaryChatIds());
-  const updatedSet = new Set(currentIds);
-  updatedSet.add(chatId);
-  const cookieValue = Array.from(updatedSet).join(",");
+function saveTemporaryChatIds(ids: Set<string>) {
+  const cookieValue = Array.from(ids).join(",");
   document.cookie = `${COOKIE_NAME}=${encodeURIComponent(
     cookieValue
   )}; path=/; max-age=31536000; SameSite=Lax`;
+  window.dispatchEvent(new Event(TEMPORARY_CHATS_CHANGED));
+}
+
+export function addTemporaryChat(chatId: string): void {
+  if (!chatId || typeof document === "undefined") return;
+  const ids = getTemporaryChatIds();
+  if (ids.has(chatId)) return;
+  ids.add(chatId);
+  saveTemporaryChatIds(ids);
 }
 
 /**
@@ -52,13 +60,8 @@ export function addTemporaryChat(chatId: string): void {
  */
 export function removeTemporaryChat(chatId: string): void {
   if (!chatId || typeof document === "undefined") return;
-  const currentIds = Array.from(getTemporaryChatIds());
-  const updatedSet = new Set(currentIds);
-  updatedSet.delete(chatId);
-  const cookieValue = Array.from(updatedSet).join(",");
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(
-    cookieValue
-  )}; path=/; max-age=31536000; SameSite=Lax`;
+  const ids = getTemporaryChatIds();
+  if (ids.delete(chatId)) saveTemporaryChatIds(ids);
 }
 
 /**

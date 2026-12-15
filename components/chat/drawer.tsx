@@ -1284,7 +1284,6 @@ export function EditProfileDrawer({
                     aria-label={`Select ${shape.label} shape`}
                     title={shape.label}
                   >
-                    {/* The avatar clip would cut off a box shadow, so trace it behind the preview. */}
                     <span
                       aria-hidden="true"
                       style={clipStyle}

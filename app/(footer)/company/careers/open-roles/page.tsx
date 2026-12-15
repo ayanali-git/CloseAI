@@ -84,17 +84,17 @@ function RoleFilter({ name, options, value, align }: {
         align={align}
         sideOffset={8}
         collisionPadding={12}
-        className="z-30 w-[calc(var(--radix-dropdown-menu-trigger-width)*2+0.75rem)] max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-xl !border !border-border/80 !bg-background p-1.5 backdrop-blur-none dark:!border-white/10"
+        className="z-30 w-[calc(var(--radix-dropdown-menu-trigger-width)*2+0.75rem)] max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[25px] sm:rounded-3xl !border !border-border/80 !bg-background p-1.5 backdrop-blur-none dark:!border-white/10"
       >
         {options.map(option => (
           <DropdownMenuItem
             key={option}
             aria-current={option === value || undefined}
             onSelect={() => router.push(withSearchSelections({ [name]: option === options[0] ? [] : [option] }), { scroll: false })}
-            className="justify-between gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary"
+            className="group justify-between gap-2 rounded-xl px-3 py-2 text-sm hover:bg-secondary active:bg-secondary"
           >
             <span>{option}</span>
-            {option === value && <Check aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
+            {option === value && <Check aria-hidden="true" className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground shrink-0" />}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

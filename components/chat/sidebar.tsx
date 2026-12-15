@@ -412,6 +412,7 @@ export function Sidebar({
   const [showReportBugModal, setShowReportBugModal] = useState(false);
   const [chatToDelete, setChatToDelete] = useState<Chat | null>(null);
   const isAnyModalOpen = showLogoutModal || showReportBugModal || !!chatToDelete || showSearchModal;
+  const [productMenuOpen, setProductMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileAccountMenuOpen, setMobileAccountMenuOpen] = useState(false);
   const [mobileGuestSettingsMenuOpen, setMobileGuestSettingsMenuOpen] = useState(false);
@@ -424,23 +425,27 @@ export function Sidebar({
   const [webSearchHoverOpen, setWebSearchHoverOpen] = useState(false);
   const [railWebSearchHoverOpen, setRailWebSearchHoverOpen] = useState(false);
   const [guestPopoverOpen, setGuestPopoverOpen] = useState(false);
-  const isWebSearchMouseHoveringRef = useRef(false);
-  const ignoreNextWebSearchOpenRef = useRef(false);
+
+  const handleWebSearchHover = (open: boolean) => {
+    setWebSearchHoverOpen(open);
+    if (open) {
+      setGuestPopoverOpen(false);
+      onWebSearchHover?.();
+    }
+  };
+
   const dockRef = useRef<HTMLDivElement>(null);
   const [dockWidth, setDockWidth] = useState<number | null>(null);
 
   useEffect(() => {
     if (!dockRef.current) return;
-    const updateWidth = () => {
-      if (dockRef.current) {
-        setDockWidth(dockRef.current.clientWidth);
-      }
-    };
-    updateWidth();
-    const ro = new ResizeObserver(updateWidth);
+    // The dock's content box excludes the sidebar gutters at every breakpoint.
+    const ro = new ResizeObserver(([entry]) => {
+      setDockWidth(entry.contentRect.width);
+    });
     ro.observe(dockRef.current);
     return () => ro.disconnect();
-  }, [isOpen, user, isGuestMode]);
+  }, []);
 
   const prevSidebarOpenForModalRef = useRef<boolean | null>(null);
   const prevSidebarOpenForSettingsRef = useRef<boolean | null>(null);
@@ -645,6 +650,9 @@ export function Sidebar({
     setIsBorderHovered(false);
     setIsEmptySpaceHovered(false);
     if (!isOpen) {
+      setProductMenuOpen(false);
+      setGuestPopoverOpen(false);
+      setAccountMenuOpen(false);
       setMobileHelpMenuOpen(false);
       setMobileAccountMenuOpen(false);
       setMobileGuestSettingsMenuOpen(false);
@@ -656,7 +664,7 @@ export function Sidebar({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented) {
         if (showLogoutModal || chatToDelete || showReportBugModal || showSearchModal) return;
         onToggle();
       }
@@ -847,7 +855,7 @@ export function Sidebar({
       align="start"
       sideOffset={side === "bottom" ? 6 : 20}
       collisionPadding={9}
-      className="w-[calc(100vw-2rem)] sm:w-[330px] max-w-[330px] p-0 rounded-xl bg-background border border-border/80 overflow-hidden text-left z-50 select-none transition-none animate-none duration-0 !transition-none !animate-none"
+      className="w-[calc(100vw-2rem)] sm:w-[330px] max-w-[330px] max-h-[var(--radix-hover-card-content-available-height)] p-0 rounded-xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] select-none transition-none animate-none duration-0 !transition-none !animate-none"
     >
       {/* Search Simple Sky Blue & Soft Lilac Gradient Banner with DiceBear Glass SVG */}
       <div className="h-32 w-full relative overflow-hidden bg-gradient-to-tr from-[#ebb8f7] via-[#5bb5f8] via-25% to-[#72ccfd]" />
@@ -866,7 +874,7 @@ export function Sidebar({
               closeCard();
               (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
             }}
-            className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Sign up for free
           </button>
@@ -1010,7 +1018,7 @@ export function Sidebar({
             <span>Accounts</span>
           </button>
           <div className={cn("h-[1px] bg-neutral-200 my-1", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
-          <div data-account-row className="flex items-center justify-between px-2 py-2 rounded-xl bg-secondary">
+          <div data-account-row className="group flex items-center justify-between px-2 py-2 rounded-xl bg-secondary">
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
                 <AvatarImage src={avatarUrl} />
@@ -1056,7 +1064,7 @@ export function Sidebar({
               (e.currentTarget as HTMLElement)?.blur();
               setAccountSubView("accounts");
             }}
-            className="w-full flex items-center gap-2 px-2 py-2 rounded-xl [@media(hover:hover)]:hover:bg-secondary active:bg-secondary text-left transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
+            className="group w-full flex items-center gap-2 px-2 py-2 rounded-xl [@media(hover:hover)]:hover:bg-secondary active:bg-secondary text-left transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
           >
             <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
               <AvatarImage src={avatarUrl} />
@@ -1075,7 +1083,7 @@ export function Sidebar({
                 {planDisplay}
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground ml-auto shrink-0" />
+            <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground ml-auto shrink-0" />
           </button>
         ) : (
           <DropdownMenuSub>
@@ -1198,13 +1206,13 @@ export function Sidebar({
               (e.currentTarget as HTMLElement)?.blur();
               setAccountSubView("help");
             }}
-            className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
+            className="group w-full flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
           >
             <div className="flex items-center gap-2">
-              <LifeBuoy className="w-5 h-5 text-muted-foreground" />
+              <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
               <span>Help</span>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
           </button>
         ) : (
           <DropdownMenuSub>
@@ -1446,13 +1454,13 @@ export function Sidebar({
             (e.currentTarget as HTMLElement)?.blur();
             setMobileGuestSubView("help");
           }}
-          className="w-full flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary dark:hover:bg-[#404040] dark:active:bg-[#404040] transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
+          className="group w-full flex items-center justify-between px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary dark:hover:bg-[#404040] dark:active:bg-[#404040] transition-colors cursor-pointer outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
         >
           <div className="flex items-center gap-2">
-            <LifeBuoy className="w-5 h-5 text-muted-foreground" />
+            <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
             <span>Help</span>
           </div>
-          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
         </button>
 
         <div className="h-[1px] bg-neutral-200 dark:bg-[#404040] my-1 -mx-1.5" />
@@ -1960,7 +1968,7 @@ export function Sidebar({
                       side="right"
                       align="end"
                       sideOffset={5}
-                      className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
+                      className="w-64 max-w-[calc(100vw-24px)] rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                     >
                       {renderAccountMenuItems()}
                     </DropdownMenuContent>
@@ -2028,7 +2036,7 @@ export function Sidebar({
                       onCloseAutoFocus={(e) => {
                         e.preventDefault();
                       }}
-                      className="w-64 max-w-[calc(100vw-24px)] rounded-full p-1.5 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 select-none outline-none focus:outline-none ring-0 space-y-0.5"
+                      className="w-64 max-w-[calc(100vw-24px)] rounded-[25px] sm:rounded-3xl p-1.5 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 select-none outline-none focus:outline-none ring-0 space-y-0.5"
                     >
                       {renderHelpMenuItems()}
                     </DropdownMenuContent>
@@ -2076,96 +2084,112 @@ export function Sidebar({
             )}
             aria-hidden={!isOpen}
           >
-            <div
-              className={cn(
-                "h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] flex items-center justify-between relative z-20 shrink-0",
-                "pl-2 pr-2 max-xl:pl-6 sm:max-xl:pl-8"
-              )}
-            >
-              {!user ? (
-                <>
-                  <Link
-                    href="/"
-                    className="xl:hidden flex items-center gap-2 max-xl:-ml-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none"
-                    aria-label="CloseAI"
-                  >
-                    <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
-                      CloseAI
-                    </span>
-                  </Link>
-                  <div className="hidden xl:block">
-                    <Popover
-                      open={guestPopoverOpen}
-                      onOpenChange={(open) => {
-                        setGuestPopoverOpen(open);
-                        if (open) {
-                          setWebSearchHoverOpen(false);
-                        }
-                      }}
-                    >
-                      <PopoverTrigger asChild>
-                        <Link
-                          href="/"
-                          className="h-10 px-3 flex items-center rounded-full text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background group select-none"
-                          aria-label="CloseAI"
-                        >
-                          <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">CloseAI</span>
-                          {/* <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground group-data-[state=open]:text-foreground shrink-0 transition-colors" /> */}
-                        </Link>
-                      </PopoverTrigger>
-                      {/* <PopoverContent
-                        align="start"
-                        sideOffset={5}
-                        collisionPadding={9}
-                        onOpenAutoFocus={(e) => e.preventDefault()}
-                        className="w-[330px] p-0 rounded-xl bg-card dark:bg-[#303030] border border-border/80 dark:border-none overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
-                      >
-                        <div className="h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]" />
-                        <div className="p-4">
-                          <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
-                            Try advanced features for free
-                          </h4>
-                          <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
-                            Get efficient responses, upload files, plus thinking capabilities, upload files, and more by logging in.
-                          </p>
-                          <div className="flex items-center gap-2 mt-4">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setGuestPopoverOpen(false);
-                                handleOpenLoginModal();
-                              }}
-                              className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
-                            >
-                              Sign up for free
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setGuestPopoverOpen(false);
-                                handleOpenLoginModal();
-                              }}
-                              className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
-                            >
-                              Log in
-                            </button>
-                          </div>
-                        </div>
-                      </PopoverContent> */}
-                    </Popover>
-                  </div>
-                </>
-              ) : (
-                <Link
-                  href="/"
-                  className="flex items-center gap-2 max-xl:-ml-1.5 px-1.5 xl:px-3 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
-                  aria-label="CloseAI"
+            <div className="h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-2 flex items-center justify-between relative z-20 shrink-0 max-xl:border-b max-xl:border-transparent">
+              {!isAuthenticated ? (
+                <Popover
+                  open={guestPopoverOpen}
+                  onOpenChange={(open) => {
+                    setGuestPopoverOpen(open);
+                    if (open) {
+                      setWebSearchHoverOpen(false);
+                    }
+                  }}
                 >
-                  <span className="font-medium text-xl tracking-tight text-foreground hover:opacity-90">
-                    CloseAI
-                  </span>
-                </Link>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      tabIndex={isOpen ? 0 : -1}
+                      className="group flex h-10 items-center gap-1 rounded-full px-4 text-xl font-medium tracking-tight text-foreground hover:bg-secondary max-xl:dark:hover:bg-[#404040] data-[state=open]:bg-secondary data-[state=open]:max-xl:dark:bg-[#404040] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <span className="max-xl:leading-none max-xl:-translate-y-px">CloseAI</span>
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    sideOffset={5}
+                    collisionPadding={9}
+                    onOpenAutoFocus={(e) => e.preventDefault()}
+                    className="w-[330px] max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
+                  >
+                    <div className="h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]" />
+                    <div className="p-4">
+                      <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
+                        Try advanced features for free
+                      </h4>
+                      <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
+                        Get efficient responses, use advanced thinking, upload files, and more by logging in.
+                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGuestPopoverOpen(false);
+                            handleOpenLoginModal();
+                          }}
+                          className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
+                        >
+                          Sign up for free
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGuestPopoverOpen(false);
+                            handleOpenLoginModal();
+                          }}
+                          className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
+                        >
+                          Log in
+                        </button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              ) : (
+                <DropdownMenu open={productMenuOpen} onOpenChange={setProductMenuOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      tabIndex={isOpen ? 0 : -1}
+                      className="group flex h-10 items-center gap-1 rounded-full px-4 text-xl font-medium tracking-tight text-foreground hover:bg-secondary data-[state=open]:bg-secondary transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                    >
+                      <span className="max-xl:leading-none max-xl:-translate-y-px">CloseAI</span>
+                      <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    sideOffset={5}
+                    collisionPadding={8}
+                    style={{ width: dockWidth || undefined }}
+                    className="max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 select-none transition-none animate-none"
+                  >
+                    <DropdownMenuItem aria-current="true" className="group justify-between gap-3 p-2.5">
+                      <div className="flex flex-col">
+                        <span className="text-xl font-semibold">CloseAI</span>
+                        <span className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                          Create, learn, and explore
+                        </span>
+                      </div>
+                      <Check className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      aria-disabled="true"
+                      aria-label="Codex, coming soon"
+                      onSelect={(event) => event.preventDefault()}
+                      className="flex-col items-start p-2.5 cursor-not-allowed opacity-60"
+                    >
+                      <AnimatedComingSoonText
+                        label="Codex"
+                        comingSoonText="Coming soon"
+                        className="text-xl font-semibold py-0"
+                      />
+                      <span className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                        Build, debug, and ship
+                      </span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
 
               <div
@@ -2337,43 +2361,22 @@ export function Sidebar({
                   {/* Web search */}
                   <HoverCard
                     open={webSearchHoverOpen}
-                    onOpenChange={(open) => {
-                      if (
-                        typeof window !== "undefined" &&
-                        window.innerWidth < 1280
-                      ) {
-                        setWebSearchHoverOpen(false);
-                        return;
-                      }
-                      setWebSearchHoverOpen(open);
-                      if (open) {
-                        setGuestPopoverOpen(false);
-                        onWebSearchHover?.();
-                      }
-                    }}
-                    openDelay={100}
+                    onOpenChange={handleWebSearchHover}
+                    openDelay={isMobileScreen ? 0 : 100}
                     closeDelay={200}
                   >
-                    <HoverCardTrigger asChild>
+                    <HoverCardTrigger
+                      asChild
+                      onPointerDown={(event) => {
+                        if (isMobileScreen && event.pointerType === "touch" && event.isPrimary) {
+                          handleWebSearchHover(true);
+                        }
+                      }}
+                      onPointerCancel={() => setWebSearchHoverOpen(false)}
+                      onClick={() => handleOpenLoginModal({ description: "To continue with Web search" })}
+                    >
                       <button
                         type="button"
-                        onClick={(e) => {
-                          if (
-                            typeof window !== "undefined" &&
-                            window.innerWidth < 1280
-                          ) {
-                            e.preventDefault();
-                            setWebSearchHoverOpen(false);
-                            (handleOpenLoginModal || onOpenWebSearchModal)?.({
-                              description: "To continue with Web search",
-                            });
-                            return;
-                          }
-                          setWebSearchHoverOpen(false);
-                          (handleOpenLoginModal || onOpenWebSearchModal)?.({
-                            description: "To continue with Web search",
-                          });
-                        }}
                         className={cn(
                           "w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
                           webSearchHoverOpen && "bg-secondary"
@@ -2569,6 +2572,7 @@ export function Sidebar({
             {/* Expanded Bottom Dock (mt-auto)
                 Unified px-2 across screens provides consistent 8px margins for Chat on the left and Settings / Profile on the right. */}
             <div
+              ref={dockRef}
               className={cn(
                 "mt-auto w-full relative z-20 select-none px-2",
                 user || isAuthLoading
@@ -2669,7 +2673,7 @@ export function Sidebar({
                         side="top"
                         align="start"
                         sideOffset={5}
-                        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
+                        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                       >
                         {renderAccountMenuItems()}
                       </DropdownMenuContent>
@@ -2685,7 +2689,6 @@ export function Sidebar({
                     }}
                   >
                     <div
-                      ref={dockRef}
                       className="xl:hidden w-full h-10 flex items-center justify-between gap-3"
                     >
                       {/* New chat button */}
@@ -2732,7 +2735,7 @@ export function Sidebar({
                       align="end"
                       sideOffset={5}
                       style={{ width: dockWidth ? `${dockWidth}px` : "auto" }}
-                      className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
+                      className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                     >
                       {renderAccountMenuItems()}
                     </DropdownMenuContent>
@@ -2796,7 +2799,7 @@ export function Sidebar({
                         side="top"
                         align="start"
                         sideOffset={5}
-                        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] rounded-xl p-1.5 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 select-none outline-none focus:outline-none ring-0 space-y-0.5"
+                        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] rounded-[25px] sm:rounded-3xl p-1.5 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 select-none outline-none focus:outline-none ring-0 space-y-0.5"
                       >
                         {renderHelpMenuItems()}
                       </DropdownMenuContent>
@@ -2853,7 +2856,6 @@ export function Sidebar({
                     }}
                   >
                     <div
-                      ref={dockRef}
                       className="xl:hidden w-full h-12 sm:h-16 pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-between gap-3"
                     >
                       {/* New chat button */}
@@ -2900,7 +2902,7 @@ export function Sidebar({
                       align="end"
                       sideOffset={5}
                       style={{ width: dockWidth ? `${dockWidth}px` : "auto" }}
-                      className="w-64 max-w-[calc(100vw-24px)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-xl p-2 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 outline-none focus:outline-none ring-0"
+                      className="w-64 max-w-[calc(100vw-24px)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 outline-none focus:outline-none ring-0"
                     >
                       {renderGuestSettingsMenuItems()}
                     </DropdownMenuContent>

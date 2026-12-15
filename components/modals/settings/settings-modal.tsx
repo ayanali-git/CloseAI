@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -26,7 +26,7 @@ import { PersonalizationPanel } from "@/components/modals/settings/personalizati
 import { PlansPanel } from "@/components/modals/settings/plans-panel";
 import { ProfilePanel } from "@/components/modals/settings/profile-panel";
 import { useAuth } from "@/hooks/use-auth";
-import { useModalTheme } from "@/hooks/use-modal-theme";
+import { useAccentEnabled, useModalTheme } from "@/hooks/use-modal-theme";
 import {
   closeSettings,
   openSettings,
@@ -34,7 +34,7 @@ import {
   resolveVisibleSettingsSection,
   type SettingsSection,
 } from "@/lib/settings-hash";
-import { applyStoredAppearance } from "@/lib/user-preferences";
+import { applyStoredAppearance, PREFERENCE_EVENT } from "@/lib/user-preferences";
 import {
   NativeDropdownMenu,
   type DropdownOption,
@@ -574,15 +574,21 @@ export function SettingsPanelSkeleton() {
   );
 }
 
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 export function SettingsHost() {
   const { user, loading } = useAuth();
+  const accentEnabled = useAccentEnabled();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState<SettingsSection | "root">("root");
 
-  useEffect(() => {
-    applyStoredAppearance();
-  }, []);
+  useIsomorphicLayoutEffect(() => {
+    const syncAppearance = () => applyStoredAppearance(accentEnabled);
+    syncAppearance();
+    window.addEventListener(PREFERENCE_EVENT, syncAppearance);
+    return () => window.removeEventListener(PREFERENCE_EVENT, syncAppearance);
+  }, [accentEnabled]);
 
   useEffect(() => {
     if (loading) return;

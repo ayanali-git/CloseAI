@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsRow } from "@/components/modals/settings/settings-modal";
 import { NativeDropdownMenu } from "@/components/ui/native-dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { useAccentEnabled } from "@/hooks/use-modal-theme";
 import {
   getAccentColor,
   getContrastMode,
@@ -51,10 +52,7 @@ const languageOptions: DropdownOption[] = [
 export function GeneralPanel() {
   const { theme, setTheme } = useTheme();
   const { user } = useAuth();
-  // Contrast and Dictation are for signed-in users only.
-  // Appearance, Accent color, and Language are available for all users (including guests).
-  // Using `Boolean(user)` (instead of `!isGuest`) means these rows never
-  // flash on screen while auth is still loading.
+  const accentEnabled = useAccentEnabled();
   const isAuthed = Boolean(user);
 
   const [mounted, setMounted] = useState(false);
@@ -79,8 +77,7 @@ export function GeneralPanel() {
   if (!mounted) {
     return (
       <div className="space-y-1">
-        {/* Guests see 3 rows (Appearance, Accent color, Language); signed-in users see 5 */}
-        {Array.from({ length: isAuthed ? 5 : 3 }).map((_, i) => (
+        {Array.from({ length: 2 + Number(isAuthed) + Number(accentEnabled) }).map((_, i) => (
           <div
             key={i}
             className="h-12 sm:h-16 border-b border-border/80 dark:border-white/10 last:border-0 flex items-center justify-between"
@@ -126,24 +123,26 @@ export function GeneralPanel() {
         </SettingsRow>
       ) : null}
 
-      <SettingsRow label="Accent color">
-        <NativeDropdownMenu
-          ariaLabel="Accent color"
-          value={accent}
-          onChange={(value) => {
-            setAccent(value);
-            setAccentColor(value);
-          }}
-          options={[
-            { value: "white", label: "Default" },
-            { value: "blue", label: "Blue" },
-            { value: "green", label: "Green" },
-            { value: "purple", label: "Purple" },
-            { value: "yellow", label: "Yellow" },
-            { value: "pink", label: "Pink" },
-          ]}
-        />
-      </SettingsRow>
+      {accentEnabled && (
+        <SettingsRow label="Accent color">
+          <NativeDropdownMenu
+            ariaLabel="Accent color"
+            value={accent}
+            onChange={(value) => {
+              setAccent(value);
+              setAccentColor(value);
+            }}
+            options={[
+              { value: "white", label: "Default" },
+              { value: "blue", label: "Blue" },
+              { value: "green", label: "Green" },
+              { value: "purple", label: "Purple" },
+              { value: "yellow", label: "Yellow" },
+              { value: "pink", label: "Pink" },
+            ]}
+          />
+        </SettingsRow>
+      )}
 
       <SettingsRow label="Language">
         <NativeDropdownMenu

@@ -66,6 +66,9 @@ function NewChatContent() {
     isTemporaryChatParam(searchParams)
   );
   const isPersonalized = searchParams?.get("personalized") !== "false";
+  const temporaryQuery = isTemporary
+    ? `?tc=true${isPersonalized ? "" : "&personalized=false"}`
+    : "";
   const [isPersonalizedMenuOpen, setIsPersonalizedMenuOpen] = useState(false);
 
   const showHeaderButtons = !isSigningOut && !loading && !!user;
@@ -93,6 +96,7 @@ function NewChatContent() {
       params.set("tc", "true");
     } else {
       params.delete("tc");
+      params.delete("temporary-chat");
       params.delete("personalized");
     }
     const q = params.toString();
@@ -179,15 +183,11 @@ function NewChatContent() {
             model: selectedModel,
             think: thinkMode,
             isTemporary,
-            isPersonalized,
           })
         );
       }
 
-      const tcQuery = isTemporary
-        ? `?tc=true${!isPersonalized ? "&personalized=false" : ""}`
-        : "";
-      router.replace(`/c/${newChat.id}${tcQuery}`);
+      router.replace(`/c/${newChat.id}${temporaryQuery}`);
     } catch (error: any) {
       console.error("Error auto-starting chat:", error);
       toast.error(error.message || "Failed to start chat");
@@ -279,15 +279,11 @@ function NewChatContent() {
             think: thinkMode,
             files: fileData,
             isTemporary,
-            isPersonalized,
           })
         );
       }
 
-      const tcQuery = isTemporary
-        ? `?tc=true${!isPersonalized ? "&personalized=false" : ""}`
-        : "";
-      router.push(`/c/${newChat.id}${tcQuery}`);
+      router.push(`/c/${newChat.id}${temporaryQuery}`);
     } catch (error: any) {
       console.error("Error sending message:", error);
       toast.error(error.message || "Failed to send message");
@@ -407,7 +403,7 @@ function NewChatContent() {
                     <DropdownMenuContent
                       align="end"
                       sideOffset={5}
-                      className="sm:w-full w-screen rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80 z-50"
+                      className="sm:w-full w-screen rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 z-50"
                     >
                       <DropdownMenuItem
                         onClick={() => handleSetPersonalized(true)}
@@ -418,11 +414,11 @@ function NewChatContent() {
                             Personalized
                           </span>
                           <span className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                            Reference memory, plugins, and custom instructions
+                            References memory, plugins, and custom instructions
                           </span>
                         </div>
                         {isPersonalized && (
-                          <Check className="w-5 h-5 text-foreground shrink-0 mt-0.5" />
+                          <Check className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 mt-0.5" />
                         )}
                       </DropdownMenuItem>
 
@@ -435,7 +431,7 @@ function NewChatContent() {
                             Unpersonalized
                           </span>
                           <span className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                            Reference memory, plugins, and custom instructions
+                            Ignores memory, plugins, and custom instructions
                           </span>
                         </div>
                         {!isPersonalized && (
@@ -533,7 +529,6 @@ function NewChatContent() {
                   centered={false}
                   showDisclaimer={false}
                   isTemporary={isTemporary}
-                  isPersonalized={isPersonalized}
                 />
               </WelcomeScreen>
             )}

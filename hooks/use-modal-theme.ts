@@ -1,8 +1,30 @@
 "use client";
 
-import { useRef } from "react";
-import { usePathname } from "next/navigation";
+import { useRef, useSyncExternalStore } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { isTemporaryChat, isTemporaryChatParam, subscribeToTemporaryChats } from "@/lib/temporary-chat";
+
+export function useAccentEnabled() {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const chatId = pathname?.match(/^\/c\/([^/]+)/)?.[1];
+  const temporaryByCookie = useSyncExternalStore(
+    subscribeToTemporaryChats,
+    () => isTemporaryChat(chatId),
+    () => Boolean(chatId)
+  );
+  const isTemporary = isTemporaryChatParam(params) || temporaryByCookie;
+  const isPersonalized = params?.get("personalized") !== "false";
+
+  return (
+    Boolean(user) &&
+    pathname !== "/gc" &&
+    !pathname?.startsWith("/gc/") &&
+    (!isTemporary || isPersonalized)
+  );
+}
 
 export interface UseModalThemeOptions {
   isGuest?: boolean;

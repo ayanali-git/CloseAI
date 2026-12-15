@@ -1282,7 +1282,7 @@ export function MarketingHeader() {
                     <button
                       type="button"
                       onClick={() => openLoginModal()}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#303030] dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-card-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <span>Sign up for free</span>
                     </button>

@@ -387,7 +387,7 @@ export function ThinkReasoning({
         )}
         <ChevronRight
           size={20}
-          className="shrink-0 stroke-[1.5] text-muted-foreground group-aria-expanded:rotate-90 group-aria-expanded:text-foreground group-hover:text-foreground transition-[transform,color] duration-150 motion-reduce:transition-none"
+          className="shrink-0 stroke-[1.5] text-muted-foreground group-hover:text-foreground group-aria-expanded:rotate-90 transition-transform duration-200 ease-in-out"
         />
       </button>
 

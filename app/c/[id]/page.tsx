@@ -256,9 +256,6 @@ export default function ActiveChatPage() {
 
   const handleClosePreview = () => {
     setActivePreviewFile(null);
-    if (typeof window !== "undefined" && window.location.search) {
-      window.history.replaceState({}, "", `/c/${chatId}`);
-    }
     const shouldReopenSidebar =
       prevSidebarOpenRef.current !== null
         ? prevSidebarOpenRef.current
@@ -308,7 +305,11 @@ export default function ActiveChatPage() {
     const fileUrl = searchParams?.get("fileUrl");
     if (fileUrl) {
       if (typeof window !== "undefined") {
-        window.history.replaceState({}, "", `/c/${chatId}`);
+        const url = new URL(window.location.href);
+        for (const key of ["fileUrl", "fileName", "fileId", "fileType"]) {
+          url.searchParams.delete(key);
+        }
+        window.history.replaceState(window.history.state, "", url);
       }
       const fileName = searchParams.get("fileName") || "File";
       const fileId = searchParams.get("fileId") || fileUrl;
@@ -1488,7 +1489,7 @@ export default function ActiveChatPage() {
                       <DropdownMenuContent
                         align="end"
                         sideOffset={5}
-                        className="w-52 rounded-xl p-1.5 bg-white dark:bg-[#101010] border border-border/80"
+                        className="w-52 rounded-[25px] sm:rounded-3xl p-1.5 bg-white dark:bg-[#101010] border border-border/80"
                       >
                         <DropdownMenuItem
                           onClick={() => setIsFilesDrawerOpen(true)}
