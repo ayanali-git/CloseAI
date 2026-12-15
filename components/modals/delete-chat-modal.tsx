@@ -3,7 +3,6 @@
 import React from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { AlertTriangle, PinOff, ArchiveX } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { MessageAttachmentItem } from "@/components/chat/message-attachment";
 import { cn } from "@/lib/utils";
@@ -23,6 +22,55 @@ export interface DeleteModalProps {
   isGuest?: boolean;
 }
 
+interface ChatPreviewProps {
+  text: string;
+  starred?: boolean;
+  archived?: boolean;
+  files?: any[];
+}
+
+export function ChatPreview({ text, starred, archived, files }: ChatPreviewProps) {
+  return (
+    <div className="relative w-full rounded-[25px] sm:rounded-3xl overflow-hidden bg-background border border-border/80 dark:border-none">
+      <div className="absolute bottom-0 left-0 right-0 h-[30%] min-h-[48px] max-h-[64px] z-10 pointer-events-none bg-gradient-to-t from-background via-background/90 to-transparent" />
+
+      <div className="relative z-0 min-h-[140px] sm:min-h-[160px] max-h-[200px] flex flex-col items-end justify-start p-5 sm:p-6 overflow-hidden select-text">
+        {!!files?.length && (
+          <div className="flex flex-wrap gap-2.5 mb-2.5 justify-end items-end select-none">
+            {files.map((file: any, i: number) => (
+              <MessageAttachmentItem
+                key={file.id || file.url || file.publicUrl || i}
+                file={file}
+                interactive={false}
+              />
+            ))}
+          </div>
+        )}
+
+        <div
+          className={cn(
+            "max-w-[85%] sm:max-w-[75%] flex items-start justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-[25px] sm:rounded-3xl text-[15px] sm:text-[15.5px] leading-relaxed select-text transition-colors break-words whitespace-pre-wrap",
+            "bg-bubble text-bubble-foreground"
+          )}
+        >
+          <div className="relative flex-1 min-w-0">
+            <span className="inline-block break-words whitespace-pre-wrap">
+              {text}
+            </span>
+          </div>
+
+          {starred && (
+            <PinOff className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 mt-1" />
+          )}
+          {archived && !starred && (
+            <ArchiveX className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 mt-1" />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DeleteModal({
   open,
   onOpenChange,
@@ -39,7 +87,6 @@ export function DeleteModal({
 }: DeleteModalProps) {
   const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
   const displayText = promptText || itemTitle || "Chat";
-  const hasFiles = files && files.length > 0;
 
   return (
     <BottomSheet
@@ -60,57 +107,13 @@ export function DeleteModal({
           </h2>
         </div>
 
-        {/* Preview Card — outer container like logout modal / delete message modal */}
-        <div className="relative w-full rounded-[25px] sm:rounded-3xl overflow-hidden bg-background border border-border/80 dark:border-none">
-          {/* Bottom gradient overlay — full width, no scrollbar */}
-          <div className="absolute bottom-0 left-0 right-0 h-[30%] min-h-[48px] max-h-[64px] z-10 pointer-events-none bg-gradient-to-t from-background via-background/90 to-transparent" />
-
-          <div
-            className={cn(
-              "relative z-0 min-h-[140px] sm:min-h-[160px] max-h-[200px] flex flex-col items-end justify-start p-5 sm:p-6 overflow-hidden select-text"
-            )}
-          >
-            {/* Files Preview — exact same styling & dimensions as message-list */}
-            {hasFiles && (
-              <div className="flex flex-wrap gap-2.5 mb-2.5 justify-end items-end select-none">
-                {files!.map((file: any, i: number) => (
-                  <MessageAttachmentItem
-                    key={file.id || file.url || file.publicUrl || i}
-                    file={file}
-                    interactive={false}
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Chat Bubble — exact same size, rounding, padding, and typography as message-list */}
-            <div
-              className={cn(
-                "max-w-[85%] sm:max-w-[75%] flex items-start justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-[25px] sm:rounded-3xl text-[15px] sm:text-[15.5px] leading-relaxed select-text transition-colors break-words whitespace-pre-wrap",
-                "bg-bubble text-bubble-foreground"
-              )}
-            >
-              <div className="relative flex-1 min-w-0">
-                <span className="inline-block break-words whitespace-pre-wrap">
-                  {displayText}
-                </span>
-              </div>
-
-              {starred && (
-                <PinOff className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 mt-1" />
-              )}
-              {archived && !starred && (
-                <ArchiveX className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 mt-1" />
-              )}
-            </div>
-          </div>
-        </div>
+        <ChatPreview text={displayText} files={files} starred={starred} archived={archived} />
 
         {/* Warning / Info Box */}
         <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
           <AlertTriangle className="w-5 h-5 shrink-0 text-muted-foreground mt-0.5" />
           <span className="leading-normal">
-            {description || "This will permanently delete this conversation."}
+            {description || "This will permanently delete this chat."}
           </span>
         </div>
 

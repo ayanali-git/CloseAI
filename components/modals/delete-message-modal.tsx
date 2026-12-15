@@ -2,7 +2,7 @@
 
 import React from "react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { MessageAttachmentItem } from "@/components/chat/message-attachment";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { cn } from "@/lib/utils";
@@ -33,30 +33,33 @@ export function DeleteMessageModal({
       open={open}
       onOpenChange={onOpenChange}
       snapPoints={["auto"]}
-      maxSnap={0.96}
-      className={cn(
-        "max-w-[440px]",
-        modalBgClass
-      )}
+      scrollable
+      className={cn("max-w-[600px]", modalBgClass)}
     >
-      <div className="flex flex-col space-y-4 pt-1 pb-2">
+      <div data-guest={isGuest ? "true" : undefined} className="flex flex-col space-y-5 pt-1 pb-3">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
             Delete message?
           </h2>
-        </div>
-
-        {/* Message Preview Card — same to same consistent with delete chat modal */}
-        <div className="relative w-full rounded-[25px] sm:rounded-3xl overflow-hidden bg-background border border-border/80 dark:border-none">
-          {/* Bottom gradient overlay — full width, no scrollbar */}
-          <div className="absolute bottom-0 left-0 right-0 h-[30%] min-h-[48px] max-h-[64px] z-10 pointer-events-none bg-gradient-to-t from-background via-background/90 to-transparent" />
-
-          <div
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={() => onOpenChange(false)}
             className={cn(
-              "relative z-0 min-h-[140px] sm:min-h-[160px] max-h-[200px] flex flex-col items-end justify-start p-5 sm:p-6 overflow-hidden select-text"
+              "hidden xl:flex w-10 h-10 items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white transition-colors cursor-pointer shrink-0",
+              isGuest
+                ? "hover:bg-[#404040] dark:focus-visible:ring-offset-[#303030] rounded-full"
+                : "hover:bg-secondary dark:focus-visible:ring-offset-card rounded-xl"
             )}
           >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Match the Share message preview. */}
+        <div className="relative w-full rounded-[25px] sm:rounded-3xl overflow-hidden bg-background border border-border/80 dark:border-none">
+          <div className="relative z-0 max-h-[200px] sm:max-h-[400px] min-h-[150px] sm:min-h-[300px] overflow-hidden flex flex-col items-end justify-start px-5 sm:px-6 pt-5 sm:pt-6 pb-16 sm:pb-28 select-text">
             {/* Files Preview — exact same styling & dimensions as message-list */}
             {hasFiles && (
               <div className="flex flex-wrap gap-2.5 mb-2.5 justify-end items-end select-none">
@@ -77,6 +80,10 @@ export function DeleteMessageModal({
               </div>
             )}
           </div>
+          <div className="absolute bottom-0 inset-x-0 h-[25%] min-h-[95px] sm:min-h-[105px] pointer-events-none bg-gradient-to-t from-background via-background/90 to-transparent" />
+          <span className="absolute right-5 sm:right-6 bottom-4 sm:bottom-5 text-2xl font-bold text-foreground tracking-tight pointer-events-none select-none">
+            CloseAI
+          </span>
         </div>
 
         {/* Warning / Info Box — from delete-modal style */}

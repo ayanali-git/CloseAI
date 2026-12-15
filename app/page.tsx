@@ -170,8 +170,8 @@ export default function LandingPage() {
           >
             <div
               className={cn(
-                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border p-3 flex items-end gap-2 transition-all cursor-text select-text",
-                user ? "dark:bg-[#101010] border-border/80" : "dark:bg-[#303030] border-border/80 dark:border-white/10"
+                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border border-border/80 dark:border-none p-3 flex items-end gap-2 transition-all cursor-text select-text",
+                user ? "dark:bg-[#101010]" : "dark:bg-[#303030]"
               )}
             >
               <textarea

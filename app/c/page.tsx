@@ -370,6 +370,7 @@ function NewChatContent() {
               <div className="pointer-events-auto flex items-center gap-2">
                 {isTemporary && (
                   <DropdownMenu
+                    modal={false}
                     open={isPersonalizedMenuOpen}
                     onOpenChange={setIsPersonalizedMenuOpen}
                   >
@@ -378,16 +379,11 @@ function NewChatContent() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            className={cn(
-                              "group h-10 px-2 sm:px-3 rounded-full gap-1 text-foreground flex items-center justify-center text-xs sm:text-[15px] font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
-                              isPersonalizedMenuOpen
-                                ? "bg-secondary"
-                                : "hover:bg-secondary"
-                            )}
+                            className="group h-10 px-2 sm:px-3 rounded-full gap-1 flex items-center justify-center text-xs sm:text-[15px] text-muted-foreground hover:text-foreground aria-expanded:text-foreground font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                             aria-label={isPersonalized ? "Personalized" : "Unpersonalized"}
                           >
                             <span>Personalization</span>
-                            <ChevronDown className="w-3.5 h-3.5 stroke-[2] shrink-0 text-muted-foreground group-hover:text-foreground" />
+                            <ChevronDown className="w-3.5 h-3.5 stroke-[2] shrink-0" />
                           </button>
                         </DropdownMenuTrigger>
                       </TooltipTrigger>

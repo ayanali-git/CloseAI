@@ -11,6 +11,8 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
+  MoreHorizontal,
   Pin,
   PinOff,
   Settings,
@@ -89,6 +91,7 @@ import {
 } from "@/components/ui/animated";
 import { LogoutModal } from "@/components/modals/log-out-modal";
 import { DeleteModal } from "@/components/modals/delete-chat-modal";
+import { ShareChatModal } from "@/components/modals/share-chat-modal";
 import { ReportBugModal } from "@/components/modals/report-bug-modal";
 import { SearchModal } from "@/components/modals/search-modal";
 import toast from "@/lib/toast";
@@ -144,6 +147,7 @@ const groupChats = (chats: Chat[]) => {
 
 interface SidebarChatItemProps {
   chat: Chat;
+  dockWidth: number | null;
   isSelected: boolean;
   onChatSelect: (id: string) => void;
   isOpen: boolean;
@@ -151,6 +155,7 @@ interface SidebarChatItemProps {
   onToggleStar: (id: string, starred: boolean) => void;
   onToggleArchive?: (id: string, archived: boolean) => void;
   setChatToDelete: (chat: Chat) => void;
+  onShareChat: (chat: Chat) => void;
 }
 
 /**
@@ -160,6 +165,7 @@ interface SidebarChatItemProps {
 const SidebarChatItem = React.memo(
   function SidebarChatItem({
     chat,
+    dockWidth,
     isSelected,
     onChatSelect,
     isOpen,
@@ -167,10 +173,9 @@ const SidebarChatItem = React.memo(
     onToggleStar,
     onToggleArchive,
     setChatToDelete,
+    onShareChat,
   }: SidebarChatItemProps) {
-    const [isHovered, setIsHovered] = useState(false);
-    const [isPressed, setIsPressed] = useState(false);
-    const itemRef = useRef<HTMLDivElement>(null);
+    const [menuOpen, setMenuOpen] = useState(false);
 
     const onChatSelectRef = useRef(onChatSelect);
     onChatSelectRef.current = onChatSelect;
@@ -184,138 +189,100 @@ const SidebarChatItem = React.memo(
     setChatToDeleteRef.current = setChatToDelete;
 
     useEffect(() => {
-      if (itemRef.current?.matches(":hover")) {
-        setIsHovered(true);
-      }
-    }, []);
+      if (!isOpen) setMenuOpen(false);
+    }, [isOpen]);
 
-    const showActions = isHovered || isSelected;
+    const handleShare = () => onShareChat(chat);
+    const actionClassName =
+      "inline-flex h-9 w-9 xl:h-8 xl:w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-expanded:text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground";
+    const PinIcon = chat.starred ? PinOff : Pin;
+    const ArchiveIcon = chat.archived ? ArchiveX : Archive;
 
     return (
       <div
-        ref={itemRef}
-        onClick={() => {
-          onChatSelectRef.current(chat.id);
-          if (
-            isOpen &&
-            typeof window !== "undefined" &&
-            window.innerWidth < 1280
-          ) {
-            onToggleRef.current();
-          }
-        }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseMove={() => {
-          if (!isHovered) setIsHovered(true);
-        }}
-        onMouseLeave={() => {
-          setIsHovered(false);
-        }}
-        onTouchStart={() => setIsPressed(true)}
-        onTouchEnd={() => setIsPressed(false)}
-        onTouchCancel={() => setIsPressed(false)}
         className={cn(
-          "group relative flex items-center justify-between pl-3 pr-2 py-2.5 rounded-xl text-base cursor-pointer transition-all duration-150",
-          isSelected
-            ? "bg-secondary text-foreground"
-            : cn(
-                "text-muted-foreground hover:bg-secondary active:bg-secondary",
-                isPressed && "bg-secondary"
-              )
+          "group relative flex items-center rounded-xl pl-3 pr-1 transition-colors duration-150 hover:bg-secondary active:bg-secondary",
+          isSelected ? "bg-secondary text-foreground" : "text-muted-foreground",
+          menuOpen && "bg-secondary"
         )}
       >
         <button
           type="button"
           aria-current={isSelected ? "page" : undefined}
-          className={cn(
-            "group min-w-0 flex-1 cursor-pointer rounded-xl text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 max-xl:mr-[78px] xl:group-hover:mr-[78px] xl:group-focus-within:mr-[78px]",
-            showActions && "xl:mr-[78px]"
-          )}
+          onClick={() => {
+            onChatSelectRef.current(chat.id);
+            if (isOpen && window.innerWidth < 1280) onToggleRef.current();
+          }}
+          className="group min-w-0 flex-1 cursor-pointer rounded-xl py-2.5 text-left after:absolute after:inset-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2"
         >
           <OverflowMarquee text={chat.title || "Chat"} className="pr-1 text-[15px] leading-snug" />
         </button>
 
-        {/* Status indicators when not hovered and not selected (hidden on mobile where action buttons are always visible) */}
-        {chat.starred && !showActions && (
-          <PinOff className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 max-xl:hidden xl:group-hover:hidden xl:group-focus-within:hidden" />
-        )}
-        {chat.archived && !chat.starred && !showActions && (
-          <ArchiveX className="w-5 h-5 text-muted-foreground shrink-0 ml-1.5 max-xl:hidden xl:group-hover:hidden xl:group-focus-within:hidden" />
-        )}
-
-        {/* Actions */}
         <div
           className={cn(
-            "absolute right-2 inset-y-0 flex items-center gap-0.5 z-10 transition-all duration-150",
-            // Desktop (>= 1280px): position at right edge, completely transparent background so it matches the row seamlessly!
-            "xl:right-0 xl:pl-1 xl:pr-1 xl:rounded-r-xl",
-            // Small screens (< 1280px): completely transparent, no gradient box, seamless with hover box!
-            "max-xl:bg-transparent max-xl:bg-none",
-            // Visibility: on small screens always visible; on desktop visible when hovered, selected, or on group-hover!
-            "max-xl:opacity-100 max-xl:pointer-events-auto",
-            showActions
-              ? "opacity-100 pointer-events-auto"
-              : "xl:opacity-0 xl:pointer-events-none xl:group-hover:opacity-100 xl:group-hover:pointer-events-auto xl:group-focus-within:opacity-100 xl:group-focus-within:pointer-events-auto"
+            "relative flex shrink-0 items-center",
+            !menuOpen && "xl:hidden xl:group-hover:flex xl:group-focus-within:flex"
           )}
         >
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleStarRef.current(chat.id, !chat.starred);
-                }}
-                className="p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer pointer-events-auto outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
-              >
-                {chat.starred ? (
-                  <PinOff className="w-5 h-5 text-foreground" />
-                ) : (
-                  <Pin className="w-5 h-5" />
-                )}
+              <button type="button" aria-label="Share chat" onClick={handleShare} className={actionClassName}>
+                <Upload className="h-5 w-5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent className="text-base">
-              {chat.starred ? "Unpin" : "Pin"}
-            </TooltipContent>
+            <TooltipContent className="text-base">Share chat</TooltipContent>
           </Tooltip>
 
-          {onToggleArchive && (
-            <Tooltip>
+          <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
+            <Tooltip open={menuOpen ? false : undefined}>
               <TooltipTrigger asChild>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleArchiveRef.current?.(chat.id, !chat.archived);
-                  }}
-                  className="p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer pointer-events-auto outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
-                >
-                  {chat.archived ? (
-                    <ArchiveX className="w-5 h-5" />
-                  ) : (
-                    <Archive className="w-5 h-5" />
-                  )}
-                </button>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" aria-label="More" className={actionClassName}>
+                    <MoreHorizontal className="h-5 w-5" />
+                  </button>
+                </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent className="text-base">
-                {chat.archived ? "Unarchive" : "Archive"}
-              </TooltipContent>
+              <TooltipContent className="text-base">More</TooltipContent>
             </Tooltip>
-          )}
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setChatToDeleteRef.current(chat);
-                }}
-                className="p-1 text-muted-foreground hover:text-red-500 transition-colors cursor-pointer pointer-events-auto outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+            <DropdownMenuContent
+              align="end"
+              sideOffset={5}
+              collisionPadding={8}
+              hideWhenDetached
+              style={{ width: dockWidth || undefined }}
+              className="max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto p-2 select-none"
+            >
+              <DropdownMenuItem
+                onSelect={() => onToggleStarRef.current(chat.id, !chat.starred)}
+                className="gap-2 text-[15px]"
               >
-                <Trash2 className="w-5 h-5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent className="text-base">Delete</TooltipContent>
-          </Tooltip>
+                <PinIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                {chat.starred ? "Unpin" : "Pin"}
+              </DropdownMenuItem>
+              {onToggleArchive && (
+                <DropdownMenuItem
+                  onSelect={() => onToggleArchiveRef.current?.(chat.id, !chat.archived)}
+                  className="gap-2 text-[15px]"
+                >
+                  <ArchiveIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                  {chat.archived ? "Unarchive" : "Archive"}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onSelect={handleShare} className="gap-2 text-[15px]">
+                <Upload className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                Share
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => setChatToDeleteRef.current(chat)}
+                className="gap-2 text-[15px] text-red-500 hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10"
+              >
+                <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     );
@@ -325,6 +292,8 @@ const SidebarChatItem = React.memo(
     prev.chat.title === next.chat.title &&
     prev.chat.starred === next.chat.starred &&
     prev.chat.archived === next.chat.archived &&
+    prev.dockWidth === next.dockWidth &&
+    prev.onShareChat === next.onShareChat &&
     prev.isSelected === next.isSelected &&
     prev.isOpen === next.isOpen
 );
@@ -411,7 +380,8 @@ export function Sidebar({
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showReportBugModal, setShowReportBugModal] = useState(false);
   const [chatToDelete, setChatToDelete] = useState<Chat | null>(null);
-  const isAnyModalOpen = showLogoutModal || showReportBugModal || !!chatToDelete || showSearchModal;
+  const [chatToShare, setChatToShare] = useState<Chat | null>(null);
+  const isAnyModalOpen = showLogoutModal || showReportBugModal || !!chatToDelete || !!chatToShare || showSearchModal;
   const [productMenuOpen, setProductMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileAccountMenuOpen, setMobileAccountMenuOpen] = useState(false);
@@ -572,6 +542,13 @@ export function Sidebar({
     [openModalWithSidebarClose]
   );
 
+  const handleOpenShareModal = useCallback(
+    (chat: Chat) => {
+      openModalWithSidebarClose(() => setChatToShare(chat));
+    },
+    [openModalWithSidebarClose]
+  );
+
   const handleOpenReportBug = useCallback(() => {
     setAccountMenuOpen(false);
     setMobileAccountMenuOpen(false);
@@ -665,13 +642,13 @@ export function Sidebar({
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) {
-        if (showLogoutModal || chatToDelete || showReportBugModal || showSearchModal) return;
+        if (isAnyModalOpen) return;
         onToggle();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, showLogoutModal, chatToDelete, showReportBugModal, showSearchModal, onToggle]);
+  }, [isOpen, isAnyModalOpen, onToggle]);
 
   useEffect(() => {
     const handleOpen = () => handleOpenReportBug();
@@ -874,7 +851,7 @@ export function Sidebar({
               closeCard();
               (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
             }}
-            className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Sign up for free
           </button>
@@ -1484,6 +1461,7 @@ export function Sidebar({
     <SidebarChatItem
       key={chat.id}
       chat={chat}
+      dockWidth={dockWidth}
       isSelected={currentChatId === chat.id}
       onChatSelect={onChatSelect}
       isOpen={isOpen}
@@ -1491,6 +1469,7 @@ export function Sidebar({
       onToggleStar={onToggleStar}
       onToggleArchive={onToggleArchive}
       setChatToDelete={handleOpenDeleteModal}
+      onShareChat={handleOpenShareModal}
     />
   );
 
@@ -2127,7 +2106,7 @@ export function Sidebar({
                             setGuestPopoverOpen(false);
                             handleOpenLoginModal();
                           }}
-                          className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
+                          className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
                         >
                           Sign up for free
                         </button>
@@ -2147,7 +2126,11 @@ export function Sidebar({
                   </PopoverContent>
                 </Popover>
               ) : (
-                <DropdownMenu open={productMenuOpen} onOpenChange={setProductMenuOpen}>
+                <DropdownMenu
+                  modal={false}
+                  open={productMenuOpen}
+                  onOpenChange={setProductMenuOpen}
+                >
                   <DropdownMenuTrigger asChild>
                     <button
                       tabIndex={isOpen ? 0 : -1}
@@ -2929,6 +2912,13 @@ export function Sidebar({
         userName={user ? displayName : undefined}
         userEmail={user?.email || undefined}
         userAvatar={user ? avatarUrl : undefined}
+      />
+
+      <ShareChatModal
+        chat={chatToShare}
+        onOpenChange={(open) => {
+          if (!open) closeModalWithSidebarRestore(() => setChatToShare(null));
+        }}
       />
 
       {/* Delete Confirmation Modal — same reasoning as above. */}

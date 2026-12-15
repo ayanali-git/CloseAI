@@ -13,13 +13,33 @@ import { Message } from "@/lib/chat-service";
 
 export function getTargetElement(id: string): HTMLElement | null {
   if (!id || typeof document === "undefined") return null;
-  const cleanId = decodeURIComponent(id).replace(/^#/, "").trim();
+  let cleanId: string;
+  try {
+    cleanId = decodeURIComponent(id).replace(/^#/, "").trim();
+  } catch {
+    return null;
+  }
   if (!cleanId) return null;
 
   return (
     document.getElementById(cleanId) ||
     (!cleanId.startsWith("m-") ? document.getElementById(`m-${cleanId}`) : null)
   );
+}
+
+export function scrollToTocTarget(elem: HTMLElement, container?: HTMLElement | null) {
+  const offset = elem.getBoundingClientRect().top - 96;
+  if (!container) {
+    window.scrollTo({ top: Math.max(0, window.scrollY + offset), behavior: "smooth" });
+    return;
+  }
+
+  const top = container.scrollTop + offset - container.getBoundingClientRect().top;
+  const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+  container.scrollTo({
+    top: Math.min(maxScroll, Math.max(0, top)),
+    behavior: "smooth",
+  });
 }
 
 export type Heading = {
@@ -581,14 +601,11 @@ export function TocNavigator({
     const handleHashChange = () => {
       const hash = window.location.hash;
       if (!hash) return;
-      const cleanId = decodeURIComponent(hash.replace(/^#/, "")).trim();
-      if (!cleanId) return;
-
-      const elem = getTargetElement(cleanId);
+      const elem = getTargetElement(hash);
       if (!elem) return;
 
-      userClickedSectionIdRef.current = cleanId;
-      setScrollActiveSectionId(cleanId);
+      userClickedSectionIdRef.current = elem.id;
+      setScrollActiveSectionId(elem.id);
 
       if (clickLockTimerRef.current) {
         window.clearTimeout(clickLockTimerRef.current);
@@ -597,27 +614,7 @@ export function TocNavigator({
         userClickedSectionIdRef.current = null;
       }, 1200);
 
-      if (containerRef?.current) {
-        const container = containerRef.current;
-        const containerRect = container.getBoundingClientRect();
-        const elemRect = elem.getBoundingClientRect();
-        const targetScrollTop =
-          container.scrollTop + (elemRect.top - containerRect.top) - 96;
-        const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-        const boundedTarget = Math.min(maxScroll, Math.max(0, targetScrollTop));
-
-        container.scrollTo({
-          top: boundedTarget,
-          behavior: "smooth",
-        });
-      } else {
-        const yOffset = -96;
-        const y = Math.max(
-          0,
-          elem.getBoundingClientRect().top + window.scrollY + yOffset
-        );
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
+      scrollToTocTarget(elem, containerRef?.current);
     };
 
     window.addEventListener("hashchange", handleHashChange);
@@ -643,27 +640,7 @@ export function TocNavigator({
       userClickedSectionIdRef.current = null;
     }, 1200);
 
-    if (containerRef?.current) {
-      const container = containerRef.current;
-      const containerRect = container.getBoundingClientRect();
-      const elemRect = elem.getBoundingClientRect();
-      const targetScrollTop =
-        container.scrollTop + (elemRect.top - containerRect.top) - 96;
-      const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
-      const boundedTarget = Math.min(maxScroll, Math.max(0, targetScrollTop));
-
-      container.scrollTo({
-        top: boundedTarget,
-        behavior: "smooth",
-      });
-    } else {
-      const yOffset = -96;
-      const y = Math.max(
-        0,
-        elem.getBoundingClientRect().top + window.scrollY + yOffset
-      );
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
+    scrollToTocTarget(elem, containerRef?.current);
 
     window.history.pushState(null, "", `#${id}`);
   };

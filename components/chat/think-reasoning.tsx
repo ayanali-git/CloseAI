@@ -42,7 +42,7 @@ function getDynamicSteps(prompt?: string): ThinkingStepItem[] {
   const p = (prompt || "").toLowerCase();
   const topic = extractKeyTopic(prompt);
   const topicNode = topic ? (
-    <span className="font-medium text-foreground">{topic}</span>
+    <span className="font-normal text-foreground">{topic}</span>
   ) : null;
 
   const withTopic = (base: string) =>
@@ -365,7 +365,7 @@ export function ThinkReasoning({
         type="button"
         data-state={open ? "open" : "closed"}
         className={cn(
-          "inline-flex items-center gap-1.5 self-start rounded-full p-1.5 border-0 bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors cursor-pointer select-none group",
+          "inline-flex items-center gap-1.5 self-start rounded-full p-1.5 border-0 bg-transparent text-muted-foreground hover:text-foreground aria-expanded:text-foreground transition-colors cursor-pointer select-none group",
           "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
           isGuest
             ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -376,18 +376,18 @@ export function ThinkReasoning({
         onClick={toggle}
       >
         {done ? (
-          <span className="text-base leading-[18px] font-normal text-muted-foreground tracking-[-0.005em]">
-            <span className="font-normal text-foreground">Worked</span> for {formattedElapsed}
+          <span className="text-base leading-[18px] font-normal tracking-[-0.005em]">
+            <span className="font-normal">Worked</span> for {formattedElapsed}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-2 text-[13.5px] leading-[18px] text-muted-foreground">
-            <span className="font-medium text-base animate-shimmer-text text-muted-foreground">Thinking…</span>
-            <span className="font-normal text-base opacity-90 text-muted-foreground">{formattedElapsed}</span>
+          <span className="inline-flex items-center gap-2 text-[13.5px] leading-[18px]">
+            <span className="font-medium text-base animate-shimmer-text">Thinking…</span>
+            <span className="font-normal text-base opacity-90">{formattedElapsed}</span>
           </span>
         )}
         <ChevronRight
           size={20}
-          className="shrink-0 stroke-[1.5] text-muted-foreground group-hover:text-foreground group-aria-expanded:rotate-90 transition-transform duration-200 ease-in-out"
+          className="shrink-0 stroke-[1.5] group-aria-expanded:rotate-90 transition-transform duration-200 ease-in-out"
         />
       </button>
 

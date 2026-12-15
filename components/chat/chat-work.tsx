@@ -18,7 +18,7 @@ export function ChatWorkPill() {
     <div
       role="group"
       aria-label="Chat and Work"
-      className="pointer-events-auto relative mx-1 flex h-10 w-60 select-none rounded-full border border-border/80 bg-white text-sm font-normal dark:border-none dark:bg-[#101010]"
+      className="pointer-events-auto relative mx-1 flex h-10 w-60 select-none rounded-full border border-border/80 dark:border-none bg-white text-sm font-normal dark:bg-[#101010]"
       onPointerLeave={(event) => {
         if (event.pointerType === "mouse") setShowComingSoon(false);
       }}
@@ -29,7 +29,7 @@ export function ChatWorkPill() {
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full bg-secondary motion-safe:transition-transform motion-safe:duration-300",
+          "pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-full bg-background border border-border/80 motion-safe:transition-transform motion-safe:duration-300",
           selected === "Work" && "translate-x-full"
         )}
       />

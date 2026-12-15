@@ -564,6 +564,7 @@ export function MessageList({
   const [editDraftText, setEditDraftText] = useState<string>("");
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [sharePromptMsg, setSharePromptMsg] = useState<{
+    anchorId: string;
     text: string;
     files?: any[];
   } | null>(null);
@@ -1134,6 +1135,7 @@ export function MessageList({
                                     setTimeout(() => {
                                       setLoadingShareId(null);
                                       setSharePromptMsg({
+                                        anchorId: mId,
                                         text: msg.content,
                                         files: msg.files,
                                       });
@@ -1885,6 +1887,7 @@ export function MessageList({
         onOpenChange={(open) => {
           if (!open) setSharePromptMsg(null);
         }}
+        anchorId={sharePromptMsg?.anchorId}
         promptText={sharePromptMsg?.text || ""}
         files={sharePromptMsg?.files}
         isGuest={isGuestMode}

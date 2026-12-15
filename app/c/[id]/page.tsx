@@ -12,6 +12,7 @@ import { ChatInput } from "@/components/chat/chat-input";
 import {
   TocNavigator,
   getTargetElement,
+  scrollToTocTarget,
 } from "@/components/chat/toc-navigator";
 import { FilesDrawer, FilePreviewViewer } from "@/components/chat/drawer";
 import {
@@ -46,6 +47,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -57,6 +59,7 @@ import { withChatPreferences } from "@/lib/user-preferences";
 import { isSettingsHash, withCurrentHash } from "@/lib/settings-hash";
 import toast from "@/lib/toast";
 import { DeleteModal } from "@/components/modals/delete-chat-modal";
+import { copyChatLink } from "@/components/modals/share-chat-modal";
 import { SaveChatModal } from "@/components/modals/save-chat-modal";
 import {
   isTemporaryChat,
@@ -131,10 +134,7 @@ export default function ActiveChatPage() {
     if (isSharing) return;
     setIsSharing(true);
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/sc/${chatId}`);
-      toast.success("Public link copied");
-    } catch {
-      toast.error("Failed to copy public link");
+      await copyChatLink(chatId);
     } finally {
       window.setTimeout(() => setIsSharing(false), 300);
     }
@@ -484,31 +484,11 @@ export default function ActiveChatPage() {
 
     const hash = typeof window !== "undefined" ? window.location.hash : "";
     if (!hash || isSettingsHash(hash)) return;
-    const cleanId = decodeURIComponent(hash.replace(/^#/, "")).trim();
-    if (!cleanId) return;
-
     const scrollToTarget = () => {
-      if (!scrollContainerRef.current) return false;
-      const elem = getTargetElement(cleanId);
-      if (elem) {
-        const container = scrollContainerRef.current;
-        const containerRect = container.getBoundingClientRect();
-        const elemRect = elem.getBoundingClientRect();
-        const targetScrollTop =
-          container.scrollTop + (elemRect.top - containerRect.top) - 96;
-        const maxScroll = Math.max(
-          0,
-          container.scrollHeight - container.clientHeight
-        );
-        const boundedTarget = Math.min(maxScroll, Math.max(0, targetScrollTop));
-
-        container.scrollTo({
-          top: boundedTarget,
-          behavior: "smooth",
-        });
-        return true;
+      const elem = getTargetElement(hash);
+      if (elem && scrollContainerRef.current) {
+        scrollToTocTarget(elem, scrollContainerRef.current);
       }
-      return false;
     };
 
     scrollToTarget();
@@ -1555,11 +1535,12 @@ export default function ActiveChatPage() {
                           </span>
                         </DropdownMenuItem>
 
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={() => setShowDeleteModal(true)}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-red-600 hover:bg-red-500/10 transition-colors"
+                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-red-500  hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10 transition-colors"
                         >
-                          <Trash2 className="w-5 h-5 text-red-500 group-hover:text-red-600" />
+                          <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
                           <span>Delete</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>

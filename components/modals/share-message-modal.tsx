@@ -10,7 +10,7 @@ import {
   DotsThreeIcon,
   PaperclipIcon,
 } from "@phosphor-icons/react";
-import { X } from "lucide-react";
+import { Globe, X } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
@@ -25,6 +25,7 @@ export interface SharePromptModalProps {
   files?: any[];
   isGuest?: boolean;
   chatId?: string;
+  anchorId?: string;
   allMessages?: any[];
 }
 
@@ -35,6 +36,7 @@ export function SharePromptModal({
   files,
   isGuest: isGuestProp,
   chatId,
+  anchorId,
   allMessages,
 }: SharePromptModalProps) {
   const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
@@ -145,8 +147,19 @@ export function SharePromptModal({
   }, [open, activeId, isGuest, allMessages, promptText, files]);
 
   const baseUrl = typeof window !== "undefined" ? window.location.origin : (process.env.NEXT_PUBLIC_APP_URL || "");
-  const shareUrl = activeId ? `${baseUrl}/sc/m_${activeId}` : "";
+  const hash = anchorId ? `#${encodeURIComponent(anchorId)}` : "";
+  const shareUrl = activeId ? `${baseUrl}/sc/m_${activeId}${hash}` : "";
   const shareText = promptText.length > 200 ? promptText.slice(0, 200) + "…" : promptText;
+
+  useEffect(() => {
+    setLinkCopied(false);
+  }, [shareUrl]);
+
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = window.setTimeout(() => setLinkCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [linkCopied]);
 
   const handleCopyLink = async () => {
     if (isCopyingLink || linkCopied) return;
@@ -162,7 +175,6 @@ export function SharePromptModal({
       await navigator.clipboard.writeText(shareUrl);
       setLinkCopied(true);
       toast.success("Link copied to clipboard");
-      setTimeout(() => setLinkCopied(false), 2000);
     } finally {
       setIsCopyingLink(false);
     }
@@ -217,6 +229,7 @@ export function SharePromptModal({
   const hasFiles = files && files.length > 0;
 
   const shareButtonRing = cn(
+    "max-[379px]:w-12 max-[379px]:h-12",
     "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
     isGuest
       ? "dark:group-focus-visible:ring-offset-[#303030]"
@@ -228,12 +241,13 @@ export function SharePromptModal({
       open={open}
       onOpenChange={onOpenChange}
       snapPoints={["auto"]}
+      contentClassName="flex flex-col"
       className={cn(
         "max-w-[600px]",
         modalBgClass
       )}
     >
-      <div data-guest={isGuest ? "true" : undefined} className="flex flex-col space-y-5 pt-1 pb-3">
+      <div data-guest={isGuest ? "true" : undefined} className="flex min-h-0 flex-col space-y-5 pt-1 pb-3">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold tracking-tight text-foreground">
@@ -299,8 +313,13 @@ export function SharePromptModal({
           </div>
         </div>
 
+        <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
+          <Globe className="w-5 h-5 shrink-0" />
+          <span className="leading-normal">Anyone with this link can access this message</span>
+        </div>
+
         {/* Share Buttons Row */}
-        <div className="flex items-center justify-center gap-5 sm:gap-10 pt-5 sm:pt-10">
+        <div className="flex items-center justify-center gap-2 min-[400px]:gap-5 sm:gap-10">
           {/* Copy */}
           <button
             type="button"

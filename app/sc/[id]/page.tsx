@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageList } from "@/components/chat/message-list";
+import { getTargetElement, scrollToTocTarget } from "@/components/chat/toc-navigator";
 import { LoginModal } from "@/components/modals/log-in-modal";
 import { ChatInput } from "@/components/chat/chat-input";
 import { useAuth } from "@/hooks/use-auth";
@@ -142,6 +143,53 @@ export default function PublicSharedChatPage() {
   const isAutoScrollPinnedRef = useRef(!hasInitialHashRef.current);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || isLoading || isError || !messages.length) return;
+
+    let frame = 0;
+    let target: HTMLElement | null = null;
+    const alignTarget = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (target && container.contains(target)) scrollToTocTarget(target, container);
+      });
+    };
+    const followHash = () => {
+      const hash = window.location.hash;
+      target = hash.startsWith("#m-") ? getTargetElement(hash) : null;
+      if (!target) return;
+      isAutoScrollPinnedRef.current = false;
+      alignTarget();
+    };
+    const stopFollowing = () => {
+      cancelAnimationFrame(frame);
+      target = null;
+    };
+    // Earlier attachments can change the prompt's position after the first render.
+    const onLoad = (event: Event) => {
+      if (target && event.target instanceof HTMLImageElement &&
+          event.target.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        alignTarget();
+      }
+    };
+
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    container.addEventListener("load", onLoad, true);
+    container.addEventListener("wheel", stopFollowing);
+    container.addEventListener("pointerdown", stopFollowing);
+    window.addEventListener("keydown", stopFollowing);
+    return () => {
+      stopFollowing();
+      window.removeEventListener("hashchange", followHash);
+      container.removeEventListener("load", onLoad, true);
+      container.removeEventListener("wheel", stopFollowing);
+      container.removeEventListener("pointerdown", stopFollowing);
+      window.removeEventListener("keydown", stopFollowing);
+    };
+  }, [isLoading, isError, messages]);
 
   const handleScroll = () => {
     if (!scrollContainerRef.current) return;
