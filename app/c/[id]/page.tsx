@@ -1439,7 +1439,7 @@ export default function ActiveChatPage() {
                     </Tooltip>
                     
                     {/* Three Dots Options Menu */}
-                    <DropdownMenu open={optionsMenuOpen} onOpenChange={setOptionsMenuOpen}>
+                    <DropdownMenu modal={false} open={optionsMenuOpen} onOpenChange={setOptionsMenuOpen}>
                       <Tooltip open={optionsMenuOpen ? false : undefined}>
                         <TooltipTrigger asChild>
                           <DropdownMenuTrigger asChild>

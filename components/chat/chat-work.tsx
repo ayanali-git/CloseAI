@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatedComingSoonText } from "@/components/ui/animated";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -11,19 +11,33 @@ const options = [
 ];
 
 export function ChatWorkPill() {
-  const [selected, setSelected] = useState("Chat");
-  const [showComingSoon, setShowComingSoon] = useState(false);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const selected = preview ?? "Chat";
+  const showComingSoon = preview !== null;
+
+  useEffect(() => {
+    if (!showComingSoon) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!pillRef.current?.contains(event.target as Node)) setPreview(null);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [showComingSoon]);
 
   return (
     <div
+      ref={pillRef}
       role="group"
       aria-label="Chat and Work"
       className="pointer-events-auto relative mx-1 flex h-10 w-60 select-none rounded-full border border-border/80 dark:border-none bg-white text-sm font-normal dark:bg-[#101010]"
       onPointerLeave={(event) => {
-        if (event.pointerType === "mouse") setShowComingSoon(false);
+        if (event.pointerType === "mouse") setPreview(null);
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setShowComingSoon(false);
+        if (!event.currentTarget.contains(event.relatedTarget)) setPreview(null);
       }}
     >
       <span
@@ -42,8 +56,7 @@ export function ChatWorkPill() {
               aria-pressed={selected === label}
               onClick={(event) => {
                 event.currentTarget.focus({ preventScroll: true });
-                setSelected(label);
-                setShowComingSoon(true);
+                setPreview(label);
               }}
               className={cn(
                 "relative flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",

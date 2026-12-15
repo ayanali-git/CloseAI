@@ -221,16 +221,16 @@ const SidebarChatItem = React.memo(
         <div
           className={cn(
             "relative flex shrink-0 items-center",
-            !menuOpen && "xl:hidden xl:group-hover:flex xl:group-focus-within:flex"
+            !menuOpen && "xl:hidden xl:group-hover:flex xl:group-[:has(:focus-visible)]:flex"
           )}
         >
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label="Share chat" onClick={handleShare} className={actionClassName}>
+              <button type="button" aria-label="Share" onClick={handleShare} className={actionClassName}>
                 <Upload className="h-5 w-5" />
               </button>
             </TooltipTrigger>
-            <TooltipContent className="text-base">Share chat</TooltipContent>
+            <TooltipContent className="text-base">Share</TooltipContent>
           </Tooltip>
 
           <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
@@ -830,9 +830,9 @@ export function Sidebar({
     <HoverCardContent
       side={side}
       align="start"
-      sideOffset={side === "bottom" ? 6 : 20}
+      sideOffset={side === "bottom" ? 5 : 20}
       collisionPadding={9}
-      className="w-[calc(100vw-2rem)] sm:w-[330px] max-w-[330px] max-h-[var(--radix-hover-card-content-available-height)] p-0 rounded-xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] select-none transition-none animate-none duration-0 !transition-none !animate-none"
+      className="w-[calc(100vw-2rem)] sm:w-[350px] max-w-[350px] max-h-[var(--radix-hover-card-content-available-height)] p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] select-none transition-none animate-none duration-0 !transition-none !animate-none"
     >
       {/* Search Simple Sky Blue & Soft Lilac Gradient Banner with DiceBear Glass SVG */}
       <div className="h-32 w-full relative overflow-hidden bg-gradient-to-tr from-[#ebb8f7] via-[#5bb5f8] via-25% to-[#72ccfd]" />
@@ -841,8 +841,8 @@ export function Sidebar({
           Search the web
         </h4>
         <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
-          Search the web, synthesize multiple sources, plus get up-to-date
-          answers and more by logging in.
+          Log in to search the web, synthesize multiple sources, plus get up-to-date
+          answers and more.
         </p>
         <div className="flex items-center gap-2 mt-4">
           <button
@@ -1646,7 +1646,7 @@ export function Sidebar({
                       onClick={() => {
                         handleNewChatAction();
                       }}
-                      aria-label="New Chat"
+                      aria-label="New chat"
                       aria-current={isNewChat ? "page" : undefined}
                       className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
@@ -1661,7 +1661,7 @@ export function Sidebar({
                     sideOffset={5}
                     className="text-base"
                   >
-                    New Chat
+                    New chat
                   </TooltipContent>
                 </Tooltip>
 
@@ -1738,7 +1738,7 @@ export function Sidebar({
                           type="button"
                           tabIndex={isOpen ? -1 : 0}
                           className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
-                          aria-label="Create Images"
+                          aria-label="Create images"
                         >
                           <ImageIcon className="w-5 h-5" />
                         </button>
@@ -1748,7 +1748,7 @@ export function Sidebar({
                         sideOffset={5}
                         className="text-base"
                       >
-                        Create Images
+                        Create images
                       </TooltipContent>
                     </Tooltip>
 
@@ -1759,7 +1759,7 @@ export function Sidebar({
                           type="button"
                           tabIndex={isOpen ? -1 : 0}
                           className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60"
-                          aria-label="Web Search"
+                          aria-label="Web search"
                         >
                           <Globe className="w-5 h-5" />
                         </button>
@@ -1769,7 +1769,7 @@ export function Sidebar({
                         sideOffset={5}
                         className="text-base"
                       >
-                        Web Search
+                        Web search
                       </TooltipContent>
                     </Tooltip>
                   </>
@@ -1786,7 +1786,7 @@ export function Sidebar({
                             });
                           }}
                           className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                          aria-label="Images"
+                          aria-label="Create images"
                         >
                           <ImageIcon className="w-5 h-5" />
                         </button>
@@ -1828,7 +1828,7 @@ export function Sidebar({
                             railWebSearchHoverOpen &&
                               "bg-secondary text-foreground"
                           )}
-                          aria-label="Search"
+                          aria-label="Web search"
                         >
                           <Globe className="w-5 h-5" />
                         </button>
@@ -1908,6 +1908,7 @@ export function Sidebar({
 
                   {/* Collapsed Avatar Trigger */}
                   <DropdownMenu
+                    modal={false}
                     open={collapsedAccountMenuOpen}
                     onOpenChange={(open) => {
                       setCollapsedAccountMenuOpen(open);
@@ -1980,6 +1981,7 @@ export function Sidebar({
 
                   {/* Rail Help (Middle) */}
                   <DropdownMenu
+                    modal={false}
                     open={railHelpOpen}
                     onOpenChange={setRailHelpOpen}
                   >
@@ -2089,7 +2091,7 @@ export function Sidebar({
                     sideOffset={5}
                     collisionPadding={9}
                     onOpenAutoFocus={(e) => e.preventDefault()}
-                    className="w-[330px] max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
+                    className="w-[350px] max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
                   >
                     <div className="h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]" />
                     <div className="p-4">
@@ -2097,7 +2099,7 @@ export function Sidebar({
                         Try advanced features for free
                       </h4>
                       <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
-                        Get efficient responses, use advanced thinking, upload files, and more by logging in.
+                        Log in to get efficient responses, use advanced thinking capabilities, upload files, and more.
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-4">
                         <button
@@ -2289,7 +2291,7 @@ export function Sidebar({
 
               {user && (
                 <>
-                  {/* Create images */}
+                  {/* Images */}
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
@@ -2298,14 +2300,14 @@ export function Sidebar({
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
                       <AnimatedComingSoonText
-                        label="Create images"
+                        label="Images"
                         comingSoonText="Coming soon"
                         className="!cursor-not-allowed"
                       />
                     </div>
                   </button>
 
-                  {/* Web search */}
+                  {/* Search */}
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
@@ -2314,7 +2316,7 @@ export function Sidebar({
                     <div className="flex items-center gap-2">
                       <Globe className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
                       <AnimatedComingSoonText
-                        label="Web search"
+                        label="Search"
                         comingSoonText="Coming soon"
                         className="!cursor-not-allowed"
                       />
@@ -2325,23 +2327,23 @@ export function Sidebar({
 
               {!user && (
                 <>
-                  {/* Create images */}
+                  {/* Images */}
                   <button
                     type="button"
                     onClick={() => {
                       handleOpenLoginModal({
-                        description: "To continue with Create images",
+                        description: "To continue with Images",
                       });
                     }}
                     className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                   >
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      <span className="whitespace-nowrap">Create images</span>
+                      <span className="whitespace-nowrap">Images</span>
                     </div>
                   </button>
 
-                  {/* Web search */}
+                  {/* Search */}
                   <HoverCard
                     open={webSearchHoverOpen}
                     onOpenChange={handleWebSearchHover}
@@ -2356,7 +2358,7 @@ export function Sidebar({
                         }
                       }}
                       onPointerCancel={() => setWebSearchHoverOpen(false)}
-                      onClick={() => handleOpenLoginModal({ description: "To continue with Web search" })}
+                      onClick={() => handleOpenLoginModal({ description: "To continue with Search" })}
                     >
                       <button
                         type="button"
@@ -2372,7 +2374,7 @@ export function Sidebar({
                               webSearchHoverOpen && "text-foreground"
                             )}
                           />
-                          <span className="whitespace-nowrap">Web search</span>
+                          <span className="whitespace-nowrap">Search</span>
                         </div>
                       </button>
                     </HoverCardTrigger>
@@ -2588,6 +2590,7 @@ export function Sidebar({
                   {/* Desktop Only: Authenticated User Profile Row */}
                   <div className="hidden xl:flex w-full h-12 items-center justify-between relative">
                     <DropdownMenu
+                      modal={false}
                       open={accountMenuOpen && !isMobileScreen}
                       onOpenChange={(open) => {
                         setAccountMenuOpen(open);
@@ -2665,6 +2668,7 @@ export function Sidebar({
 
                   {/* Small Screen Devices: Authenticated Bottom Action Dock (Chat + Profile Image Button on left + Settings Button on right) */}
                   <DropdownMenu
+                    modal={false}
                     open={mobileAccountMenuOpen && isMobileScreen}
                     onOpenChange={(open) => {
                       setMobileAccountMenuOpen(open);
@@ -2674,7 +2678,7 @@ export function Sidebar({
                     <div
                       className="xl:hidden w-full h-10 flex items-center justify-between gap-3"
                     >
-                      {/* New chat button */}
+                      {/* Chat button */}
                       <button
                         type="button"
                         onClick={() => {
@@ -2683,7 +2687,7 @@ export function Sidebar({
                         className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
-                        <span>New chat</span>
+                        <span>Chat</span>
                       </button>
 
                       {/* Search Button */}
@@ -2750,6 +2754,7 @@ export function Sidebar({
 
                     {/* Expanded Help */}
                     <DropdownMenu
+                      modal={false}
                       open={guestHelpMenuOpen && !isMobileScreen}
                       onOpenChange={(open) => {
                         setGuestHelpMenuOpen(open);
@@ -2832,6 +2837,7 @@ export function Sidebar({
 
                   {/* Small Screen Devices: Guest Bottom Action Dock (Chat + Settings Dropdown Button) */}
                   <DropdownMenu
+                    modal={false}
                     open={mobileGuestSettingsMenuOpen && isMobileScreen}
                     onOpenChange={(open) => {
                       setMobileGuestSettingsMenuOpen(open);
@@ -2841,7 +2847,7 @@ export function Sidebar({
                     <div
                       className="xl:hidden w-full h-12 sm:h-16 pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-between gap-3"
                     >
-                      {/* New chat button */}
+                      {/* Chat button */}
                       <button
                         type="button"
                         onClick={() => {
@@ -2850,7 +2856,7 @@ export function Sidebar({
                         className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
-                        <span>New chat</span>
+                        <span>Chat</span>
                       </button>
 
                       {/* Search Button */}
@@ -2957,7 +2963,7 @@ export function Sidebar({
         isGuest={!user}
         onOpenLoginModal={() =>
           handleOpenLoginModal({
-            description: "To continue with Web Search anything",
+            description: "To continue with Search anything",
           })
         }
       />

@@ -90,6 +90,7 @@ function NewChatContent() {
 
   const handleToggleTemporaryChat = () => {
     const next = !isTemporary;
+    setIsPersonalizedMenuOpen(false);
     setIsTemporary(next);
     const params = new URLSearchParams(searchParams ? searchParams.toString() : "");
     if (next) {

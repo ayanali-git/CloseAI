@@ -1454,6 +1454,7 @@ export function MessageList({
 
                           {/* More options Dropdown (Read aloud, Try again, Models, Sources) */}
                           <DropdownMenu
+                            modal={false}
                             open={openMoreOptionsId === msgId}
                             onOpenChange={(open) => {
                               if (!open) {

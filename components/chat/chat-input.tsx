@@ -849,6 +849,7 @@ export function ChatInput({
 
   const renderPlusButton = () => (
     <DropdownMenu
+      modal={false}
       open={plusMenuOpen}
       onOpenChange={(open) => {
         if (open) updateMenuPosition();
