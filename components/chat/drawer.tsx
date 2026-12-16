@@ -245,12 +245,6 @@ function DrawerBackdrop({
 
   if (!mounted) return null;
 
-  const backdropVariants: Record<DrawerBackdropVariant, string> = {
-    opaque: "bg-transparent sm:bg-sidebar/50",
-    blur: "bg-transparent sm:bg-sidebar/50",
-    transparent: "bg-transparent pointer-events-none [&>*]:pointer-events-auto",
-  };
-
   return createPortal(
     <DrawerBackdropOpacity.Provider value={opacity}>
       <AnimatePresence>
@@ -264,7 +258,9 @@ function DrawerBackdrop({
               }}
               className={cn(
                 "drawer__backdrop fixed inset-0 pointer-events-auto",
-                backdropVariants[activeVariant] || backdropVariants.blur,
+                activeVariant === "transparent"
+                  ? "bg-transparent pointer-events-none [&>*]:pointer-events-auto"
+                  : "bg-transparent sm:bg-sidebar/50",
                 className
               )}
               aria-hidden="true"
@@ -318,36 +314,27 @@ function DrawerContent({
   const placementConfigs: Record<
     DrawerPlacement,
     {
-      containerClasses: string;
       initial: any;
       animate: any;
       exit: any;
     }
   > = {
     right: {
-      containerClasses:
-        "fixed inset-y-0 right-0 h-full w-full max-w-full sm:w-[250px] sm:max-w-[250px] sm:max-w-full border-l-0 sm:border-l border-border/80",
       initial: { x: "100%" },
       animate: { x: "0%" },
       exit: { x: "100%" },
     },
     left: {
-      containerClasses:
-        "fixed inset-y-0 left-0 h-full w-full max-w-full sm:w-[250px] sm:max-w-[250px] sm:max-w-full border-r-0 sm:border-r border-border/80",
       initial: { x: "-100%" },
       animate: { x: "0%" },
       exit: { x: "-100%" },
     },
     top: {
-      containerClasses:
-        "fixed inset-x-0 top-0 max-h-[85vh] w-full border-b border-border/80",
       initial: { y: "-100%" },
       animate: { y: "0%" },
       exit: { y: "-100%" },
     },
     bottom: {
-      containerClasses:
-        "fixed inset-x-0 bottom-0 max-h-[85vh] w-full border-t border-border/80",
       initial: { y: "100%" },
       animate: { y: "0%" },
       exit: { y: "100%" },
@@ -372,7 +359,12 @@ function DrawerContent({
       transition={reduceMotion ? { duration: 0 } : SWIPE_SETTLE}
       className={cn(
         "drawer__content pointer-events-auto flex flex-col z-50 bg-sidebar text-foreground",
-        config.containerClasses,
+        {
+          right: "fixed inset-y-0 right-0 h-full w-full max-w-full sm:w-[250px] sm:max-w-[250px] sm:max-w-full border-l-0 sm:border-l border-border/80",
+          left: "fixed inset-y-0 left-0 h-full w-full max-w-full sm:w-[250px] sm:max-w-[250px] sm:max-w-full border-r-0 sm:border-r border-border/80",
+          top: "fixed inset-x-0 top-0 max-h-[85vh] w-full border-b border-border/80",
+          bottom: "fixed inset-x-0 bottom-0 max-h-[85vh] w-full border-t border-border/80",
+        }[currentPlacement],
         `drawer__content--${currentPlacement}`,
         className
       )}

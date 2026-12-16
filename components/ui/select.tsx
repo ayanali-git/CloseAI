@@ -30,8 +30,6 @@ export const selectTriggerVariants = cva(
   },
 );
 
-export const selectTriggerIconClassName = "-me-1 size-4.5 opacity-90 sm:size-4";
-
 export interface SelectButtonProps extends useRender.ComponentProps<"button"> {
   size?: VariantProps<typeof selectTriggerVariants>["size"];
 }
@@ -52,7 +50,7 @@ export function SelectButton({
         <span className="flex-1 truncate in-data-placeholder:text-foreground/72">
           {children}
         </span>
-        <ChevronsUpDownIcon className={selectTriggerIconClassName} />
+        <ChevronsUpDownIcon className="-me-1 size-4.5 opacity-90 sm:size-4" />
       </>
     ),
     className: cn(selectTriggerVariants({ size }), "min-w-0", className),
@@ -82,7 +80,7 @@ export function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon data-slot="select-icon">
-        <ChevronsUpDownIcon className={selectTriggerIconClassName} />
+        <ChevronsUpDownIcon className="-me-1 size-4.5 opacity-90 sm:size-4" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );

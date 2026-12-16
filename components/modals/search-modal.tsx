@@ -33,22 +33,6 @@ export interface SearchModalProps {
   onOpenLoginModal?: () => void;
 }
 
-const DARK_HOVER_BG = {
-  guest: "dark:hover:bg-[#404040] dark:active:bg-[#404040]",
-  auth: "dark:hover:bg-[#202020] dark:active:bg-[#202020]",
-} as const;
-
-/**
- * Settings-modal consistent focus ring classes
- */
-const getFocusRingClasses = (isGuest?: boolean) =>
-  cn(
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
-    isGuest
-      ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-      : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
-  );
-
 const CATEGORIES: { id: SearchCategory; label: string }[] = [
   { id: "all", label: "All" },
   { id: "chats", label: "Chats" },
@@ -81,7 +65,6 @@ const SearchChatItem = React.memo(function SearchChatItem({
   globalIdx,
   query = "",
   isKeyboardActive,
-  darkHover,
   isGuest,
   onSelect,
   onHover,
@@ -92,7 +75,6 @@ const SearchChatItem = React.memo(function SearchChatItem({
   globalIdx: number;
   query?: string;
   isKeyboardActive: boolean;
-  darkHover: string;
   isGuest?: boolean;
   onSelect: () => void;
   onHover: () => void;
@@ -133,9 +115,12 @@ const SearchChatItem = React.memo(function SearchChatItem({
       onMouseLeave={handleMouseLeave}
       className={cn(
         "group relative w-full h-10 flex items-center gap-3 px-4 rounded-xl text-left cursor-pointer transition-colors text-[14.5px] sm:text-[15px] select-none shrink-0 focus-visible:z-10",
-        getFocusRingClasses(isGuest),
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+        isGuest
+          ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+          : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
         showHoverBox
-          ? cn("bg-secondary text-foreground", darkHover)
+          ? cn("bg-secondary text-foreground", isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]")
           : "text-foreground hover:bg-secondary active:bg-secondary"
       )}
     >
@@ -178,13 +163,11 @@ const SearchChatItem = React.memo(function SearchChatItem({
 function SearchFileItem({
   file,
   query,
-  darkHover,
   isGuest,
   onSelect,
 }: {
   file: any;
   query: string;
-  darkHover: string;
   isGuest?: boolean;
   onSelect: () => void;
 }) {
@@ -196,9 +179,12 @@ function SearchFileItem({
       onClick={onSelect}
       className={cn(
         "group w-full h-10 flex items-center justify-between px-3 rounded-xl transition-colors text-left select-none cursor-pointer shrink-0 focus-visible:z-10",
-        getFocusRingClasses(isGuest),
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+        isGuest
+          ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+          : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
         "hover:bg-secondary active:bg-secondary text-foreground",
-        darkHover
+        isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
       )}
     >
       <div className="flex items-center gap-3 min-w-0 flex-1 pr-3">
@@ -400,8 +386,6 @@ export function SearchModal({
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const isScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const darkHover = isGuest ? DARK_HOVER_BG.guest : DARK_HOVER_BG.auth;
 
   // Header bottom border only shows when content is scrolled underneath
   const showHeaderBorder = isOverflowing && scrolled;
@@ -724,8 +708,11 @@ export function SearchModal({
                   }}
                   className={cn(
                     "h-10 px-4 rounded-full flex items-center justify-center text-[13.5px] font-normal text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none shrink-0 hover:bg-secondary active:bg-secondary focus-visible:z-10",
-                    getFocusRingClasses(isGuest),
-                    darkHover
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                    isGuest
+                      ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                      : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
+                    isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
                   )}
                   aria-label="Clear search"
                 >
@@ -742,8 +729,11 @@ export function SearchModal({
               onClick={handleClose}
               className={cn(
                 "hidden min-[1280px]:flex w-10 h-10 rounded-full items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary active:bg-secondary transition-colors cursor-pointer focus-visible:z-10",
-                getFocusRingClasses(isGuest),
-                darkHover
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                isGuest
+                  ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                  : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
+                isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
               )}
               aria-label="Close search modal"
             >
@@ -772,10 +762,13 @@ export function SearchModal({
                 }}
                 className={cn(
                   "h-10 px-4 rounded-full flex items-center justify-center text-[15px] sm:text-[13.5px] transition-all cursor-pointer select-none shrink-0 font-normal focus-visible:z-10",
-                  getFocusRingClasses(isGuest),
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                  isGuest
+                    ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                    : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                   activeCategory === cat.id
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:bg-secondary"
                 )}
               >
                 {cat.label}
@@ -809,7 +802,6 @@ export function SearchModal({
                           globalIdx={idx}
                           query={query}
                           isKeyboardActive={keyboardNavIndex === idx}
-                          darkHover={darkHover}
                           isGuest={isGuest}
                           onSelect={() => handleSelect(chat.id)}
                           onHover={() => {
@@ -857,7 +849,6 @@ export function SearchModal({
                           key={f.id}
                           file={f}
                           query={query}
-                          darkHover={darkHover}
                           isGuest={isGuest}
                           onSelect={() => handleOpenMediaPreview(f)}
                         />
@@ -891,7 +882,6 @@ export function SearchModal({
                               globalIdx={idx}
                               query={query}
                               isKeyboardActive={keyboardNavIndex === idx}
-                              darkHover={darkHover}
                               isGuest={isGuest}
                               onSelect={() => handleSelect(chat.id)}
                               onHover={() => {
@@ -939,7 +929,6 @@ export function SearchModal({
                               key={f.id}
                               file={f}
                               query={query}
-                              darkHover={darkHover}
                               isGuest={isGuest}
                               onSelect={() => handleOpenMediaPreview(f)}
                             />
@@ -967,7 +956,6 @@ export function SearchModal({
                             globalIdx={idx}
                             query=""
                             isKeyboardActive={isKeyboardActive}
-                            darkHover={darkHover}
                             isGuest={isGuest}
                             onSelect={() => handleSelect(chat.id)}
                             onHover={() => {

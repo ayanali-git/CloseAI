@@ -23,7 +23,7 @@ export function NewChatModal({
   onOpenSignup,
   forceModal,
 }: NewChatModalProps) {
-  const { modalBgClass } = useModalTheme(undefined, open);
+  const { isGuest } = useModalTheme(undefined, open);
   const handleNewChat = () => {
     onOpenChange(false);
     onNewChat();
@@ -39,7 +39,10 @@ export function NewChatModal({
       open={open}
       onOpenChange={onOpenChange}
       snapPoints={["auto"]}
-      className={cn("max-w-[440px]", modalBgClass)}
+      className={cn(
+        "max-w-[440px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
+      )}
       forceModal={forceModal}
     >
       <div className="flex flex-col space-y-5 pt-1 pb-2 relative">

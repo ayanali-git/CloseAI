@@ -4,7 +4,7 @@
  * No local or session storage.
  */
 
-const COOKIE_NAME = "temporary_chats";
+export const TEMPORARY_CHATS_COOKIE = "temporary_chats";
 const TEMPORARY_CHATS_CHANGED = "closeai-temporary-chats-changed";
 
 export function subscribeToTemporaryChats(onChange: () => void) {
@@ -12,23 +12,18 @@ export function subscribeToTemporaryChats(onChange: () => void) {
   return () => window.removeEventListener(TEMPORARY_CHATS_CHANGED, onChange);
 }
 
-/**
- * Returns the set of all active temporary chat IDs from cookies.
- */
+export function parseTemporaryChatIds(value = ""): string[] {
+  return value.split(",").map((id) => id.trim()).filter(Boolean);
+}
+
 export function getTemporaryChatIds(): Set<string> {
-  const ids = new Set<string>();
-  if (typeof document !== "undefined") {
-    const match = document.cookie.match(new RegExp(`(?:^|; )${COOKIE_NAME}=([^;]*)`));
-    if (match && match[1]) {
-      const decoded = decodeURIComponent(match[1]);
-      decoded
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .forEach((id) => ids.add(id));
-    }
+  if (typeof document === "undefined") return new Set();
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|; *)${TEMPORARY_CHATS_COOKIE}=([^;]*)`));
+    return new Set(parseTemporaryChatIds(decodeURIComponent(match?.[1] ?? "")));
+  } catch {
+    return new Set();
   }
-  return ids;
 }
 
 /**
@@ -41,7 +36,7 @@ export function isTemporaryChat(chatId: string | null | undefined): boolean {
 
 function saveTemporaryChatIds(ids: Set<string>) {
   const cookieValue = Array.from(ids).join(",");
-  document.cookie = `${COOKIE_NAME}=${encodeURIComponent(
+  document.cookie = `${TEMPORARY_CHATS_COOKIE}=${encodeURIComponent(
     cookieValue
   )}; path=/; max-age=31536000; SameSite=Lax`;
   window.dispatchEvent(new Event(TEMPORARY_CHATS_CHANGED));

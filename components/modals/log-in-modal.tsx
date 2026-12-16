@@ -47,7 +47,7 @@ export function LoginModal({
 }: LoginModalProps) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
 
   const [authMode, setAuthMode] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
@@ -214,8 +214,8 @@ export function LoginModal({
       snapPoints={["auto"]}
       maxSnap={0.96}
       className={cn(
-        "max-w-[440px]",
-        modalBgClass
+        "max-w-[440px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
       forceModal={forceModal}
     >

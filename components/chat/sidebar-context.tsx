@@ -6,6 +6,7 @@ import { Chat, chatService } from '@/lib/chat-service';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { getTemporaryChatIds } from '@/lib/temporary-chat';
+import { getCookiePreference } from '@/lib/user-preferences';
 
 const DESKTOP_BREAKPOINT = 1280;
 
@@ -135,7 +136,7 @@ export function SidebarProvider({
   // Persist sidebar state to cookie only for desktop
   const persistSidebarState = (open: boolean) => {
     try {
-      if (typeof document !== 'undefined') {
+      if (getCookiePreference('functional')) {
         document.cookie = `sidebar_open=${open}; path=/; max-age=31536000; SameSite=Lax`;
       }
     } catch (e) {}

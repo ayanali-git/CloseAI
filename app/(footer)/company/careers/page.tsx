@@ -32,16 +32,6 @@ export default function CareersPage() {
   // Sibling hover-dimming state for Life at CloseAI cards (identical to main page)
   const [hoveredStory, setHoveredStory] = useState<number | null>(null);
 
-  const getCardColor = (hoveredIndex: number | null, i: number) => {
-    if (hoveredIndex === null) return 'text-foreground';
-    return hoveredIndex === i ? 'text-foreground' : 'text-muted-foreground';
-  };
-
-  const getOpacity = (hoveredIndex: number | null, i: number) => {
-    if (hoveredIndex === null) return 'opacity-100';
-    return hoveredIndex === i ? 'opacity-100' : 'opacity-60';
-  };
-
   return (
     <div className="py-12 sm:py-20 w-full min-w-0 select-none">
       {/* 1. HERO SECTION */}
@@ -422,7 +412,7 @@ export default function CareersPage() {
               onMouseLeave={() => setHoveredStory(null)}
               className={cn(
                 'group flex flex-col transition-all duration-200 cursor-pointer',
-                getOpacity(hoveredStory, i)
+                hoveredStory === null || hoveredStory === i ? "opacity-100" : "opacity-60"
               )}
             >
               {/* Visual Thumbnail: DiceBear glass avatar identical to main page */}
@@ -437,7 +427,7 @@ export default function CareersPage() {
                 <h3
                   className={cn(
                     'text-base sm:text-lg font-medium leading-snug tracking-tight text-foreground transition-colors',
-                    getCardColor(hoveredStory, i)
+                    hoveredStory === null || hoveredStory === i ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   {story.title}

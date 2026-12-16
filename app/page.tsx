@@ -78,16 +78,6 @@ export default function LandingPage() {
     return () => window.removeEventListener("resize", updateSpotlightOffset);
   }, []);
 
-  const getCardColor = (hoveredIndex: number | null, i: number) => {
-    if (hoveredIndex === null) return "text-foreground";
-    return hoveredIndex === i ? "text-foreground" : "text-muted-foreground";
-  };
-
-  const getOpacity = (hoveredIndex: number | null, i: number) => {
-    if (hoveredIndex === null) return "opacity-100";
-    return hoveredIndex === i ? "opacity-100" : "opacity-60";
-  };
-
   const handleHeroSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const prompt = heroPrompt.trim();
@@ -150,7 +140,7 @@ export default function LandingPage() {
   return (
     <div
       data-marketing-guest={!user}
-      className="[--marketing-header-height:3.5rem] min-h-screen bg-background text-foreground flex flex-col select-none antialiased"
+      className="[--marketing-header-height:3rem] sm:[--marketing-header-height:4rem] min-h-screen bg-background text-foreground flex flex-col select-none antialiased"
     >
       <MarketingHeader />
 
@@ -284,7 +274,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
                   "block transition-all duration-200",
-                  getOpacity(hoveredSpotlight, 0)
+                  hoveredSpotlight === null || hoveredSpotlight === 0 ? "opacity-100" : "opacity-60"
                 )}
               >
                 {/* Big Card */}
@@ -293,8 +283,8 @@ export default function LandingPage() {
                   className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
-                    src="/assets/images/gpt-6.3.png"
-                    alt="Introducing GPT-6.3 Astra"
+                    src="/assets/images/skydive.png"
+                    alt="Meet Skydive"
                     fill
                     className="object-cover"
                     priority
@@ -306,17 +296,17 @@ export default function LandingPage() {
                   <h2
                     className={cn(
                       "2xl:whitespace-nowrap text-4xl sm:text-5xl font-medium tracking-tight leading-snug transition-colors",
-                      getCardColor(hoveredSpotlight, 0)
+                      hoveredSpotlight === null || hoveredSpotlight === 0 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
-                    Introducing GPT-6.3 Astra
+                    Meet Skydive
                   </h2>
                   <div className="flex items-center gap-2 text-sm xl:text-base text-muted-foreground">
                     <span className="font-medium text-foreground">
                       Product
                     </span>
                     <span>·</span>
-                    <span>Dec 11, 2026</span>
+                    <span>Dec 14, 2026</span>
                   </div>
                 </div>
               </Link>
@@ -338,7 +328,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
                   "flex flex-col transition-all duration-200",
-                  getOpacity(hoveredSpotlight, 1)
+                  hoveredSpotlight === null || hoveredSpotlight === 1 ? "opacity-100" : "opacity-60"
                 )}
               >
                 <div
@@ -356,7 +346,7 @@ export default function LandingPage() {
                   <h3
                     className={cn(
                       "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",
-                      getCardColor(hoveredSpotlight, 1)
+                      hoveredSpotlight === null || hoveredSpotlight === 1 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     Our latest Daybreak announcements
@@ -378,7 +368,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
                   "flex flex-col transition-all duration-200",
-                  getOpacity(hoveredSpotlight, 2)
+                  hoveredSpotlight === null || hoveredSpotlight === 2 ? "opacity-100" : "opacity-60"
                 )}
               >
                 <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-black transition-all duration-300">
@@ -393,7 +383,7 @@ export default function LandingPage() {
                   <h3
                     className={cn(
                       "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",
-                      getCardColor(hoveredSpotlight, 2)
+                      hoveredSpotlight === null || hoveredSpotlight === 2 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     Introducing Images 2.6
@@ -415,7 +405,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
                   "flex flex-col transition-all duration-200",
-                  getOpacity(hoveredSpotlight, 3)
+                  hoveredSpotlight === null || hoveredSpotlight === 3 ? "opacity-100" : "opacity-60"
                 )}
               >
                 <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-[#fbfbfb] transition-all duration-300">
@@ -430,7 +420,7 @@ export default function LandingPage() {
                   <h3
                     className={cn(
                       "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",
-                      getCardColor(hoveredSpotlight, 3)
+                      hoveredSpotlight === null || hoveredSpotlight === 3 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     Measuring AI progress on the tasks that matter in everyday life
@@ -520,7 +510,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredNews(null)}
                 className={cn(
                   "group flex items-center gap-4 sm:gap-6 transition-all duration-200 cursor-pointer",
-                  getOpacity(hoveredNews, i)
+                  hoveredNews === null || hoveredNews === i ? "opacity-100" : "opacity-60"
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
@@ -535,7 +525,7 @@ export default function LandingPage() {
                   <h3
                     className={cn(
                       "text-base sm:text-lg font-medium leading-snug tracking-tight text-foreground transition-colors",
-                      getCardColor(hoveredNews, i)
+                      hoveredNews === null || hoveredNews === i ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     {news.title}
@@ -605,7 +595,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredResearch(null)}
                 className={cn(
                   "group flex flex-col transition-all duration-200 cursor-pointer",
-                  getOpacity(hoveredResearch, i)
+                  hoveredResearch === null || hoveredResearch === i ? "opacity-100" : "opacity-60"
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
@@ -620,7 +610,7 @@ export default function LandingPage() {
                   <h3
                     className={cn(
                       "text-base sm:text-lg font-medium leading-snug tracking-tight text-foreground transition-colors",
-                      getCardColor(hoveredResearch, i)
+                      hoveredResearch === null || hoveredResearch === i ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     {paper.title}
@@ -690,7 +680,7 @@ export default function LandingPage() {
                 onMouseLeave={() => setHoveredBusiness(null)}
                 className={cn(
                   "group flex flex-col transition-all duration-200 cursor-pointer",
-                  getOpacity(hoveredBusiness, i)
+                  hoveredBusiness === null || hoveredBusiness === i ? "opacity-100" : "opacity-60"
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
@@ -705,7 +695,7 @@ export default function LandingPage() {
                   <p
                     className={cn(
                       "text-base sm:text-lg font-medium leading-snug tracking-tight text-foreground transition-colors",
-                      getCardColor(hoveredBusiness, i)
+                      hoveredBusiness === null || hoveredBusiness === i ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
                     {study.title}

@@ -52,7 +52,7 @@ export function ShareProfileModal({
   planLabel: planLabelProp,
   isGuest: isGuestProp,
 }: ShareProfileModalProps) {
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
   const { plan } = useSubscription();
   const [copied, setCopied] = useState(false);
 
@@ -109,8 +109,8 @@ export function ShareProfileModal({
       onOpenChange={onOpenChange}
       snapPoints={["auto"]}
       className={cn(
-        "max-w-[600px]",
-        modalBgClass
+        "max-w-[600px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
     >
       <AvatarShapeDefs />

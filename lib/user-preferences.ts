@@ -7,9 +7,11 @@ const KEYS = {
   accent: "closeai-accent",
   personalization: "closeai-personalization",
   notifications: "closeai-notifications",
+  cookieChoice: "closeai-cookie-choice",
 } as const;
 
-export type AccentColor = "white" | "blue" | "green" | "purple" | "yellow" | "pink";
+const ACCENT_COLORS = ["white", "blue", "green", "purple", "yellow", "pink"] as const;
+export type AccentColor = (typeof ACCENT_COLORS)[number];
 export type ContrastMode = "system" | "less" | "more";
 
 export interface PersonalizationPrefs {
@@ -45,6 +47,44 @@ function write(key: string, value: string) {
     emit();
   } catch {
     /* ignore quota */
+  }
+}
+
+const COOKIE_KEYS = {
+  functional: "data-pref-functional-cookies",
+  analytics: "data-pref-analytics",
+  marketingMeasurement: "data-pref-marketing-measurement",
+  personalizedMarketing: "data-pref-personalized-marketing",
+} as const;
+
+export type CookiePreferences = Record<keyof typeof COOKIE_KEYS, boolean>;
+
+export function hasCookieChoice() {
+  return read(KEYS.cookieChoice) === "true";
+}
+
+export function getCookiePreference(key: keyof CookiePreferences) {
+  return read(COOKIE_KEYS[key]) === "true";
+}
+
+export function setCookiePreference(key: keyof CookiePreferences, enabled: boolean) {
+  write(COOKIE_KEYS[key], String(enabled));
+}
+
+export function saveCookiePreferences(preferences: CookiePreferences) {
+  for (const key of Object.keys(COOKIE_KEYS) as (keyof CookiePreferences)[]) {
+    setCookiePreference(key, preferences[key]);
+  }
+  write(KEYS.cookieChoice, "true");
+
+  if (!preferences.functional) {
+    // Remove layout cookies without touching session or chat data.
+    for (const entry of document.cookie.split(";")) {
+      const name = entry.trim().split("=")[0];
+      if (name === "sidebar_open" || name.startsWith("st_w_")) {
+        document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
+      }
+    }
   }
 }
 
@@ -88,17 +128,7 @@ export function setLanguagePref(lang: string) {
 
 export function getAccentColor(): AccentColor {
   const value = read(KEYS.accent);
-  if (
-    value === "blue" ||
-    value === "green" ||
-    value === "purple" ||
-    value === "yellow" ||
-    value === "pink" ||
-    value === "white"
-  ) {
-    return value;
-  }
-  return "white";
+  return ACCENT_COLORS.find((color) => color === value) ?? "white";
 }
 
 export function setAccentColor(color: AccentColor) {
@@ -155,6 +185,22 @@ export function getNotificationPrefs(): NotificationPrefs {
 
 export function setNotificationPrefs(prefs: NotificationPrefs) {
   write(KEYS.notifications, JSON.stringify(prefs));
+}
+
+// Only interpolate application constants and the route's boolean eligibility.
+export function getAppearanceScript(accentEnabled: boolean) {
+  return `(function () {
+    var root = document.documentElement;
+    var accent = "white";
+    try {
+      var saved = ${accentEnabled} && localStorage.getItem("${KEYS.accent}");
+      if (${JSON.stringify(ACCENT_COLORS)}.includes(saved)) accent = saved;
+      var contrast = localStorage.getItem("${KEYS.contrast}");
+      if (contrast === "more" || contrast === "less") root.classList.add("contrast-" + contrast);
+      if (localStorage.getItem("${KEYS.dictation}") === "false") root.dataset.dictationDisabled = "true";
+    } catch {}
+    root.dataset.accent = accent;
+  })();`;
 }
 
 export function applyStoredAppearance(accentEnabled: boolean) {

@@ -161,13 +161,6 @@ export function PreviewDialog({
     },
   });
 
-  const buttonClass = cn(
-    "group h-10 w-10 flex items-center justify-center rounded-full transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
-    isGuest
-      ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] text-muted-foreground hover:text-foreground"
-      : "bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground"
-  );
-
   return (
     <DialogPrimitive.Root open onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -207,7 +200,12 @@ export function PreviewDialog({
                   <button
                     type="button"
                     onClick={onDownload}
-                    className={buttonClass}
+                    className={cn(
+                      "group h-10 w-10 flex items-center justify-center rounded-full transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
+                      isGuest
+                        ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] text-muted-foreground hover:text-foreground"
+                        : "bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground"
+                    )}
                     title={`Download ${kind}`}
                     aria-label={`Download ${kind}`}
                   >
@@ -217,7 +215,12 @@ export function PreviewDialog({
                 <button
                   type="button"
                   onClick={() => onOpenChange(false)}
-                  className={buttonClass}
+                  className={cn(
+                    "group h-10 w-10 flex items-center justify-center rounded-full transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
+                    isGuest
+                      ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] text-muted-foreground hover:text-foreground"
+                      : "bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground"
+                  )}
                   title={`Close ${kind} preview`}
                   aria-label={`Close ${kind} preview`}
                 >

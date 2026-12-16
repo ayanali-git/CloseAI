@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -16,18 +17,210 @@ import {
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { LangDropdownMenu } from "@/components/ui/lang-dropdown-menu";
 import { ThemeDropdownMenu } from "@/components/ui/theme-dropdown-menu";
+import {
+  Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle,
+} from "@/components/ui/drawer";
+import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  type CookiePreferences, getCookiePreference, hasCookieChoice, saveCookiePreferences,
+} from "@/lib/user-preferences";
 
 const socialArrow = <ArrowUpRightIcon size={24} stroke="none" />;
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const footerPickerClass =
-  "w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4";
+const cookieOptions = [
+  ["functional", "Functional", "Remember layout preferences such as the sidebar position."],
+  ["analytics", "Analytics", "Help us understand how visitors use CloseAI."],
+  ["marketingMeasurement", "Marketing measurement", "Measure how well our marketing campaigns work."],
+  ["personalizedMarketing", "Personalized marketing", "Tailor CloseAI marketing on other platforms."],
+] as const;
 
-const socialLinkClass =
-  "inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground";
+function cookiePreferences(all?: boolean): CookiePreferences {
+  return Object.fromEntries(
+    cookieOptions.map(([key]) => [key, all ?? getCookiePreference(key)])
+  ) as CookiePreferences;
+}
+
+function CookieTextAction({
+  children,
+  onClick,
+}: {
+  children: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative inline-flex items-center align-baseline whitespace-nowrap m-0 border-0 bg-transparent p-0 font-[inherit] text-[length:inherit] leading-none text-foreground hover:text-foreground/90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none cursor-pointer focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:-inset-y-[3px] focus-visible:after:inset-x-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+    >
+      {children}
+    </button>
+  );
+}
+
+const manageCookiesEvent = "closeai-manage-cookies";
+
+export function openCookiePreferences() {
+  window.dispatchEvent(new Event(manageCookiesEvent));
+}
+
+function CookieDrawer() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<CookiePreferences | null>(null);
+  const managing = draft !== null;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    function manage() {
+      triggerRef.current = document.activeElement as HTMLElement;
+      setDraft(cookiePreferences());
+      setOpen(true);
+    }
+    setOpen(!hasCookieChoice());
+    window.addEventListener(manageCookiesEvent, manage);
+    return () => window.removeEventListener(manageCookiesEvent, manage);
+  }, []);
+
+  useEffect(() => {
+    if (managing && open) titleRef.current?.focus({ preventScroll: true });
+  }, [managing, open]);
+
+  function save(preferences: CookiePreferences) {
+    saveCookiePreferences(preferences);
+    setOpen(false);
+  }
+
+  function cancel() {
+    if (hasCookieChoice()) setOpen(false);
+    else setDraft(null);
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={openCookiePreferences}
+        className="relative inline-flex items-center -mx-1.5 rounded-full px-1.5 py-0.5 text-left outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-0 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+      >
+        Manage Cookies
+      </button>
+      <Drawer
+        direction="bottom"
+        open={open}
+        modal={false}
+        shouldScaleBackground={false}
+        noBodyStyles
+        handleOnly
+        repositionInputs={false}
+        onOpenChange={(next) => { if (!next && draft) cancel(); }}
+      >
+        <DrawerContent
+          data-vaul-no-drag=""
+          showOverlay={false}
+          showHandle={false}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            triggerRef.current?.focus({ preventScroll: true });
+          }}
+          className="z-40 mt-0 overflow-hidden rounded-none border-0 bg-[#f3f3f3]/[0.85] pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-[#333]/80"
+        >
+          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-auto overflow-y-auto overscroll-contain">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+              <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
+                <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
+                  {draft ? "Manage Cookies" : "We use cookies"}
+                </DrawerTitle>
+                <DrawerDescription className="overflow-visible text-sm leading-7 text-foreground/70">
+                  {draft ? (
+                    "Essential cookies keep you signed in and secure. They’re always on. Choose which other cookies to allow in this browser."
+                  ) : (
+                    <>
+                      We use cookies to help this site function, understand service usage, and support marketing efforts. Visit{" "}
+                      <CookieTextAction onClick={openCookiePreferences}>Manage Cookies</CookieTextAction>
+                      {" "}to change preferences anytime. View our{" "}
+                      <CookieTextAction onClick={() => router.push("/support/cookies")}>Cookie Policy</CookieTextAction>
+                      {" "}for more info.
+                    </>
+                  )}
+                </DrawerDescription>
+              </DrawerHeader>
+              <DrawerFooter
+                key={managing ? "preferences" : "consent"}
+                className="mt-0 shrink-0 flex-col items-center gap-3 p-0 sm:flex-row sm:justify-end"
+              >
+                {draft ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={cancel}
+                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] max-sm:w-full"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => save(draft)}
+                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] select-none max-sm:w-full"
+                    >
+                      Save preferences
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={openCookiePreferences}
+                      className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    >
+                      Manage Cookies
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => save(cookiePreferences(false))}
+                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] max-sm:w-full"
+                    >
+                      Reject non-essential
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => save(cookiePreferences(true))}
+                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] select-none max-sm:w-full"
+                    >
+                      Accept all
+                    </button>
+                  </>
+                )}
+              </DrawerFooter>
+            </div>
+            {draft && (
+              <div className="mt-3 divide-y divide-foreground/10">
+                {cookieOptions.map(([key, label, description]) => (
+                  <label key={key} className="flex cursor-pointer items-center justify-between gap-4 py-2 text-sm">
+                    <span>
+                      <span className="block font-medium">{label}</span>
+                      <span className="text-foreground/70">{description}</span>
+                    </span>
+                    <Switch
+                      aria-label={label}
+                      checked={draft[key]}
+                      onCheckedChange={(value) => setDraft({ ...draft, [key]: value })}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+}
 
 export function Footer() {
   const { user } = useAuth();
@@ -439,17 +632,22 @@ export function Footer() {
                 Support
               </h4>
               <ul className="space-y-2.5 text-base">
-                <li>
-                  <Link
-                    href="/support/help"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>Help Center</span>
-                    <AnimatedArrowUpRight size={15} />
-                  </Link>
-                </li>
+                {[
+                  { href: "/support/help-center", label: "Help Center" },
+                  { href: "/support/privacy-center", label: "Privacy Center" },
+                ].map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    >
+                      <span>{label}</span>
+                      <AnimatedArrowUpRight size={15} />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -474,6 +672,9 @@ export function Footer() {
                     Privacy Policy
                   </Link>
                 </li>
+                <li>
+                  <CookieDrawer />
+                </li>
               </ul>
             </div>
           </div>
@@ -486,7 +687,7 @@ export function Footer() {
 
         <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 max-[360px]:gap-x-0.5 md:gap-x-4 text-base text-muted-foreground">
           <div className="min-w-0 max-w-full justify-self-start">
-            <ThemeDropdownMenu className={footerPickerClass} />
+            <ThemeDropdownMenu className="w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4" />
           </div>
           <div className="flex items-center justify-center gap-x-1 max-[420px]:gap-x-0 sm:gap-x-4 max-[360px]:[&_svg]:w-4 max-[360px]:[&_svg]:h-4">
             <a
@@ -494,7 +695,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
-              className={socialLinkClass}
+              className="inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <LinkedinLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>LinkedIn</span> */}
@@ -505,7 +706,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
-              className={socialLinkClass}
+              className="inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <GithubLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>GitHub</span> */}
@@ -516,7 +717,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="X"
-              className={socialLinkClass}
+              className="inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <XLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>X</span> */}
@@ -537,7 +738,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Linktree"
-              className={socialLinkClass}
+              className="inline-flex items-center justify-center shrink-0 w-10 h-10 text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
               <LinktreeLogoIcon aria-hidden="true" size={20} className="block shrink-0" />
               {/* <span>Linktree</span> */}
@@ -547,7 +748,7 @@ export function Footer() {
 
           {/* Right: Language Switcher */}
           <div className="min-w-0 max-w-full justify-self-end">
-            <LangDropdownMenu className={footerPickerClass} />
+            <LangDropdownMenu className="w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4" />
           </div>
         </div>
       </div>

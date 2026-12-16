@@ -832,13 +832,6 @@ export function ChatInput({
     }
   };
 
-  const pillButtonFocusRing = cn(
-    "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
-    isGuest
-      ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-      : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
-  );
-
   const handleThinkToggle = () => {
     if (isGuest) {
       (onOpenLoginModal ?? onOpenAdvancedFeaturesModal)?.({ description: "To continue with Think mode" });
@@ -884,7 +877,10 @@ export function ChatInput({
               onKeyDown={handlePillButtonKeyDown}
               className={cn(
                 "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0 cursor-pointer",
-                pillButtonFocusRing,
+                "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                isGuest
+                  ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                  : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                 plusMenuOpen
                   ? cn("bg-secondary text-foreground", isGuest && "dark:bg-[#404040]")
                   : "text-muted-foreground",
@@ -973,7 +969,10 @@ export function ChatInput({
             isMobile
               ? "w-10 h-10 sm:w-10 sm:h-10"
               : "h-10 sm:h-10 px-2.5 sm:px-5 gap-2 text-[15px] sm:text-[15px] font-medium",
-            pillButtonFocusRing,
+            "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+            isGuest
+              ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+              : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
             thinkMode
               ? "think-active-pill"
               : "text-muted-foreground",
@@ -1016,7 +1015,10 @@ export function ChatInput({
           onKeyDown={handlePillButtonKeyDown}
           className={cn(
             "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-muted-foreground transition-all shrink-0 cursor-pointer",
-            pillButtonFocusRing,
+            "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+            isGuest
+              ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+              : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
             isGuest
               ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground"
               : "hover:bg-secondary hover:text-foreground"
@@ -1056,7 +1058,10 @@ export function ChatInput({
           onKeyDown={handlePillButtonKeyDown}
           className={cn(
             "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0",
-            pillButtonFocusRing,
+            "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+            isGuest
+              ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+              : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
             isListening
               ? "bg-red-500/15 text-red-500 hover:bg-red-500/25 ring-red-500/30"
               : "text-muted-foreground",
@@ -1115,7 +1120,10 @@ export function ChatInput({
             disabled={(!hasContent && !isTyping) || isUploading}
             className={cn(
               "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0",
-              pillButtonFocusRing,
+              "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+              isGuest
+                ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
+                : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
               isUploading && !isTyping
                 ? "bg-secondary text-foreground cursor-wait opacity-90"
                 : isTyping || hasContent

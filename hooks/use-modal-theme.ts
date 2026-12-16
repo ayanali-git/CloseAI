@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { isTemporaryChat, isTemporaryChatParam, subscribeToTemporaryChats } from "@/lib/temporary-chat";
 
-export function useAccentEnabled() {
+export function useAccentEnabled(initialTemporaryChatIds: readonly string[] = []) {
   const { user } = useAuth();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -13,7 +13,7 @@ export function useAccentEnabled() {
   const temporaryByCookie = useSyncExternalStore(
     subscribeToTemporaryChats,
     () => isTemporaryChat(chatId),
-    () => Boolean(chatId)
+    () => !!chatId && initialTemporaryChatIds.includes(chatId)
   );
   const isTemporary = isTemporaryChatParam(params) || temporaryByCookie;
   const isPersonalized = params?.get("personalized") !== "false";
@@ -79,13 +79,5 @@ export function useModalTheme(
 
   const isGuest = frozenRef.current !== null ? frozenRef.current : liveIsGuest;
 
-  return {
-    isGuest,
-    modalBgClass: isGuest
-      ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-none"
-      : "bg-white dark:bg-[#101010] border border-border/80 dark:border-none",
-    ringOffsetClass: isGuest
-      ? "dark:focus-visible:ring-offset-[#303030]"
-      : "dark:focus-visible:ring-offset-[#101010]",
-  };
+  return { isGuest };
 }

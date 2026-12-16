@@ -14,8 +14,6 @@ import { EASE_DRAWER } from "@/lib/ease";
 
 export const SWIPE_SETTLE = { duration: 0.16, ease: EASE_DRAWER };
 
-export const TOUCH_GESTURE_CONTENT_CLASS = "touch-none";
-
 const mobilePanelQuery = "(max-width: 1279px)";
 
 function subscribeToPanelLayout(update: () => void) {

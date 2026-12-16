@@ -37,14 +37,6 @@ const MIN_CELL_SIZE = 10;
 const PILL_HEIGHT_ESTIMATE = 30;
 const FALLBACK_RADIUS_PX = "9999px";
 
-const TONE_STEPS = [
-  "bg-secondary dark:bg-neutral-800",
-  "bg-foreground/25",
-  "bg-foreground/40",
-  "bg-foreground/60",
-  "bg-foreground/85",
-] as const;
-
 const TONE_THRESHOLDS: Record<Granularity, [number, number, number]> = {
   daily: [1, 2, 4],
   weekly: [3, 7, 14],
@@ -140,11 +132,6 @@ function toneIndexForCount(count: number, granularity: Granularity) {
   if (count <= tier2Max) return 2;
   if (count <= tier3Max) return 3;
   return 4;
-}
-
-function cellTone(count: number, future: boolean, granularity: Granularity) {
-  if (future) return "invisible pointer-events-none opacity-0 select-none";
-  return TONE_STEPS[toneIndexForCount(count, granularity)];
 }
 
 function bucketKeyFor(cell: DayCell, weekStart: string, granularity: Granularity) {
@@ -428,7 +415,16 @@ export function ChatActivityHeatmap({ dates }: { dates: string[] }) {
                         "!rounded-full aspect-square shrink-0",
                         cell.future
                           ? "invisible pointer-events-none opacity-0 select-none"
-                          : cn("cursor-pointer", cellTone(cell.count, cell.future, granularity))
+                          : cn(
+                              "cursor-pointer",
+                              [
+                                "bg-secondary dark:bg-neutral-800",
+                                "bg-foreground/25",
+                                "bg-foreground/40",
+                                "bg-foreground/60",
+                                "bg-foreground/85",
+                              ][toneIndexForCount(cell.count, granularity)]
+                            )
                       )}
                     />
                   ))}

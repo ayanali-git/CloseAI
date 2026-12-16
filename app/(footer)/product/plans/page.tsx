@@ -19,7 +19,7 @@ const plans = [
     price: '₹0',
     footer: (
       <>
-        <p>Have an existing plan? See <Link href="/support/help">billing help</Link>.</p>
+        <p>Have an existing plan? See <Link href="/support/help-center">billing help</Link>.</p>
         <p>Daily chat and image limits apply.</p>
         <a href="#comparison-plans" aria-label="Learn more about Free plan limits">Learn more</a>
       </>

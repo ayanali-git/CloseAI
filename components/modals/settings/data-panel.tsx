@@ -2,22 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
+import { getCookiePreference, setCookiePreference } from "@/lib/user-preferences";
 import {
   SettingsRow,
   SettingsPanelSkeleton,
 } from "@/components/modals/settings/settings-modal";
 
-type DataPrefKey =
-  | "improveModel"
-  | "personalizeAds"
-  | "marketingMeasurement"
-  | "personalizedMarketing";
+type DataPrefKey = "improveModel" | "personalizeAds";
 
 const DATA_PREF_STORAGE_KEYS: Record<DataPrefKey, string> = {
   improveModel: "data-pref-improve-model",
   personalizeAds: "data-pref-personalize-ads",
-  marketingMeasurement: "data-pref-marketing-measurement",
-  personalizedMarketing: "data-pref-personalized-marketing",
 };
 
 function getDataPref(key: DataPrefKey): boolean {
@@ -37,15 +32,15 @@ export function DataPanel() {
   const [mounted, setMounted] = useState(false);
   const [improveModel, setImproveModel] = useState(true);
   const [personalizeAds, setPersonalizeAds] = useState(true);
-  const [marketingMeasurement, setMarketingMeasurement] = useState(true);
-  const [personalizedMarketing, setPersonalizedMarketing] = useState(true);
+  const [marketingMeasurement, setMarketingMeasurement] = useState(false);
+  const [personalizedMarketing, setPersonalizedMarketing] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     setImproveModel(getDataPref("improveModel"));
     setPersonalizeAds(getDataPref("personalizeAds"));
-    setMarketingMeasurement(getDataPref("marketingMeasurement"));
-    setPersonalizedMarketing(getDataPref("personalizedMarketing"));
+    setMarketingMeasurement(getCookiePreference("marketingMeasurement"));
+    setPersonalizedMarketing(getCookiePreference("personalizedMarketing"));
   }, []);
 
   if (!mounted) {
@@ -88,7 +83,7 @@ export function DataPanel() {
           checked={marketingMeasurement}
           onCheckedChange={(checked) => {
             setMarketingMeasurement(checked);
-            setDataPref("marketingMeasurement", checked);
+            setCookiePreference("marketingMeasurement", checked);
           }}
         />
       </SettingsRow>
@@ -101,7 +96,7 @@ export function DataPanel() {
           checked={personalizedMarketing}
           onCheckedChange={(checked) => {
             setPersonalizedMarketing(checked);
-            setDataPref("personalizedMarketing", checked);
+            setCookiePreference("personalizedMarketing", checked);
           }}
         />
       </SettingsRow>

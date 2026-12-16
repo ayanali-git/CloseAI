@@ -410,7 +410,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     title: "Help Center & Support Guides",
     description:
       "Find guides, troubleshooting steps, account management FAQs, and standard operational answers.",
-    url: "/support/help",
+    url: "/support/help-center",
     keywords: [
       "help",
       "support",
@@ -659,13 +659,6 @@ export function MarketingHeader() {
 
   const currentActiveNav = hoveredNav || activeMenu || focusedChevron;
 
-  const getNavButtonColor = (key: string) => {
-    if (!currentActiveNav) return "text-foreground";
-    return currentActiveNav === key
-      ? "text-foreground"
-      : "text-muted-foreground";
-  };
-
   const handleAccountEnter = () => {
     if (accountTimeoutRef.current) clearTimeout(accountTimeoutRef.current);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -859,7 +852,7 @@ export function MarketingHeader() {
 
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 z-50 w-full bg-background select-none transition-colors duration-200"
+        className="fixed top-0 left-0 z-50 w-full overflow-visible bg-background select-none transition-colors duration-200"
         style={{
           right: `max(${
             isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : "0px"
@@ -874,7 +867,7 @@ export function MarketingHeader() {
         <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
           <div
             className={cn(
-              "h-12 sm:h-16 flex items-center justify-between relative border-b transition-colors duration-200",
+              "h-12 sm:h-16 flex items-center justify-between relative overflow-visible border-b transition-colors duration-200",
               showHeaderBorder ? "border-border/80" : "border-transparent"
             )}
           >
@@ -933,7 +926,7 @@ export function MarketingHeader() {
                   }}
                   className={cn(
                     "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    getNavButtonColor("research")
+                    !currentActiveNav || currentActiveNav === "research" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <span>Research</span>
@@ -986,7 +979,7 @@ export function MarketingHeader() {
                   }}
                   className={cn(
                     "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    getNavButtonColor("products")
+                    !currentActiveNav || currentActiveNav === "products" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <span>Products</span>
@@ -1039,7 +1032,7 @@ export function MarketingHeader() {
                   }}
                   className={cn(
                     "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    getNavButtonColor("business")
+                    !currentActiveNav || currentActiveNav === "business" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <span>Business</span>
@@ -1092,7 +1085,7 @@ export function MarketingHeader() {
                   }}
                   className={cn(
                     "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    getNavButtonColor("developers")
+                    !currentActiveNav || currentActiveNav === "developers" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <span>Developers</span>
@@ -1147,7 +1140,7 @@ export function MarketingHeader() {
                   }}
                   className={cn(
                     "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    getNavButtonColor("company")
+                    !currentActiveNav || currentActiveNav === "company" ? "text-foreground" : "text-muted-foreground"
                   )}
                 >
                   <span>Company</span>
@@ -1200,7 +1193,7 @@ export function MarketingHeader() {
                 }}
                 className={cn(
                   "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
-                  getNavButtonColor("foundation")
+                  !currentActiveNav || currentActiveNav === "foundation" ? "text-foreground" : "text-muted-foreground"
                 )}
               >
                 Foundation
@@ -1242,7 +1235,7 @@ export function MarketingHeader() {
             <>
               {/* Right CTA Actions */}
               <div
-                className="hidden xl:flex items-center gap-3"
+                className="hidden xl:flex items-center gap-3 overflow-visible"
                 onMouseEnter={() => {
                   setActiveMenu(null);
                   setHoveredNav(null);
@@ -1274,7 +1267,7 @@ export function MarketingHeader() {
                   <>
                     <Link
                       href="/company/contact"
-                      className="text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       Talk to us
                     </Link>
@@ -1282,7 +1275,7 @@ export function MarketingHeader() {
                     <button
                       type="button"
                       onClick={() => openLoginModal()}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-none px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <span>Sign up for free</span>
                     </button>

@@ -5,11 +5,12 @@ import 'goey-toast/styles.css';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
-import { AUTH_COOKIE_NAME, authCookieOptions } from '@/lib/auth-cookie';
+import { authCookieOptions } from '@/lib/auth-cookie';
+import { TEMPORARY_CHATS_COOKIE, parseTemporaryChatIds } from '@/lib/temporary-chat';
 import { ToasterProvider } from '@/components/ui/toaster';
 import { AuthProvider } from '@/components/auth-provider';
 import { SubscriptionProvider } from '@/components/subscription-provider';
-import { ThemeProvider } from '@/components/theme-provider';
+import { AppearancePreferences, ThemeProvider } from '@/components/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { SettingsHost } from '@/components/modals/settings/settings-modal';
 
@@ -75,11 +76,6 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('closeai-contrast')==='more'){document.documentElement.classList.add('contrast-more')}if(localStorage.getItem('closeai-dictation')==='false'){document.documentElement.dataset.dictationDisabled='true'}}catch(e){}})();`,
-          }}
-        />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased font-sans">
         <ThemeProvider
@@ -90,6 +86,9 @@ export default async function RootLayout({
         >
           <TooltipProvider delayDuration={150}>
             <AuthProvider initialUser={initialUser}>
+              <AppearancePreferences
+                initialTemporaryChatIds={parseTemporaryChatIds(cookieStore.get(TEMPORARY_CHATS_COOKIE)?.value)}
+              />
               <SubscriptionProvider>
                 <RootPageContent>{children}</RootPageContent>
                 <SettingsHost />

@@ -37,7 +37,7 @@ interface ShareChatModalProps {
 }
 
 export function ShareChatModal({ chat, onOpenChange }: ShareChatModalProps) {
-  const { modalBgClass } = useModalTheme(false, !!chat);
+  const { isGuest } = useModalTheme(false, !!chat);
 
   return (
     <BottomSheet
@@ -46,7 +46,10 @@ export function ShareChatModal({ chat, onOpenChange }: ShareChatModalProps) {
       snapPoints={["auto"]}
       maxSnap={0.96}
       contentClassName="flex flex-col"
-      className={cn("max-w-[440px]", modalBgClass)}
+      className={cn(
+        "max-w-[440px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
+      )}
     >
       <div className="flex min-h-0 flex-col space-y-4 pt-1 pb-2">
         <div className="flex items-center justify-between">

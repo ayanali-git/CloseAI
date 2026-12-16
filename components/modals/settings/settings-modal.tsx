@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
@@ -26,7 +26,7 @@ import { PersonalizationPanel } from "@/components/modals/settings/personalizati
 import { PlansPanel } from "@/components/modals/settings/plans-panel";
 import { ProfilePanel } from "@/components/modals/settings/profile-panel";
 import { useAuth } from "@/hooks/use-auth";
-import { useAccentEnabled, useModalTheme } from "@/hooks/use-modal-theme";
+import { useModalTheme } from "@/hooks/use-modal-theme";
 import {
   closeSettings,
   openSettings,
@@ -34,7 +34,6 @@ import {
   resolveVisibleSettingsSection,
   type SettingsSection,
 } from "@/lib/settings-hash";
-import { applyStoredAppearance, PREFERENCE_EVENT } from "@/lib/user-preferences";
 import {
   NativeDropdownMenu,
   type DropdownOption,
@@ -52,19 +51,6 @@ const TITLES: Record<SettingsSection, string> = {
   password: "Password",
   data: "Data",
 };
-
-const PANE_MOTION =
-  "transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none";
-
-const DARK_HOVER_BG = {
-  guest: "dark:hover:bg-[#404040] dark:active:bg-[#404040]",
-  auth: "dark:hover:bg-[#202020] dark:active:bg-[#202020]",
-} as const;
-
-const DARK_SELECTED_BG = {
-  guest: "dark:bg-[#404040]",
-  auth: "dark:bg-[#202020]",
-} as const;
 
 export function SettingsModal({
   open,
@@ -94,10 +80,6 @@ export function SettingsModal({
   // The search bar is only for signed-in users. `Boolean(user)` (instead of
   // `!isGuest`) means it never flashes on screen while auth is still loading.
   const showSearch = Boolean(user);
-
-  // Dark hover / selected bg, same rule as the native dropdown menu
-  const darkHover = isGuest ? DARK_HOVER_BG.guest : DARK_HOVER_BG.auth;
-  const darkSelected = isGuest ? DARK_SELECTED_BG.guest : DARK_SELECTED_BG.auth;
 
   // Search works on every screen size for signed-in users (same header on
   // mobile and desktop). Guests never filter, even if a stale query exists.
@@ -271,7 +253,7 @@ export function SettingsModal({
           <aside
             className={cn(
               "absolute inset-0 flex flex-col border-border/80",
-              PANE_MOTION,
+              "transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none",
               // Open a section -> list slides out to the left.
               // Back -> list slides in from the left.
               atRoot ? "translate-x-0 visible" : "-translate-x-full invisible",
@@ -297,7 +279,7 @@ export function SettingsModal({
                     ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                     : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                   "cursor-pointer transition-colors",
-                  darkHover
+                  isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
                 )}
                 aria-label="Close settings"
               >
@@ -370,7 +352,7 @@ export function SettingsModal({
                     aria-label={`Open ${displayName}'s profile in a new tab`}
                     className={cn(
                       "group flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-left text-[15px] text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground min-[1280px]:py-2",
-                      darkHover
+                      isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
                     )}
                   >
                     <Avatar className="h-5 w-5">
@@ -404,13 +386,13 @@ export function SettingsModal({
                       isMobile ? "py-3" : "py-2",
                       selected
                         ? // Selected row: same lighter bg as the dropdown highlight
-                          cn("bg-secondary text-foreground", darkSelected)
+                          cn("bg-secondary text-foreground", isGuest ? "dark:bg-[#404040]" : "dark:bg-[#202020]")
                         : // Hover row: same lighter bg as the dropdown highlight
                           cn(
                             showMobileNav
                               ? "text-foreground hover:bg-secondary active:bg-secondary"
                               : "text-muted-foreground hover:bg-secondary",
-                            darkHover
+                            isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
                           )
                     )}
                   >
@@ -444,7 +426,7 @@ export function SettingsModal({
             onTouchEnd={handleTouchEnd}
             className={cn(
               "absolute inset-0 flex flex-col min-w-0 min-h-0",
-              PANE_MOTION,
+              "transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none",
               // Open a section -> pane slides in from the right.
               // Back -> pane slides out to the right.
               atRoot ? "translate-x-full invisible" : "translate-x-0 visible",
@@ -558,7 +540,7 @@ export function SettingsSelect<T extends string>({
       ariaLabel={ariaLabel}
       // Trigger hover (the "System v" button) uses the same dark hover bg as
       // the dropdown rows instead of the much darker bg-secondary.
-      triggerClassName={isGuest ? DARK_HOVER_BG.guest : DARK_HOVER_BG.auth}
+      triggerClassName={isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"}
     />
   );
 }
@@ -574,21 +556,11 @@ export function SettingsPanelSkeleton() {
   );
 }
 
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 export function SettingsHost() {
   const { user, loading } = useAuth();
-  const accentEnabled = useAccentEnabled();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [section, setSection] = useState<SettingsSection | "root">("root");
-
-  useIsomorphicLayoutEffect(() => {
-    const syncAppearance = () => applyStoredAppearance(accentEnabled);
-    syncAppearance();
-    window.addEventListener(PREFERENCE_EVENT, syncAppearance);
-    return () => window.removeEventListener(PREFERENCE_EVENT, syncAppearance);
-  }, [accentEnabled]);
 
   useEffect(() => {
     if (loading) return;

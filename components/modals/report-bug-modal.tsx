@@ -47,7 +47,7 @@ export function ReportBugModal({
   forceModal,
 }: ReportBugModalProps) {
   const { user, loading } = useAuth();
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
 
   // Single-select category: only one active at a time
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -117,8 +117,8 @@ export function ReportBugModal({
       maxSnap={0.96}
       forceModal={forceModal}
       className={cn(
-        "max-w-[480px]",
-        modalBgClass
+        "max-w-[480px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
     >
       <div className="flex flex-col space-y-4 pt-1 pb-2">
@@ -212,7 +212,7 @@ export function ReportBugModal({
         <p className="text-sm text-muted-foreground select-none leading-normal">
           Your feedback can be used to improve CloseAI.{" "}
           <Link
-            href="/support/help"
+            href="/support/help-center"
             className={cn(
               "text-foreground hover:opacity-90 rounded-full",
               "transition-colors cursor-pointer outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0",

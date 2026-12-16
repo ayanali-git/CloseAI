@@ -41,7 +41,7 @@ export function LogoutModal({
 }: LogoutModalProps) {
   const isAuthVariant = variant === "auth";
   const { user } = useAuth();
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Freeze user information while open/logging out so it does not vanish when auth state resets
@@ -107,8 +107,8 @@ export function LogoutModal({
       snapPoints={["auto"]}
       maxSnap={0.96}
       className={cn(
-        "max-w-[440px]",
-        modalBgClass
+        "max-w-[440px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
       forceModal={forceModal}
     >

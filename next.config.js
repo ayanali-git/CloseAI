@@ -12,7 +12,17 @@ const nextConfig = {
     return [
       {
         source: '/help',
-        destination: '/support/help',
+        destination: '/support/help-center',
+        permanent: true,
+      },
+      {
+        source: '/support/help',
+        destination: '/support/help-center',
+        permanent: true,
+      },
+      {
+        source: '/privacy-center',
+        destination: '/support/privacy-center',
         permanent: true,
       },
       {

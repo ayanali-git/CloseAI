@@ -10,7 +10,7 @@ interface FAQItem {
   id: number;
   question: string;
   answer: string;
-  category: 'getting-started' | 'account-billing' | 'troubleshooting' | 'privacy' | 'careers' | 'brand';
+  category: 'essentials' | 'billing' | 'support' | 'security' | 'hiring' | 'brand';
 }
 
 const FAQS: FAQItem[] = [
@@ -19,105 +19,105 @@ const FAQS: FAQItem[] = [
     question: "How do I reset my password?",
     answer:
       "To reset your password, click on the \"Forgot password?\" link on the sign-in page. Enter the email address associated with your account, and we will immediately send you a secure recovery link. Follow the instructions in the email to choose a new password. If you don't see the email within a few minutes, please check your spam or junk folder.",
-    category: "account-billing",
+    category: "billing",
   },
   {
     id: 2,
     question: "What are the usage limits for the free tier?",
     answer:
       "Free accounts include generous daily conversation limits, basic document analysis, and standard response speed. Rate limits are applied dynamically during peak traffic to preserve system stability for all users. You can review your active quota and usage statistics anytime in your Account Dashboard.",
-    category: "account-billing",
+    category: "billing",
   },
   {
     id: 3,
     question: "Can I use generated content for commercial purposes?",
     answer:
       "Yes. You retain full ownership rights to all text, images, code snippets, and creative content you generate on the platform, subject to our standard Terms of Use. You are welcome to use generated material for client deliverables, published products, advertising campaigns, and enterprise software.",
-    category: "getting-started",
+    category: "essentials",
   },
   {
     id: 4,
     question: "What payment methods do you accept?",
     answer:
       "We accept all major credit and debit cards (Visa, MasterCard, American Express), PayPal, Apple Pay, and Google Pay. For enterprise annual plans, we also offer custom invoicing with ACH wire transfer terms.",
-    category: "account-billing",
+    category: "billing",
   },
   {
     id: 5,
     question: "What should I do if my request times out or fails to load?",
     answer:
       "If you experience a network timeout, check your internet connection and verify that firewall proxies or content filters are not blocking CloseAI endpoints. You can also inspect system health on our Status page. If problems persist, try opening a private browsing window or clearing your browser's local cache.",
-    category: "troubleshooting",
+    category: "support",
   },
   {
     id: 6,
     question: "Can I cancel or change my subscription at any time?",
     answer:
       "Yes. You have complete flexibility to upgrade, downgrade, or cancel your subscription at any moment directly from your Billing settings. If you choose to cancel, your premium features stay active until the end of your prepaid billing period, with zero hidden cancellation fees.",
-    category: "account-billing",
+    category: "billing",
   },
   {
     id: 7,
     question: "What should I do if I experience slow responses or errors?",
     answer:
       "If you experience intermittent delays or a temporary 429 rate limit error, wait a few seconds and retry your request. You can also check our status page for any scheduled maintenance. For mission-critical workloads, upgrading to Plus or Pro provides priority compute routing and dedicated high-throughput pipelines.",
-    category: "troubleshooting",
+    category: "support",
   },
   {
     id: 8,
     question: "How is my personal and organizational data protected at CloseAI?",
     answer:
       "Security and privacy are core to our architecture. All customer communications are encrypted in transit using TLS 1.3, and data stored at rest is secured with AES-256 encryption. We employ strict role-based access controls, zero-trust network boundaries, regular third-party penetration testing, and continuous vulnerability monitoring across our systems.",
-    category: "privacy",
+    category: "security",
   },
   {
     id: 9,
     question: "Are my chat conversations or uploaded files used to train AI models?",
     answer:
       "No. By default, CloseAI does not use your private conversations, document uploads, or custom organizational prompts to train or improve our public foundation models without your explicit, opt-in consent. Business, Team, and Enterprise accounts benefit from contractual zero-data-retention and data isolation guarantees.",
-    category: "privacy",
+    category: "security",
   },
   {
     id: 10,
     question: "What compliance standards and privacy regulations does CloseAI follow?",
     answer:
       "CloseAI adheres to global data protection laws and compliance frameworks, including the EU General Data Protection Regulation (GDPR), California Consumer Privacy Act (CCPA), and SOC 2 Type II security principles. We sign standard Data Processing Addendums (DPAs) for corporate accounts and offer regional compute residency upon request.",
-    category: "privacy",
+    category: "security",
   },
   {
     id: 11,
     question: "How can I export my data or permanently delete my CloseAI account?",
     answer:
       "You have full ownership and control over your data. You can download an export of your conversation history, prompt logs, and account metadata anytime through Settings > Data Controls > Export Data. If you choose to delete your account, your profile and all associated data records are permanently expunged across all production and backup databases within 30 days.",
-    category: "privacy",
+    category: "security",
   },
   {
     id: 12,
     question: "Where can I find and apply for open roles at CloseAI?",
     answer:
-      "You can explore all our current career openings on our Careers > Open Roles page. We regularly post engineering, research, product, security, and operations positions across our global offices and remote locations. Each listing includes detailed role expectations, required skills, and a direct application form.",
-    category: "careers",
+      "You can explore all our current openings on our Careers > Open Roles page. We regularly post engineering, research, product, security, and operations positions across our global offices and remote locations. Each listing includes detailed role expectations, required skills, and a direct application form.",
+    category: "hiring",
   },
   {
     id: 13,
     question: "What is the hiring and interview process for candidates?",
     answer:
       "Our interview journey is designed to be rigorous, transparent, and respectful of your time. It generally includes: 1) Initial recruiter sync, 2) Technical or domain deep dive with the hiring manager, 3) Practical problem-solving or system design collaboration, and 4) Culture, ethics, and leadership conversation. We strive to provide feedback at every stage within days.",
-    category: "careers",
+    category: "hiring",
   },
   {
     id: 14,
     question: "Does CloseAI support remote work and international hiring?",
     answer:
       "Yes. While we maintain collaborative office hubs in San Francisco, London, Toronto, and India, many engineering and research roles support remote or hybrid arrangements. We provide home office stipends, co-working space access, and competitive global compensation benchmarked to market rates.",
-    category: "careers",
+    category: "hiring",
   },
   {
     id: 15,
     question: "What benefits, health, and parental leave perks do you provide?",
     answer:
       "We offer comprehensive health, dental, and vision insurance with 100% premium coverage for employees, generous parental leave for all new parents, 401(k) / retirement matching, mental wellness support, flexible paid time off, continuous learning budgets, and equity packages designed for meaningful long-term ownership.",
-    category: "careers",
+    category: "hiring",
   },
   {
     id: 16,
@@ -152,39 +152,39 @@ const FAQS: FAQItem[] = [
     question: "How do I create an account and start a new conversation?",
     answer:
       "To get started, click the 'Sign Up' button on the homepage and register using your email address, Google, or GitHub account. Once authenticated, you will be taken directly to the main workspace. Type your prompt or question in the input bar at the bottom and press Enter to start your first conversation.",
-    category: "getting-started",
+    category: "essentials",
   },
   {
     id: 21,
     question: "What file formats can I upload for analysis in chat?",
     answer:
       "CloseAI supports analyzing documents, code repositories, spreadsheets, and image assets. You can drag and drop or upload PDF, TXT, DOCX, CSV, JSON, PNG, and JPEG files directly into the prompt bar. Our multimodal models extract text, summarize contents, answer complex queries, and visualize tabular data.",
-    category: "getting-started",
+    category: "essentials",
   },
   {
     id: 22,
     question: "How do I organize, rename, or share my conversation threads?",
     answer:
       "All your previous chats are automatically saved in the left sidebar sorted chronologically. Hover over any thread to rename its title or delete it. You can also generate a secure public view-only link to share helpful discussions and code snippets with team members or clients.",
-    category: "getting-started",
+    category: "essentials",
   },
   {
     id: 23,
     question: "What should I do if the AI stops generating or cuts off mid-response?",
     answer:
       "If a response truncates due to token generation limits or intermittent packet loss, simply type 'continue' in the input bar and the model will seamlessly resume from where it left off. Alternatively, click the 'Regenerate' button next to the assistant's message to produce a fresh, uninterrupted answer.",
-    category: "troubleshooting",
+    category: "support",
   },
   {
     id: 24,
     question: "Why am I seeing a 'Failed to fetch' or 'WebSocket disconnected' message?",
     answer:
       "This error usually indicates a temporary network hiccup, aggressive browser extension (such as script blockers), or strict corporate VPN firewall blocking streaming WebSockets. Try pausing ad blockers, checking our Status page, or switching to an alternate network connection to restore streaming.",
-    category: "troubleshooting",
+    category: "support",
   },
 ];
 
-export default function HelpPage() {
+export default function HelpCenterPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -195,7 +195,7 @@ export default function HelpPage() {
       const cat = params.get('category');
       if (
         cat &&
-        ['getting-started', 'account-billing', 'troubleshooting', 'privacy', 'careers', 'brand'].includes(cat)
+        ['essentials', 'billing', 'support', 'privacy', 'hiring', 'brand'].includes(cat)
       ) {
         setSelectedCategory(cat);
       }
@@ -228,7 +228,7 @@ export default function HelpPage() {
     <div className="py-12 sm:py-16 w-full min-w-0 select-none">
       <header className="mb-12 sm:mb-16 text-center">
         <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">
-          How can we help?
+          Help Center
         </h1>
         <div className="relative max-w-2xl mx-auto group">
           <button
@@ -267,10 +267,10 @@ export default function HelpPage() {
       <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-12 sm:mb-16">
         <button
           type="button"
-          onClick={() => handleCategoryClick('getting-started')}
+          onClick={() => handleCategoryClick('essentials')}
           className={cn(
             "p-5 sm:p-6 bg-background rounded-xl cursor-pointer text-left transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
-            selectedCategory === 'getting-started'
+            selectedCategory === 'essentials'
               ? "border border-border/80 dark:border-white/10 bg-secondary"
               : "border border-border/80 dark:border-white/10 hover:bg-secondary"
           )}
@@ -285,10 +285,10 @@ export default function HelpPage() {
 
         <button
           type="button"
-          onClick={() => handleCategoryClick('account-billing')}
+          onClick={() => handleCategoryClick('billing')}
           className={cn(
             "p-5 sm:p-6 bg-background rounded-xl cursor-pointer text-left transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
-            selectedCategory === 'account-billing'
+            selectedCategory === 'billing'
               ? "border border-border/80 dark:border-white/10 bg-secondary"
               : "border border-border/80 dark:border-white/10 hover:bg-secondary"
           )}
@@ -303,10 +303,10 @@ export default function HelpPage() {
 
         <button
           type="button"
-          onClick={() => handleCategoryClick('troubleshooting')}
+          onClick={() => handleCategoryClick('support')}
           className={cn(
             "p-5 sm:p-6 bg-background rounded-xl cursor-pointer text-left transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
-            selectedCategory === 'troubleshooting'
+            selectedCategory === 'support'
               ? "border border-border/80 dark:border-white/10 bg-secondary"
               : "border border-border/80 dark:border-white/10 hover:bg-secondary"
           )}
@@ -321,10 +321,10 @@ export default function HelpPage() {
 
         <button
           type="button"
-          onClick={() => handleCategoryClick('privacy')}
+          onClick={() => handleCategoryClick('security')}
           className={cn(
             "p-5 sm:p-6 bg-background rounded-xl cursor-pointer text-left transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
-            selectedCategory === 'privacy'
+            selectedCategory === 'security'
               ? "border border-border/80 dark:border-white/10 bg-secondary"
               : "border border-border/80 dark:border-white/10 hover:bg-secondary"
           )}
@@ -339,10 +339,10 @@ export default function HelpPage() {
 
         <button
           type="button"
-          onClick={() => handleCategoryClick('careers')}
+          onClick={() => handleCategoryClick('hiring')}
           className={cn(
             "p-5 sm:p-6 bg-background rounded-xl cursor-pointer text-left transition-all duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0",
-            selectedCategory === 'careers'
+            selectedCategory === 'hiring'
               ? "border border-border/80 dark:border-white/10 bg-secondary"
               : "border border-border/80 dark:border-white/10 hover:bg-secondary"
           )}
@@ -385,15 +385,15 @@ export default function HelpPage() {
           </h2>
           {selectedCategory && (
             <span className="text-xs sm:text-sm px-3 py-1.5 rounded-full bg-secondary text-foreground font-medium shrink-0 ml-auto select-none">
-              {selectedCategory === 'getting-started'
+              {selectedCategory === 'essentials'
                 ? 'Essentials'
-                : selectedCategory === 'account-billing'
+                : selectedCategory === 'billing'
                 ? 'Billing'
-                : selectedCategory === 'troubleshooting'
+                : selectedCategory === 'support'
                 ? 'Support'
-                : selectedCategory === 'privacy'
+                : selectedCategory === 'security'
                 ? 'Security'
-                : selectedCategory === 'careers'
+                : selectedCategory === 'hiring'
                 ? 'Hiring'
                 : 'Identities'}
             </span>

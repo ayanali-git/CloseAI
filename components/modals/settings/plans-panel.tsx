@@ -307,7 +307,7 @@ export function PlansPanel() {
               </ul>
               <footer className="pt-2 text-xs leading-relaxed text-muted-foreground [&_a]:text-foreground [&_a:hover]:opacity-90">
                 {plan.id === "free" ? (
-                  <>Have an existing plan? See <a href="/support/help">billing help</a>.</>
+                  <>Have an existing plan? See <a href="/support/help-center">billing help</a>.</>
                 ) : isPlus ? (
                   <>Includes everything in Free. <a href="/product/plans#comparison-plans">Compare plans</a>.</>
                 ) : (

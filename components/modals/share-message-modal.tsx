@@ -39,7 +39,7 @@ export function SharePromptModal({
   anchorId,
   allMessages,
 }: SharePromptModalProps) {
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
   const [linkCopied, setLinkCopied] = useState(false);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
   const [isMobileScreen, setIsMobileScreen] = useState(false);
@@ -228,14 +228,6 @@ export function SharePromptModal({
 
   const hasFiles = files && files.length > 0;
 
-  const shareButtonRing = cn(
-    "max-[379px]:w-12 max-[379px]:h-12",
-    "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
-    isGuest
-      ? "dark:group-focus-visible:ring-offset-[#303030]"
-      : "dark:group-focus-visible:ring-offset-card"
-  );
-
   return (
     <BottomSheet
       open={open}
@@ -243,8 +235,8 @@ export function SharePromptModal({
       snapPoints={["auto"]}
       contentClassName="flex flex-col"
       className={cn(
-        "max-w-[600px]",
-        modalBgClass
+        "max-w-[600px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
     >
       <div data-guest={isGuest ? "true" : undefined} className="flex min-h-0 flex-col space-y-5 pt-1 pb-3">
@@ -315,7 +307,7 @@ export function SharePromptModal({
 
         <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
           <Globe className="w-5 h-5 shrink-0" />
-          <span className="leading-normal">Anyone with this link can access this message</span>
+          <span className="leading-normal">Anyone with this link can access this message.</span>
         </div>
 
         {/* Share Buttons Row */}
@@ -329,7 +321,17 @@ export function SharePromptModal({
             aria-label={linkCopied ? "Link copied" : "Copy link"}
             title={linkCopied ? "Link copied" : "Copy link"}
           >
-            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center", !(linkCopied || isCopyingLink) && "hover:opacity-90 active:opacity-60", shareButtonRing)}>
+            <div
+              className={cn(
+                "w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center",
+                !(linkCopied || isCopyingLink) && "hover:opacity-90 active:opacity-60",
+                "max-[379px]:w-12 max-[379px]:h-12",
+                "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
+                isGuest
+                  ? "dark:group-focus-visible:ring-offset-[#303030]"
+                  : "dark:group-focus-visible:ring-offset-card"
+              )}
+            >
               {linkCopied ? (
                 <CheckIcon className="w-6 h-6" />
               ) : (
@@ -349,7 +351,16 @@ export function SharePromptModal({
             aria-label="Share on X"
             title="Share on X"
           >
-            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60", shareButtonRing)}>
+            <div
+              className={cn(
+                "w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60",
+                "max-[379px]:w-12 max-[379px]:h-12",
+                "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
+                isGuest
+                  ? "dark:group-focus-visible:ring-offset-[#303030]"
+                  : "dark:group-focus-visible:ring-offset-card"
+              )}
+            >
               <XLogoIcon className="w-6 h-6" />
             </div>
             <span className="text-base font-normal text-foreground select-none">X</span>
@@ -363,7 +374,16 @@ export function SharePromptModal({
             aria-label="Share on LinkedIn"
             title="Share on LinkedIn"
           >
-            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60", shareButtonRing)}>
+            <div
+              className={cn(
+                "w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60",
+                "max-[379px]:w-12 max-[379px]:h-12",
+                "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
+                isGuest
+                  ? "dark:group-focus-visible:ring-offset-[#303030]"
+                  : "dark:group-focus-visible:ring-offset-card"
+              )}
+            >
               <LinkedinLogoIcon className="w-6 h-6" />
             </div>
             <span className="text-base font-normal text-foreground select-none">
@@ -379,7 +399,16 @@ export function SharePromptModal({
             aria-label="Share more"
             title="Share more"
           >
-            <div className={cn("w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60", shareButtonRing)}>
+            <div
+              className={cn(
+                "w-16 h-16 rounded-full bg-foreground text-background flex items-center justify-center hover:opacity-90 active:opacity-60",
+                "max-[379px]:w-12 max-[379px]:h-12",
+                "group-focus-visible:ring-2 group-focus-visible:ring-black dark:group-focus-visible:ring-white group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-white",
+                isGuest
+                  ? "dark:group-focus-visible:ring-offset-[#303030]"
+                  : "dark:group-focus-visible:ring-offset-card"
+              )}
+            >
               <DotsThreeIcon className="w-6 h-6" />
             </div>
             <span className="text-base font-normal text-foreground select-none">

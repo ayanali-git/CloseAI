@@ -10,6 +10,7 @@ import { LoginModal } from "@/components/modals/log-in-modal";
 import { ChatInput } from "@/components/chat/chat-input";
 import { useAuth } from "@/hooks/use-auth";
 import { isSettingsHash } from "@/lib/settings-hash";
+import { getCookiePreference } from "@/lib/user-preferences";
 import { chatService, Message } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -58,7 +59,9 @@ function SharedHeaderTitleMarquee({
 
     const widthValue = String(Math.ceil(width));
     document.documentElement.style.setProperty("--shared-title-w", `${widthValue}px`);
-    document.cookie = `st_w_${chatId}=${widthValue}; path=/; max-age=31536000; SameSite=Lax`;
+    if (getCookiePreference("functional")) {
+      document.cookie = `st_w_${chatId}=${widthValue}; path=/; max-age=31536000; SameSite=Lax`;
+    }
     localStorage.setItem(`shared_title_w_${chatId}`, widthValue);
     localStorage.setItem(`shared_title_${chatId}`, title);
   }, [chatId, title]);

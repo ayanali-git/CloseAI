@@ -1,18 +1,27 @@
 'use client';
 
 import * as React from 'react';
+import { Root as DialogRoot } from '@radix-ui/react-dialog';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
 import { cn } from '@/lib/utils';
 
 const Drawer = ({
   shouldScaleBackground = true,
+  children,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) => (
   <DrawerPrimitive.Root
     shouldScaleBackground={shouldScaleBackground}
     {...props}
-  />
+  >
+    {/* Vaul 0.9 omits modal on its Radix root. Keep the page focusable behind controlled banners. */}
+    {props.modal === false && props.open !== undefined ? (
+      <DialogRoot modal={false} open={props.open} onOpenChange={props.onOpenChange}>
+        {children}
+      </DialogRoot>
+    ) : children}
+  </DrawerPrimitive.Root>
 );
 Drawer.displayName = 'Drawer';
 
@@ -36,10 +45,13 @@ DrawerOverlay.displayName = DrawerPrimitive.Overlay.displayName;
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    showHandle?: boolean;
+    showOverlay?: boolean;
+  }
+>(({ className, children, showHandle = true, showOverlay = true, ...props }, ref) => (
   <DrawerPortal>
-    <DrawerOverlay />
+    {showOverlay && <DrawerOverlay />}
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
@@ -48,7 +60,7 @@ const DrawerContent = React.forwardRef<
       )}
       {...props}
     >
-      <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />
+      {showHandle && <div className="mx-auto mt-4 h-2 w-[100px] rounded-full bg-muted" />}
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

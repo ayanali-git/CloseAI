@@ -26,6 +26,7 @@ import {
   Check,
   User as UserIcon,
   HelpCircle,
+  ShieldCheck,
   Clock,
   PenLine,
   ArrowDownCircle,
@@ -99,6 +100,26 @@ import { openSettings, isSettingsHash, SettingsSection } from "@/lib/settings-ha
 import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { SWIPE_SETTLE, useSwipeDismiss } from "@/lib/touch";
 import { motion, useReducedMotion } from "framer-motion";
+
+const SUPPORT_LINKS = [
+  { href: "/support/help-center", label: "Help Center", icon: HelpCircle },
+  { href: "/support/privacy-center", label: "Privacy center", icon: ShieldCheck },
+];
+
+function SupportMenuItems({ className, onClick }: { className: string; onClick?: () => void }) {
+  return (
+    <>
+      {SUPPORT_LINKS.map(({ href, label, icon: Icon }) => (
+        <DropdownMenuItem key={href} asChild>
+          <Link href={href} onClick={onClick} className={className}>
+            <Icon className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
+            <span>{label}</span>
+          </Link>
+        </DropdownMenuItem>
+      ))}
+    </>
+  );
+}
 
 interface SidebarProps {
   user: User | null;
@@ -193,8 +214,6 @@ const SidebarChatItem = React.memo(
     }, [isOpen]);
 
     const handleShare = () => onShareChat(chat);
-    const actionClassName =
-      "inline-flex h-9 w-9 xl:h-8 xl:w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-expanded:text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground";
     const PinIcon = chat.starred ? PinOff : Pin;
     const ArchiveIcon = chat.archived ? ArchiveX : Archive;
 
@@ -226,7 +245,7 @@ const SidebarChatItem = React.memo(
         >
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label="Share" onClick={handleShare} className={actionClassName}>
+              <button type="button" aria-label="Share" onClick={handleShare} className="inline-flex h-10 w-10 xl:h-8 xl:w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-expanded:text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground">
                 <Upload className="h-5 w-5" />
               </button>
             </TooltipTrigger>
@@ -237,7 +256,7 @@ const SidebarChatItem = React.memo(
             <Tooltip open={menuOpen ? false : undefined}>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" aria-label="More" className={actionClassName}>
+                  <button type="button" aria-label="More" className="inline-flex h-10 w-10 xl:h-8 xl:w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground aria-expanded:text-foreground transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground">
                     <MoreHorizontal className="h-5 w-5" />
                   </button>
                 </DropdownMenuTrigger>
@@ -742,15 +761,9 @@ export function Sidebar({
 
   const renderHelpMenuItems = () => (
     <div className="space-y-0.5 p-0.5">
-      <DropdownMenuItem asChild>
-        <Link
-          href="/support/help"
-          className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-normal cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] data-[highlighted]:bg-secondary dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 transition-colors outline-none whitespace-nowrap text-left group"
-        >
-          <HelpCircle className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
-          <span>Help center</span>
-        </Link>
-      </DropdownMenuItem>
+      <SupportMenuItems
+        className="flex items-center gap-2 px-3 py-2 text-base rounded-xl font-normal cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] data-[highlighted]:bg-secondary dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 transition-colors outline-none whitespace-nowrap text-left group"
+      />
 
       {/* <DropdownMenuItem asChild>
         <Link
@@ -851,7 +864,7 @@ export function Sidebar({
               closeCard();
               (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
             }}
-            className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="h-10 px-4 rounded-full hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 bg-white dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Sign up for free
           </button>
@@ -888,24 +901,18 @@ export function Sidebar({
             className="group flex items-center gap-2 px-2 py-2 text-base font-medium text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary rounded-xl cursor-pointer w-full text-left transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
           >
             <ChevronLeft className="w-5 h-5 text-muted-foreground group-hover:text-foreground stroke-[2]" />
-            <span>Help</span>
+            <span>Help Center</span>
           </button>
           <div className={cn("h-[1px] bg-neutral-200 my-1", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
-          <DropdownMenuItem asChild>
-            <Link
-              href="/support/help"
-              onClick={() => {
-                setAccountMenuOpen(false);
-                if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
-                  onToggle();
-                }
-              }}
-              className="group flex items-center gap-2 px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none cursor-pointer"
-            >
-              <HelpCircle className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-              <span>Help center</span>
-            </Link>
-          </DropdownMenuItem>
+          <SupportMenuItems
+            onClick={() => {
+              setAccountMenuOpen(false);
+              if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
+                onToggle();
+              }
+            }}
+            className="group flex items-center gap-2 px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary active:bg-secondary transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none cursor-pointer"
+          />
           {/* <DropdownMenuItem asChild>
             <Link
               href="/company/blogs"
@@ -1187,7 +1194,7 @@ export function Sidebar({
           >
             <div className="flex items-center gap-2">
               <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-              <span>Help</span>
+              <span>Help Center</span>
             </div>
             <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
           </button>
@@ -1195,22 +1202,16 @@ export function Sidebar({
           <DropdownMenuSub>
             <DropdownMenuSubTrigger className="flex items-center gap-2 px-2 py-2 text-base rounded-xl cursor-pointer">
               <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-              <span>Help</span>
+              <span>Help Center</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
               sideOffset={5}
               alignOffset={-200}
               className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80"
             >
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/support/help"
-                  className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-xl text-base"
-                >
-                  <HelpCircle className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                  <span>Help center</span>
-                </Link>
-              </DropdownMenuItem>
+              <SupportMenuItems
+                className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-xl text-base"
+              />
               {/* <DropdownMenuItem asChild>
                 <Link
                   href="/company/blogs"
@@ -1302,24 +1303,18 @@ export function Sidebar({
             className="group flex items-center gap-2 px-2 py-2 text-base font-medium text-foreground [@media(hover:hover)]:hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] rounded-xl cursor-pointer w-full text-left transition-colors outline-none focus:outline-none focus:bg-transparent focus-visible:outline-none"
           >
             <ChevronLeft className="w-5 h-5 text-muted-foreground group-hover:text-foreground stroke-[2]" />
-            <span>Help</span>
+            <span>Help Center</span>
           </button>
           <div className="h-[1px] bg-neutral-200 dark:bg-[#404040] my-1" />
-          <DropdownMenuItem asChild>
-            <Link
-              href="/support/help"
-              onClick={() => {
-                setMobileGuestSettingsMenuOpen(false);
-                if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
-                  onToggle();
-                }
-              }}
-              className="group flex items-center gap-2 px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] transition-colors outline-none focus:outline-none focus-visible:outline-none cursor-pointer"
-            >
-              <HelpCircle className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-              <span>Help center</span>
-            </Link>
-          </DropdownMenuItem>
+          <SupportMenuItems
+            onClick={() => {
+              setMobileGuestSettingsMenuOpen(false);
+              if (isOpen && typeof window !== "undefined" && window.innerWidth < 1280) {
+                onToggle();
+              }
+            }}
+            className="group flex items-center gap-2 px-2 py-2 rounded-xl text-base text-foreground [@media(hover:hover)]:hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] transition-colors outline-none focus:outline-none focus-visible:outline-none cursor-pointer"
+          />
           {/* <DropdownMenuItem asChild>
             <Link
               href="/company/blogs"
@@ -1435,7 +1430,7 @@ export function Sidebar({
         >
           <div className="flex items-center gap-2">
             <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-            <span>Help</span>
+            <span>Help Center</span>
           </div>
           <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
         </button>
@@ -1823,11 +1818,7 @@ export function Sidebar({
                             setRailWebSearchHoverOpen(false);
                             (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
                           }}
-                          className={cn(
-                            "w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
-                            railWebSearchHoverOpen &&
-                              "bg-secondary text-foreground"
-                          )}
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary data-[state=open]:text-foreground data-[state=open]:bg-secondary dark:data-[state=open]:bg-[#404040] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                           aria-label="Web search"
                         >
                           <Globe className="w-5 h-5" />
@@ -1996,7 +1987,7 @@ export function Sidebar({
                               "text-muted-foreground hover:text-foreground hover:bg-secondary",
                               railHelpOpen && "bg-secondary text-foreground"
                             )}
-                            aria-label="Help"
+                            aria-label="Help Center"
                           >
                             <LifeBuoy className="w-5 h-5 shrink-0" />
                           </button>
@@ -2007,7 +1998,7 @@ export function Sidebar({
                         sideOffset={5}
                         className="text-base"
                       >
-                        Help
+                        Help Center
                       </TooltipContent>
                     </Tooltip>
                     <DropdownMenuContent
@@ -2108,7 +2099,7 @@ export function Sidebar({
                             setGuestPopoverOpen(false);
                             handleOpenLoginModal();
                           }}
-                          className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-none dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
+                          className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
                         >
                           Sign up for free
                         </button>
@@ -2362,17 +2353,12 @@ export function Sidebar({
                     >
                       <button
                         type="button"
-                        className={cn(
-                          "w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background",
-                          webSearchHoverOpen && "bg-secondary"
-                        )}
+                        className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 data-[state=open]:bg-secondary dark:max-xl:data-[state=open]:bg-[#404040] outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
                         <div className="flex items-center gap-2">
                           <Globe
-                            className={cn(
-                              "w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors",
-                              webSearchHoverOpen && "text-foreground"
-                            )}
+                            className=
+                              "w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors"
                           />
                           <span className="whitespace-nowrap">Search</span>
                         </div>
@@ -2769,12 +2755,12 @@ export function Sidebar({
                             "w-full h-10 pl-3 pr-2.5 flex items-center justify-between rounded-full hover:bg-secondary text-foreground group cursor-pointer transition-colors duration-150 select-none overflow-hidden outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
                             guestHelpMenuOpen && !isMobileScreen && "bg-secondary"
                           )}
-                          aria-label="Help"
+                          aria-label="Help Center"
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <LifeBuoy className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
                             <span className="text-base font-normal leading-normal whitespace-nowrap">
-                              Help
+                              Help Center
                             </span>
                           </div>
                           <ChevronsUpDown className={cn(

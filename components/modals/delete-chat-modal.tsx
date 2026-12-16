@@ -85,7 +85,7 @@ export function DeleteModal({
   files,
   isGuest: isGuestProp,
 }: DeleteModalProps) {
-  const { isGuest, modalBgClass } = useModalTheme(isGuestProp, open);
+  const { isGuest } = useModalTheme(isGuestProp, open);
   const displayText = promptText || itemTitle || "Chat";
 
   return (
@@ -95,8 +95,8 @@ export function DeleteModal({
       snapPoints={["auto"]}
       maxSnap={0.96}
       className={cn(
-        "max-w-[440px]",
-        modalBgClass
+        "max-w-[440px] bg-white border border-border/80 dark:border-none",
+        isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
       )}
     >
       <div className="flex flex-col space-y-4 pt-1 pb-2">
