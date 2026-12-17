@@ -491,8 +491,10 @@ function HeaderDrawerBody({
 }) {
   const reduceMotion = useReducedMotion();
   const isPresent = useIsPresent();
+  const outerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
+  const [isFullHeight, setIsFullHeight] = useState(false);
   const heightRef = useRef<number | null>(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -502,6 +504,9 @@ function HeaderDrawerBody({
     const update = () => {
       if (!isPresent) return;
       const nextHeight = Math.round(el.getBoundingClientRect().height);
+      const outerTop = outerRef.current?.getBoundingClientRect().top ?? 0;
+      const maxDrawerHeight = window.innerHeight - outerTop;
+      setIsFullHeight(isSearch && nextHeight >= maxDrawerHeight - 2);
       if (heightRef.current === nextHeight) return;
       heightRef.current = nextHeight;
       setHeight(nextHeight);
@@ -510,13 +515,18 @@ function HeaderDrawerBody({
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [panelKey, isPresent]);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [panelKey, isPresent, isSearch]);
 
   const transition = reduceMotion ? { duration: 0 } : drawerTransition;
 
   return (
     <motion.div
+      ref={outerRef}
       initial={{ height: 2 }}
       animate={{ height: height ?? 2 }}
       exit={{ height: 2 }}
@@ -538,12 +548,12 @@ function HeaderDrawerBody({
         </div>
       </motion.div>
 
-      {showDivider && (
+      {showDivider && !isFullHeight && (
         <div
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-background",
-            isSearch ? "hidden sm:block" : "hidden xl:block"
+            isSearch ? "block" : "hidden xl:block"
           )}
         >
           <div className="max-w-[1500px] mx-auto px-6 sm:px-8">

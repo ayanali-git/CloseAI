@@ -93,7 +93,7 @@ export default function LandingPage() {
   const quickPills = [
     {
       id: "talk",
-      label: "Talk with CloseAI",
+      label: "Ask with CloseAI",
       prompt:
         "Explain the latest frontier AI models and reasoning capabilities",
     },

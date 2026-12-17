@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
@@ -67,6 +67,9 @@ import {
   addTemporaryChat,
   removeTemporaryChat,
 } from "@/lib/temporary-chat";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export default function ActiveChatPage() {
   const { user, token, loading, isSigningOut } = useAuth();
@@ -338,6 +341,62 @@ export default function ActiveChatPage() {
   const isAutoScrollPinnedRef = useRef(!hasInitialHashRef.current);
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  const [dockHeight, setDockHeight] = useState(0);
+
+  useIsomorphicLayoutEffect(() => {
+    const scrollEl = scrollContainerRef.current;
+    const contentEl = scrollContentRef.current;
+    const dockEl = dockRef.current;
+    if (!scrollEl || !contentEl) return;
+
+    const check = () => {
+      // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
+      const overflow =
+        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
+        scrollEl.clientHeight;
+      setIsOverflowing(overflow > 1);
+      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
+      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+      const nextScrollbarWidth = Math.max(
+        0,
+        scrollEl.offsetWidth - scrollEl.clientWidth
+      );
+      setScrollbarWidth((prev) =>
+        prev === nextScrollbarWidth ? prev : nextScrollbarWidth
+      );
+      const nextDockHeight = dockEl
+        ? Math.ceil(dockEl.getBoundingClientRect().height)
+        : 0;
+      setDockHeight((prev) => (prev === nextDockHeight ? prev : nextDockHeight));
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(scrollEl);
+    observer.observe(contentEl);
+    if (dockEl) observer.observe(dockEl);
+    scrollEl.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener("scroll", check);
+    };
+  }, [showHeaderButtons]);
+
+  const topMask = canScrollUp
+    ? "transparent, #0003 0.75rem, black 1.5rem"
+    : "black 0%";
+  const bottomMask = canScrollDown
+    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
+    : "black 100%";
+  const scrollMask = isOverflowing
+    ? `linear-gradient(to bottom, ${topMask}, ${bottomMask})`
+    : undefined;
 
   // Handle scroll events to show/hide scroll-to-bottom button
   const handleScroll = () => {
@@ -446,8 +505,6 @@ export default function ActiveChatPage() {
     }
     prevActivePreviewFileRef.current = activePreviewFile;
   }, [activePreviewFile]);
-
-  const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!scrollContainerRef.current) return;
@@ -1558,11 +1615,12 @@ export default function ActiveChatPage() {
           ref={scrollContainerRef}
           onScroll={handleScroll}
           className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain"
+          style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
         >
-          <div aria-hidden="true" className="pointer-events-none sticky top-0 z-20 h-0 shrink-0">
-            <div className="pt-5 pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-b from-background via-background/80 to-transparent" />
-          </div>
-          <div className="flex-1 flex flex-col min-h-full pt-14">
+          <div
+            ref={scrollContentRef}
+            className="flex shrink-0 flex-col min-h-full pt-14"
+          >
             {/* File Preview In-Page Viewer */}
             {activePreviewFile && (
               <div className="flex-1 flex flex-col min-h-0 pb-4">
@@ -1596,74 +1654,100 @@ export default function ActiveChatPage() {
               </div>
             )}
 
-            {/* Floating Input Dock inside scroll container for 100% scrollbar-aware width alignment */}
+            {/* Bottom description scrolls with content and settles right above the chat input pill at max scroll */}
+            {showHeaderButtons &&
+              !activePreviewFile &&
+              !(isChatLoading && !pendingMessage && messages.length === 0) &&
+              !(loading && !user) && (
+                <div className="w-full max-w-3xl mx-auto px-6 pt-1 mt-auto text-center select-none shrink-0">
+                  <p className="text-sm text-muted-foreground font-normal tracking-tight leading-tight">
+                    CloseAI can make mistakes. Please double-check responses.
+                  </p>
+                </div>
+              )}
+
+            {/* Reserve dock height inside the full-height scroll stream */}
             {showHeaderButtons && (
               <div
-                ref={dockRef}
-                className="sticky bottom-0 inset-x-0 z-20 pointer-events-none pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-t from-background via-background/80 to-transparent pt-5 mt-auto"
-              >
-                <div className="pointer-events-auto">
-                  <ChatInput
-                    message={inputValue}
-                    onMessageChange={setInputValue}
-                    onSend={handleSend}
-                    onStop={handleStop}
-                    uploadedFiles={uploadedFiles}
-                    onFilesChange={setUploadedFiles}
-                    isTyping={isTyping}
-                    isUploading={isUploading}
-                    showDisclaimer={true}
-                    selectedModel={selectedModel}
-                    onModelChange={setSelectedModel}
-                    selectedTier={selectedModelTier}
-                    onTierChange={setSelectedModelTier}
-                    thinkMode={thinkMode}
-                    onThinkModeChange={setThinkMode}
-                    isGuest={isGuest}
-                    isTemporary={isTemporary}
-                  >
-                    {/* Dynamic Floating Scroll-to-Bottom Button — stays right above input pill */}
-                    <AnimatePresence>
-                      {showScrollBottom && !activePreviewFile && !isFilesDrawerOpen && (
-                        <div className="absolute bottom-full mb-3 inset-x-0 flex justify-center pointer-events-none z-30">
-                          <div className="pointer-events-auto">
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    isAutoScrollPinnedRef.current = true;
-                                    scrollToBottom("smooth");
-                                  }}
-                                  className={cn(
-                                    "group w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center justify-center transition-all cursor-pointer",
-                                    isGuest
-                                      ? "bg-white dark:bg-[#303030] dark:hover:bg-[#404040] border border-border/80 dark:border-white/10"
-                                      : "bg-white dark:bg-[#101010] dark:hover:bg-[#202020] border border-border/80"
-                                  )}
-                                  aria-label="Scroll to bottom"
-                                >
-                                  <ArrowDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent
-                                side="top"
-                                sideOffset={5}
-                                className="text-base"
-                              >
-                                Scroll to bottom
-                              </TooltipContent>
-                            </Tooltip>
-                          </div>
-                        </div>
-                      )}
-                    </AnimatePresence>
-                  </ChatInput>
-                </div>
-              </div>
+                aria-hidden="true"
+                className="shrink-0 mt-auto pointer-events-none"
+                style={{ height: dockHeight > 0 ? `${dockHeight}px` : undefined }}
+              />
             )}
           </div>
         </div>
+
+        {/* Floating Input Dock overlaid outside the scroll mask while preserving symmetrical top/bottom scrollbar masks */}
+        {showHeaderButtons && (
+          <div
+            ref={dockRef}
+            className={cn(
+              "pointer-events-none absolute bottom-0 left-0 z-20 pt-2.5 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)]",
+              canScrollDown &&
+                "bg-gradient-to-t from-background via-background/80 to-transparent"
+            )}
+            style={{ right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0 }}
+          >
+            <div className="pointer-events-auto">
+              <ChatInput
+                message={inputValue}
+                onMessageChange={setInputValue}
+                onSend={handleSend}
+                onStop={handleStop}
+                uploadedFiles={uploadedFiles}
+                onFilesChange={setUploadedFiles}
+                isTyping={isTyping}
+                isUploading={isUploading}
+                showDisclaimer={false}
+                selectedModel={selectedModel}
+                onModelChange={setSelectedModel}
+                selectedTier={selectedModelTier}
+                onTierChange={setSelectedModelTier}
+                thinkMode={thinkMode}
+                onThinkModeChange={setThinkMode}
+                isGuest={isGuest}
+                isTemporary={isTemporary}
+              >
+                {/* Dynamic Floating Scroll-to-Bottom Button — stays right above input pill */}
+                <AnimatePresence>
+                  {showScrollBottom && !activePreviewFile && !isFilesDrawerOpen && (
+                    <div className="absolute bottom-full mb-3 inset-x-0 flex justify-center pointer-events-none z-30">
+                      <div className="pointer-events-auto">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                isAutoScrollPinnedRef.current = true;
+                                scrollToBottom("smooth");
+                              }}
+                              className={cn(
+                                "group w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center justify-center transition-all cursor-pointer",
+                                isGuest
+                                  ? "bg-white dark:bg-[#303030] dark:hover:bg-[#404040] border border-border/80 dark:border-white/10"
+                                  : "bg-white dark:bg-[#101010] dark:hover:bg-[#202020] border border-border/80"
+                              )}
+                              aria-label="Scroll to bottom"
+                            >
+                              <ArrowDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={5}
+                            className="text-base"
+                          >
+                            Scroll to bottom
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </div>
+                  )}
+                </AnimatePresence>
+              </ChatInput>
+            </div>
+          </div>
+        )}
 
         {/* Right-Edge TOC Navigator — placed relative to Main Chat Area so it glides beside scrollbar when drawer opens */}
         {showHeaderButtons && !isChatLoading && !activePreviewFile && (

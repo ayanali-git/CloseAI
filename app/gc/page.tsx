@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, Suspense } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,6 +26,9 @@ import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { cn } from "@/lib/utils";
 import { withCurrentHash } from "@/lib/settings-hash";
 import toast from "@/lib/toast";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function GuestChatContent() {
   const { user, loading } = useAuth();
@@ -206,6 +209,46 @@ function GuestChatContent() {
     document.title = "CloseAI";
   }, []);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const scrollEl = scrollRef.current;
+    const contentEl = scrollContentRef.current;
+    if (!scrollEl || !contentEl) return;
+
+    const check = () => {
+      // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
+      const overflow = contentEl.scrollHeight - scrollEl.clientHeight;
+      setIsOverflowing(overflow > 1);
+      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
+      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(scrollEl);
+    observer.observe(contentEl);
+    scrollEl.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener("scroll", check);
+    };
+  }, [loading, user]);
+
+  const topMask = canScrollUp
+    ? "transparent, #0003 0.75rem, black 1.5rem"
+    : "black 0%";
+  const bottomMask = canScrollDown
+    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
+    : "black 100%";
+  const scrollMask = isOverflowing
+    ? `linear-gradient(to bottom, ${topMask}, ${bottomMask})`
+    : undefined;
+
   if (!loading && user) {
     return (
       <div className="flex h-full w-full bg-background text-foreground overflow-hidden" />
@@ -376,11 +419,15 @@ function GuestChatContent() {
         </header>
 
         {/* Content Stream */}
-        <div className="flex-1 overflow-y-auto no-overscroll">
-          <div aria-hidden="true" className="pointer-events-none sticky top-0 z-20 h-0 shrink-0">
-            <div className="pt-5 pb-[max(env(safe-area-inset-bottom,0px),0.5rem)] bg-gradient-to-b from-background via-background/80 to-transparent" />
-          </div>
-          <div className="min-h-full flex flex-col justify-center px-2 sm:px-4 pt-10 pb-2">
+        <div
+          ref={scrollRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+          style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
+        >
+          <div
+            ref={scrollContentRef}
+            className="min-h-full flex flex-col justify-center px-2 sm:px-4 pt-10 pb-2"
+          >
             <WelcomeScreen
               user={null}
               resetKey={newChatKey}

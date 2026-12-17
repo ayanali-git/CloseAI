@@ -50,20 +50,19 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function getScrollMask({ scrollTop, scrollHeight, clientHeight }: HTMLElement) {
-  if (scrollHeight <= clientHeight + 1) return;
+  // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
+  const overflow = scrollHeight - clientHeight;
+  if (overflow <= 1) return;
 
-  const hasTopOverflow = scrollTop > 2;
-  const hasBottomOverflow = Math.ceil(scrollTop + clientHeight) < scrollHeight - 2;
-
-  if (hasTopOverflow && hasBottomOverflow) {
-    return "linear-gradient(to bottom, transparent 0%, black 26px, black calc(100% - 26px), transparent 100%)";
-  }
-  if (hasTopOverflow) {
-    return "linear-gradient(to bottom, transparent 0%, black 26px, black 100%)";
-  }
-  if (hasBottomOverflow) {
-    return "linear-gradient(to bottom, black 0%, black calc(100% - 26px), transparent 100%)";
-  }
+  const canScrollUp = scrollTop > 1;
+  const canScrollDown = overflow - scrollTop > 1;
+  const topMask = canScrollUp
+    ? "transparent, #0003 0.75rem, black 1.5rem"
+    : "black 0%";
+  const bottomMask = canScrollDown
+    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
+    : "black 100%";
+  return `linear-gradient(to bottom, ${topMask}, ${bottomMask})`;
 }
 
 function PlusMenuScrollArea({ children }: React.PropsWithChildren) {
