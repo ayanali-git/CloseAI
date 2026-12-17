@@ -807,7 +807,7 @@ export default function GuestChatSessionPage() {
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain"
+          className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
           style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
         >
           <div

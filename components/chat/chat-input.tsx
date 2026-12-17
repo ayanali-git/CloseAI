@@ -288,7 +288,7 @@ export function ChatInput({
   disableAttach = false,
   isGuest = false,
   isTemporary,
-  isWelcomeScreen,
+  isWelcomeScreen: _isWelcomeScreen,
   className,
   onOpenLoginModal,
   onOpenWebSearchModal,
@@ -325,9 +325,6 @@ export function ChatInput({
   const [dictationEnabled, setDictationEnabled] = useState(true);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isWelcomePage = Boolean(
-    isWelcomeScreen || pathname === "/c" || pathname === "/gc"
-  );
 
   const isGuestMode = Boolean(isGuest || pathname === "/gc" || pathname?.startsWith("/gc/"));
   const effectiveIsTemporary = !isGuestMode && (isTemporary ?? isTemporaryChatParam(searchParams));
@@ -1151,7 +1148,7 @@ export function ChatInput({
     <div
       className={cn(
         "w-full select-none transition-colors duration-200 relative",
-        isWelcomePage
+        isGuestMode
           ? "max-w-[820px] mx-auto px-6"
           : centered
           ? "max-w-2xl mx-auto px-6"

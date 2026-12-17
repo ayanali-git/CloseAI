@@ -505,7 +505,7 @@ export default function PublicSharedChatPage() {
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    aria-label="Share chat"
+                    aria-label="Share"
                     disabled={isSharing}
                     onClick={handleShareClick}
                     className={cn(
@@ -523,7 +523,7 @@ export default function PublicSharedChatPage() {
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={5} className="text-base">
-                  Share chat
+                  Share
                 </TooltipContent>
               </Tooltip>
             )}
@@ -545,7 +545,7 @@ export default function PublicSharedChatPage() {
                       ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
                       : "bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
                   )}
-                  aria-label="New Chat"
+                  aria-label="New"
                 >
                   <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                 </button>
@@ -556,7 +556,7 @@ export default function PublicSharedChatPage() {
                 sideOffset={5}
                 className="text-base"
               >
-                New Chat
+                New
               </TooltipContent>
             </Tooltip>
           </div>
@@ -568,7 +568,7 @@ export default function PublicSharedChatPage() {
         ref={scrollContainerRef}
         data-chat-scroll="true"
         onScroll={handleScroll}
-        className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain"
+        className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
         style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
       >
         {/* Message Stream & Content */}

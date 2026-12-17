@@ -413,6 +413,37 @@ const CodeBlock = React.memo(
     prev.isGuest === next.isGuest
 );
 
+const FEEDBACK_OPTIONS = [
+  { type: "up", label: "Good response", Icon: ThumbsUp },
+  { type: "down", label: "Bad response", Icon: ThumbsDown },
+] as const;
+
+/** Combined thumbs-up and thumbs-down trigger icon matching Lucide stroke style. */
+function CombinedThumbsIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Top-left thumbs up */}
+      <g transform="translate(-0.08 -0.08) scale(0.565)" strokeWidth={2.9}>
+        <path d="M7 10v12" />
+        <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
+      </g>
+      {/* Bottom-right thumbs down */}
+      <g transform="translate(10.55 10.55) scale(0.565)" strokeWidth={2.9}>
+        <path d="M17 14V2" />
+        <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
+      </g>
+    </svg>
+  );
+}
+
 function getFeedbackCookie(): Record<string, "up" | "down"> {
   if (typeof document === "undefined") return {};
   try {
@@ -584,6 +615,7 @@ export function MessageList({
   const [dropdownSubView, setDropdownSubView] = useState<"main" | "try-again">(
     "main"
   );
+  const [openFeedbackId, setOpenFeedbackId] = useState<string | null>(null);
   const [openMoreOptionsId, setOpenMoreOptionsId] = useState<string | null>(null);
 
   const markdownComponents = useMemo(
@@ -1231,6 +1263,17 @@ export function MessageList({
           }
 
           // Assistant Message View
+          const activeFeedback = feedback[msgId];
+          const isFeedbackLoading =
+            loadingFeedbackId === `${msgId}-up` ||
+            loadingFeedbackId === `${msgId}-down`;
+          const feedbackLabel =
+            activeFeedback === "up"
+              ? "Good response"
+              : activeFeedback === "down"
+                ? "Bad response"
+                : "Feedback";
+
           return (
             <div key={msgId} id={mId} className="w-full group space-y-2">
               <div className="w-full space-y-3">
@@ -1300,7 +1343,7 @@ export function MessageList({
                       </TooltipContent>
                     </Tooltip>
 
-                    {/* In temporary chat: ONLY show Read aloud button next to Copy. In regular chat: show Share, ThumbsUp, ThumbsDown, More Options */}
+                    {/* In temporary chat: ONLY show Read aloud button next to Copy. In regular chat: show Share, ThumbsUp, ThumbsDown, More */}
                     {isTemporary ? (
                       /* In Temporary Chat: ONLY show Read Aloud button next to Copy */
                       <Tooltip>
@@ -1378,81 +1421,107 @@ export function MessageList({
                           </Tooltip>
                         )}
 
-                          {/* Good response, Bad response, More options are ONLY shown for authenticated users in non-shared chats */}
+                          {/* Feedback (Good/Bad response) and More are ONLY shown for authenticated users in non-shared chats */}
                           {!isShared && !isGuestMode && user && (
                           <>
-                            <Tooltip>
+                          {/* Feedback Dropdown (Good response, Bad response) */}
+                          <DropdownMenu
+                            modal={false}
+                            open={openFeedbackId === msgId}
+                            onOpenChange={(open) => {
+                              if (!open) {
+                                setOpenFeedbackId(null);
+                              } else {
+                                setDropdownSubView("main");
+                                setOpenMoreOptionsId(null);
+                                setOpenFeedbackId(msgId);
+                              }
+                            }}
+                          >
+                            <Tooltip
+                              open={openFeedbackId === msgId ? false : undefined}
+                            >
                               <TooltipTrigger asChild>
-                                <button
-                                  type="button"
-                                  onClick={() => handleFeedback(msgId, "up")}
-                                disabled={loadingFeedbackId === `${msgId}-up`}
-                                className={cn(
-                                  "p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
-                                  feedback[msgId] === "up"
-                                    ? "text-foreground"
-                                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                                )}
-                                aria-label="Good response"
-                              >
-                                {loadingFeedbackId === `${msgId}-up` ? (
-                                  <Loader className="w-4 h-4 animate-spin text-foreground shrink-0" />
-                                ) : (
-                                  <ThumbsUp
+                                <DropdownMenuTrigger asChild>
+                                  <button
+                                    type="button"
+                                    disabled={isFeedbackLoading}
                                     className={cn(
-                                      "w-4 h-4 transition-all",
-                                      feedback[msgId] === "up" && "fill-current"
+                                      "w-7 h-7 flex items-center justify-center rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed data-[state=open]:bg-secondary data-[state=open]:text-foreground",
+                                      openFeedbackId === msgId
+                                        ? "text-foreground bg-secondary"
+                                        : activeFeedback
+                                          ? "text-foreground hover:bg-secondary"
+                                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                                     )}
-                                  />
-                                )}
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent
-                              side="bottom"
-                              sideOffset={4}
-                              className="text-base"
-                            >
-                              Good response
-                            </TooltipContent>
-                          </Tooltip>
-
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                onClick={() => handleFeedback(msgId, "down")}
-                                disabled={loadingFeedbackId === `${msgId}-down`}
-                                className={cn(
-                                  "p-1.5 rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed",
-                                  feedback[msgId] === "down"
-                                    ? "text-foreground"
-                                    : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                                )}
-                                aria-label="Bad response"
+                                    aria-label={feedbackLabel}
+                                  >
+                                    {isFeedbackLoading ? (
+                                      <Loader className="w-4 h-4 animate-spin text-foreground shrink-0" />
+                                    ) : activeFeedback === "up" ? (
+                                      <ThumbsUp className="w-4 h-4 transition-all fill-current" />
+                                    ) : activeFeedback === "down" ? (
+                                      <ThumbsDown className="w-4 h-4 transition-all fill-current" />
+                                    ) : (
+                                      <CombinedThumbsIcon className="w-5 h-5" />
+                                    )}
+                                  </button>
+                                </DropdownMenuTrigger>
+                              </TooltipTrigger>
+                              <TooltipContent
+                                side="bottom"
+                                sideOffset={4}
+                                className="text-base"
                               >
-                                {loadingFeedbackId === `${msgId}-down` ? (
-                                  <Loader className="w-4 h-4 animate-spin text-foreground shrink-0" />
-                                ) : (
-                                  <ThumbsDown
-                                    className={cn(
-                                      "w-4 h-4 transition-all",
-                                      feedback[msgId] === "down" &&
-                                        "fill-current"
-                                    )}
-                                  />
-                                )}
-                              </button>
-                            </TooltipTrigger>
-                            <TooltipContent
-                              side="bottom"
+                                {feedbackLabel}
+                              </TooltipContent>
+                            </Tooltip>
+                            <DropdownMenuContent
+                              side="top"
+                              align="start"
                               sideOffset={4}
-                              className="text-base"
+                              avoidCollisions={true}
+                              collisionPadding={12}
+                              isGuest={isGuestMode}
+                              className={cn(
+                                "w-52 rounded-[25px] sm:rounded-3xl p-1.5 outline-none select-none z-50",
+                                isGuestMode
+                                  ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10"
+                                  : "bg-white dark:bg-[#101010] border border-border/80"
+                              )}
                             >
-                              Bad response
-                            </TooltipContent>
-                          </Tooltip>
+                              {FEEDBACK_OPTIONS.map(({ type, label, Icon }) => {
+                                const isSelected = activeFeedback === type;
+                                const isItemLoading =
+                                  loadingFeedbackId === `${msgId}-${type}`;
 
-                          {/* More options Dropdown (Read aloud, Try again, Models, Sources) */}
+                                return (
+                                  <DropdownMenuItem
+                                    key={type}
+                                    disabled={isFeedbackLoading}
+                                    onClick={() => handleFeedback(msgId, type)}
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                                  >
+                                    {isItemLoading ? (
+                                      <Loader className="w-4 h-4 animate-spin text-foreground shrink-0" />
+                                    ) : (
+                                      <Icon
+                                        className={cn(
+                                          "w-4 h-4 shrink-0 transition-colors",
+                                          isSelected
+                                            ? "text-foreground fill-current"
+                                            : "text-muted-foreground group-hover:text-foreground"
+                                        )}
+                                      />
+                                    )}
+                                    <span>{label}</span>
+                                  </DropdownMenuItem>
+                                );
+                              })}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+
+                          {/* More Dropdown (Read aloud, Try again, Models, Sources) */}
                           <DropdownMenu
                             modal={false}
                             open={openMoreOptionsId === msgId}
@@ -1461,6 +1530,7 @@ export function MessageList({
                                 setDropdownSubView("main");
                                 setOpenMoreOptionsId(null);
                               } else {
+                                setOpenFeedbackId(null);
                                 setOpenMoreOptionsId(msgId);
                               }
                             }}
@@ -1476,7 +1546,7 @@ export function MessageList({
                                         ? "text-foreground bg-secondary"
                                         : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                                     )}
-                                    aria-label="More options"
+                                    aria-label="More"
                                   >
                                     <MoreHorizontal className="w-4 h-4" />
                                   </button>
@@ -1487,7 +1557,7 @@ export function MessageList({
                                 sideOffset={4}
                                 className="text-base"
                               >
-                                More options
+                                More
                               </TooltipContent>
                             </Tooltip>
                             <DropdownMenuContent
@@ -1587,7 +1657,7 @@ export function MessageList({
                                     <span>Try again</span>
                                   </DropdownMenuItem>
 
-                                  {/* Option 2: Search (Disabled) */}
+                                  {/* Option 2: Web Search (Disabled) */}
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     onClick={(e) => e.preventDefault()}
@@ -1595,7 +1665,7 @@ export function MessageList({
                                   >
                                     <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <AnimatedComingSoonText
-                                      label="Search"
+                                      label="Web Search"
                                       comingSoonText="Coming soon"
                                     />
                                   </DropdownMenuItem>
@@ -1744,7 +1814,7 @@ export function MessageList({
                                             <span>Try again</span>
                                           </DropdownMenuItem>
 
-                                          {/* Option 2: Search (Disabled) */}
+                                          {/* Option 2: Web Search (Disabled) */}
                                           <DropdownMenuItem
                                             onSelect={(e) => e.preventDefault()}
                                             onClick={(e) => e.preventDefault()}
@@ -1752,7 +1822,7 @@ export function MessageList({
                                           >
                                             <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                             <AnimatedComingSoonText
-                                              label="Search"
+                                              label="Web Search"
                                               comingSoonText="Coming soon"
                                             />
                                           </DropdownMenuItem>

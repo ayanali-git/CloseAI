@@ -868,7 +868,7 @@ export function FilesDrawer({
   isDismissable = true,
   isKeyboardDismissDisabled = false,
   files = [],
-  title = "Files in chat",
+  title = "Attachments",
   description,
   trigger,
   footer,

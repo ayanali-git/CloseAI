@@ -214,6 +214,7 @@ function GuestChatContent() {
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
 
   useIsomorphicLayoutEffect(() => {
     const scrollEl = scrollRef.current;
@@ -226,6 +227,13 @@ function GuestChatContent() {
       setIsOverflowing(overflow > 1);
       setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
       setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+      const nextScrollbarWidth = Math.max(
+        0,
+        scrollEl.offsetWidth - scrollEl.clientWidth
+      );
+      setScrollbarWidth((prev) =>
+        prev === nextScrollbarWidth ? prev : nextScrollbarWidth
+      );
     };
 
     check();
@@ -421,12 +429,12 @@ function GuestChatContent() {
         {/* Content Stream */}
         <div
           ref={scrollRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+          className="flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
           style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
         >
           <div
             ref={scrollContentRef}
-            className="min-h-full flex flex-col justify-center px-2 sm:px-4 pt-10 pb-2"
+            className="min-h-full flex flex-col justify-center pt-10 pb-2"
           >
             <WelcomeScreen
               user={null}
@@ -486,7 +494,10 @@ function GuestChatContent() {
         </div>
 
         {/* Bottom Disclaimer for Empty State */}
-        <div className="absolute bottom-0 left-0 right-0 pb-[max(env(safe-area-inset-bottom),0.75rem)] px-2 sm:px-4 select-none pointer-events-none z-20 flex items-center justify-center text-center">
+        <div
+          className="absolute bottom-0 left-0 pb-[max(env(safe-area-inset-bottom),0.75rem)] select-none pointer-events-none z-20 flex items-center justify-center text-center"
+          style={{ right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0 }}
+        >
           <div className="w-full max-w-[820px] px-6 [container-type:inline-size]">
             <p className="pointer-events-auto text-xs text-muted-foreground font-normal tracking-tight leading-tight select-none [font-size:clamp(0.75rem,1.685cqi,0.875rem)]">
               CloseAI is AI. By using it, you agree to our{" "}

@@ -122,6 +122,44 @@ function SupportMenuItems({ className, onClick }: { className: string; onClick?:
   );
 }
 
+function ResponsiveSidebarLabel({
+  desktop,
+  mobile,
+  comingSoon = false,
+}: {
+  desktop: string;
+  mobile: string;
+  comingSoon?: boolean;
+}) {
+  if (comingSoon) {
+    return (
+      <>
+        <span className="max-xl:hidden inline-flex">
+          <AnimatedComingSoonText
+            label={desktop}
+            comingSoonText="Coming soon"
+            className="!cursor-not-allowed"
+          />
+        </span>
+        <span className="xl:hidden inline-flex">
+          <AnimatedComingSoonText
+            label={mobile}
+            comingSoonText="Coming soon"
+            className="!cursor-not-allowed"
+          />
+        </span>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <span className="whitespace-nowrap max-xl:hidden">{desktop}</span>
+      <span className="whitespace-nowrap xl:hidden">{mobile}</span>
+    </>
+  );
+}
+
 interface SidebarProps {
   user: User | null;
   chats: Chat[];
@@ -863,7 +901,11 @@ export function Sidebar({
             type="button"
             onClick={() => {
               closeCard();
-              (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
+              (handleOpenLoginModal || onOpenWebSearchModal)?.({
+                description: isMobileScreen
+                  ? "To continue with Search"
+                  : "To continue with Web search",
+              });
             }}
             className="h-10 px-4 rounded-full hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 bg-white dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
@@ -874,7 +916,11 @@ export function Sidebar({
             type="button"
             onClick={() => {
               closeCard();
-              (handleOpenLoginModal || onOpenWebSearchModal)?.({ description: "To continue with Web search" });
+              (handleOpenLoginModal || onOpenWebSearchModal)?.({
+                description: isMobileScreen
+                  ? "To continue with Search"
+                  : "To continue with Web search",
+              });
             }}
             className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
@@ -2283,7 +2329,7 @@ export function Sidebar({
 
               {user && (
                 <>
-                  {/* Images */}
+                  {/* Create images / Images */}
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
@@ -2291,15 +2337,15 @@ export function Sidebar({
                   >
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
-                      <AnimatedComingSoonText
-                        label="Images"
-                        comingSoonText="Coming soon"
-                        className="!cursor-not-allowed"
+                      <ResponsiveSidebarLabel
+                        desktop="Create images"
+                        mobile="Images"
+                        comingSoon
                       />
                     </div>
                   </button>
 
-                  {/* Search */}
+                  {/* Web search / Search */}
                   <button
                     type="button"
                     tabIndex={!isOpen ? -1 : 0}
@@ -2307,10 +2353,10 @@ export function Sidebar({
                   >
                     <div className="flex items-center gap-2">
                       <Globe className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0 !cursor-not-allowed" />
-                      <AnimatedComingSoonText
-                        label="Search"
-                        comingSoonText="Coming soon"
-                        className="!cursor-not-allowed"
+                      <ResponsiveSidebarLabel
+                        desktop="Web search"
+                        mobile="Search"
+                        comingSoon
                       />
                     </div>
                   </button>
@@ -2319,23 +2365,28 @@ export function Sidebar({
 
               {!user && (
                 <>
-                  {/* Images */}
+                  {/* Create images / Images */}
                   <button
                     type="button"
                     onClick={() => {
                       handleOpenLoginModal({
-                        description: "To continue with Images",
+                        description: isMobileScreen
+                          ? "To continue with Images"
+                          : "To continue with Create images",
                       });
                     }}
                     className="w-full flex items-center justify-between h-10 pl-3 pr-2.5 rounded-full hover:bg-secondary dark:max-xl:hover:bg-[#404040] text-foreground text-base group cursor-pointer transition-colors duration-150 text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                   >
                     <div className="flex items-center gap-2">
                       <ImageIcon className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      <span className="whitespace-nowrap">Images</span>
+                      <ResponsiveSidebarLabel
+                        desktop="Create images"
+                        mobile="Images"
+                      />
                     </div>
                   </button>
 
-                  {/* Search */}
+                  {/* Web search / Search */}
                   <HoverCard
                     open={webSearchHoverOpen}
                     onOpenChange={handleWebSearchHover}
@@ -2350,7 +2401,13 @@ export function Sidebar({
                         }
                       }}
                       onPointerCancel={() => setWebSearchHoverOpen(false)}
-                      onClick={() => handleOpenLoginModal({ description: "To continue with Search" })}
+                      onClick={() =>
+                        handleOpenLoginModal({
+                          description: isMobileScreen
+                            ? "To continue with Search"
+                            : "To continue with Web search",
+                        })
+                      }
                     >
                       <button
                         type="button"
@@ -2361,7 +2418,10 @@ export function Sidebar({
                             className=
                               "w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors"
                           />
-                          <span className="whitespace-nowrap">Search</span>
+                          <ResponsiveSidebarLabel
+                            desktop="Web search"
+                            mobile="Search"
+                          />
                         </div>
                       </button>
                     </HoverCardTrigger>
@@ -2665,7 +2725,7 @@ export function Sidebar({
                     <div
                       className="xl:hidden w-full h-10 flex items-center justify-between gap-3"
                     >
-                      {/* Chat button */}
+                      {/* New button */}
                       <button
                         type="button"
                         onClick={() => {
@@ -2674,7 +2734,7 @@ export function Sidebar({
                         className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
-                        <span>Chat</span>
+                        <span>New</span>
                       </button>
 
                       {/* Search Button */}
@@ -2834,7 +2894,7 @@ export function Sidebar({
                     <div
                       className="xl:hidden w-full h-12 sm:h-16 pb-[env(safe-area-inset-bottom,0px)] flex items-center justify-between gap-3"
                     >
-                      {/* Chat button */}
+                      {/* New button */}
                       <button
                         type="button"
                         onClick={() => {
@@ -2843,7 +2903,7 @@ export function Sidebar({
                         className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
-                        <span>Chat</span>
+                        <span>New</span>
                       </button>
 
                       {/* Search Button */}

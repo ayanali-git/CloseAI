@@ -524,12 +524,12 @@ function NewChatContent() {
         {/* Content Stream */}
         <div
           ref={scrollRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+          className="flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
           style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
         >
           <div
             ref={scrollContentRef}
-            className="min-h-full flex flex-col justify-center px-2 sm:px-4 pt-14 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:pb-8"
+            className="min-h-full flex flex-col justify-center pt-14 pb-[max(env(safe-area-inset-bottom),0.75rem)] sm:pb-8"
           >
             {isAutoCreating ||
             (queryPrompt && !autoCreateTriggeredRef.current) ||
@@ -542,7 +542,7 @@ function NewChatContent() {
               <WelcomeScreen
                 user={user}
                 resetKey={newChatKey}
-                maxWidthClass="max-w-[820px]"
+                maxWidthClass="max-w-3xl"
                 onPromptSelect={(prompt) => setMessage(prompt)}
                 customTitle={isTemporary ? "Temporary chat" : undefined}
                 customSubtitle={
@@ -555,7 +555,7 @@ function NewChatContent() {
                 bottomInputOnMobile={true}
               >
                 <ChatInput
-                  className="max-w-[820px]"
+                  className="max-w-3xl"
                   isWelcomeScreen={true}
                   message={message}
                   onMessageChange={setMessage}

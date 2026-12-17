@@ -543,7 +543,7 @@ function HeaderDrawerBody({
         exit={{ y: "-100%" }}
         transition={transition}
       >
-        <div ref={contentRef} className="w-full pt-[2px]">
+        <div ref={contentRef} className="w-full overflow-x-clip pt-[2px]">
           {children}
         </div>
       </motion.div>
@@ -647,6 +647,18 @@ function SearchMegaMenuPanel({
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
+  const [nativeScrollbarWidth, setNativeScrollbarWidth] = useState(0);
+
+  useIsomorphicLayoutEffect(() => {
+    if (typeof document === "undefined") return;
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll;visibility:hidden;";
+    document.body.appendChild(probe);
+    const width = Math.max(0, probe.offsetWidth - probe.clientWidth);
+    document.body.removeChild(probe);
+    setNativeScrollbarWidth(width);
+  }, []);
 
   useIsomorphicLayoutEffect(() => {
     const scrollEl = scrollRef.current;
@@ -655,7 +667,9 @@ function SearchMegaMenuPanel({
 
     const check = () => {
       // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
-      const overflow = contentEl.scrollHeight - scrollEl.clientHeight;
+      const overflow =
+        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
+        scrollEl.clientHeight;
       setIsOverflowing(overflow > 1);
       setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
       setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
@@ -685,13 +699,13 @@ function SearchMegaMenuPanel({
   const triggerSearch = (rawQuery: string) => {
     if (!rawQuery.trim()) return;
     setShowSearchScrollTop(false);
-    scrollRef.current?.scrollTo({ top: 0 });
+    scrollRef.current?.scrollTo({ top: 0, left: 0 });
     onRunSearch(rawQuery);
   };
 
   useEffect(() => {
     setShowSearchScrollTop(false);
-    scrollRef.current?.scrollTo({ top: 0 });
+    scrollRef.current?.scrollTo({ top: 0, left: 0 });
   }, [submittedQuery, scrollRef]);
 
   return (
@@ -699,24 +713,34 @@ function SearchMegaMenuPanel({
       role="dialog"
       aria-modal="true"
       aria-label="Search CloseAI"
-      className="relative flex flex-col min-h-[calc(75dvh-var(--panel-top))] max-h-[calc(100dvh-var(--panel-top))]"
+      className="relative flex flex-col w-full overflow-hidden min-h-[calc(75dvh-var(--panel-top))] max-h-[calc(100dvh-var(--panel-top))]"
     >
       <div
         ref={scrollRef}
         onScroll={(e) => {
+          if (e.currentTarget.scrollLeft !== 0) {
+            e.currentTarget.scrollLeft = 0;
+          }
           setShowSearchScrollTop(e.currentTarget.scrollTop > 120);
         }}
         className={cn(
-          "w-full flex-auto min-h-0 scroll-py-6 select-none",
+          "w-full flex-auto min-h-0 scroll-py-6 select-none overflow-x-hidden",
           isOverflowing
-            ? "overflow-y-auto overscroll-contain"
-            : "overflow-hidden touch-none"
+            ? "overflow-y-auto overscroll-y-contain touch-pan-y"
+            : "overflow-hidden touch-none overscroll-none"
         )}
-        style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
+        style={{
+          maskImage: scrollMask,
+          WebkitMaskImage: scrollMask,
+          paddingRight:
+            !isOverflowing && nativeScrollbarWidth > 0
+              ? `${nativeScrollbarWidth}px`
+              : undefined,
+        }}
       >
         <div
           ref={contentRef}
-          className="relative w-full max-w-[1500px] mx-auto px-6 sm:px-8 flex flex-col"
+          className="relative w-full min-w-0 overflow-x-clip max-w-[1500px] mx-auto px-6 sm:px-8 flex flex-col"
         >
           <div
             className={cn(
@@ -806,8 +830,8 @@ function SearchMegaMenuPanel({
               </div>
             </div>
           ) : (
-            <div className="flex-1">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
+            <div className="flex-1 min-w-0">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start min-w-0">
                 <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
 
                 {/* Main Column: Results list OR No-Results explanation */}
@@ -848,7 +872,7 @@ function SearchMegaMenuPanel({
                                 )}
                               </div>
 
-                              <h3 className="text-base sm:text-xl font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug">
+                              <h3 className="text-base sm:text-xl font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug break-words">
                                 {item.title}
                               </h3>
 
@@ -903,7 +927,7 @@ function SearchMegaMenuPanel({
                 {searchResults.length > 0 && (
                   <>
                     <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
-                    <aside className="lg:col-span-3 lg:sticky lg:top-8 space-y-4 pt-8 pb-12 border-t border-border/80 dark:border-white/10 lg:border-none lg:pt-0 lg:pb-16">
+                    <aside className="min-w-0 lg:col-span-3 lg:sticky lg:top-8 space-y-4 pt-8 pb-12 border-t border-border/80 dark:border-white/10 lg:border-none lg:pt-0 lg:pb-16">
                       <p className="text-sm text-muted-foreground leading-relaxed max-w-[240px]">
                         Use CloseAI for unique topics or creative prompts.
                       </p>
@@ -984,7 +1008,7 @@ function MobileNavSlide({
           : { duration: 0.4, ease: EASE_DRAWER }
       }
       className={cn(
-        "w-full h-full overflow-y-auto overscroll-contain scrollbar-none flex flex-col",
+        "w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y scrollbar-none flex flex-col",
         isPresent
           ? "relative z-10"
           : "absolute inset-0 z-0 pointer-events-none"
@@ -1382,7 +1406,9 @@ export function MarketingHeader() {
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
           "fixed inset-y-0 left-0 top-12 sm:top-16 z-40 bg-background/80",
-          !activeMenu && !isSearchOpen && "pointer-events-none"
+          activeMenu || isSearchOpen
+            ? "overscroll-none touch-none"
+            : "pointer-events-none"
         )}
         style={{
           right: isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
@@ -1965,7 +1991,7 @@ export function MarketingHeader() {
           {/* ---------------------------------------------------------------- */}
           {activeMenu && (
             <div
-              className="hidden xl:block min-h-[calc(25dvh-var(--panel-top))] max-h-[calc(50dvh-var(--panel-top))] overflow-y-auto overscroll-contain"
+              className="hidden xl:block min-h-[calc(25dvh-var(--panel-top))] max-h-[calc(50dvh-var(--panel-top))] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y"
               onMouseEnter={() => {
                 if (timeoutRef.current) clearTimeout(timeoutRef.current);
               }}

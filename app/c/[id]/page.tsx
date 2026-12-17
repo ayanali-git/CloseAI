@@ -1471,14 +1471,14 @@ export default function ActiveChatPage() {
                     </TooltipContent>
                   </Tooltip>
                 ) : (
-                  /* Separate Share and Chat options buttons with gap-2 */
+                  /* Separate Share and More buttons with gap-2 */
                   <div className="flex items-center gap-2">
                     {/* Share button */}
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button
                           type="button"
-                          aria-label="Share chat"
+                          aria-label="Share"
                           disabled={isSharing}
                           onClick={handleShareClick}
                           className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/80 text-foreground transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:bg-secondary enabled:active:bg-secondary disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent bg-background dark:border-none dark:focus-visible:ring-offset-[#101010]"
@@ -1491,7 +1491,7 @@ export default function ActiveChatPage() {
                         </button>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" sideOffset={5} className="text-base">
-                        Share chat
+                        Share
                       </TooltipContent>
                     </Tooltip>
                     
@@ -1505,7 +1505,7 @@ export default function ActiveChatPage() {
                                 "group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none data-[state=open]:bg-secondary text-foreground dark:hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
                                 optionsMenuOpen && "bg-secondary text-foreground"
                               )}
-                              aria-label="Chat options"
+                              aria-label="More"
                             >
                               <MoreHorizontal className={cn(
                                 "w-5 h-5 text-muted-foreground group-hover:text-foreground",
@@ -1519,7 +1519,7 @@ export default function ActiveChatPage() {
                           sideOffset={5}
                           className="text-base"
                         >
-                          Chat options
+                          More
                         </TooltipContent>
                       </Tooltip>
 
@@ -1533,7 +1533,7 @@ export default function ActiveChatPage() {
                           className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                         >
                           <Folder className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                          <span>View files in chat</span>
+                          <span>View</span>
                         </DropdownMenuItem>
 
                         <DropdownMenuItem
@@ -1614,7 +1614,7 @@ export default function ActiveChatPage() {
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain"
+          className="flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
           style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
         >
           <div
@@ -1779,7 +1779,7 @@ export default function ActiveChatPage() {
         isOpen={isFilesDrawerOpen}
         onOpenChange={setIsFilesDrawerOpen}
         files={chatFiles}
-        title="Files in chat"
+        title="Attachments"
         placement="right"
         backdrop="blur"
         onFileSelect={(file) => {
