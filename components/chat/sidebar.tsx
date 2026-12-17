@@ -103,7 +103,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const SUPPORT_LINKS = [
   { href: "/support/help-center", target: "_blank", rel: "noopener noreferrer", label: "Help Center", icon: HelpCircle },
-  { href: "/policy/privacy-center", target: "_blank", rel: "noopener noreferrer", label: "Privacy center", icon: ShieldCheck },
+  { href: "/support/privacy-center", target: "_blank", rel: "noopener noreferrer", label: "Privacy center", icon: ShieldCheck },
 ];
 
 function SupportMenuItems({ className, onClick }: { className: string; onClick?: () => void }) {

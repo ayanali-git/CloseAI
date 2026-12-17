@@ -3,9 +3,6 @@
 import Link from "next/link";
 import { openCookiePreferences } from "@/components/marketing/footer";
 
-const policyLinkClass =
-  "text-foreground underline underline-offset-4 hover:opacity-90";
-
 type CookieRow = {
   source: string;
   name: string;
@@ -154,14 +151,14 @@ export default function CookiesPage() {
           <p>
             This Cookie Policy describes what kinds of cookies and similar technologies CloseAI uses in
             connection with our Services (as defined in our{" "}
-            <Link href="/policy/privacy" className={policyLinkClass}>
-              Privacy Policy
+            <Link href="/policy/privacy" className="text-foreground hover:opacity-90 transition-all">
+              privacy policy
             </Link>
             ), and how you can manage them. This Cookie Policy does not address how we process your
             personal information outside of our usage of cookies. To learn more about how we process your
             personal information, please read our{" "}
-            <Link href="/policy/privacy" className={policyLinkClass}>
-              Privacy Policy
+            <Link href="/policy/privacy" className="text-foreground hover:opacity-90 transition-all">
+              privacy policy
             </Link>
             .
           </p>
@@ -252,7 +249,7 @@ export default function CookiesPage() {
                 href="https://support.google.com/chrome/answer/95647"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={policyLinkClass}
+                className="text-foreground hover:opacity-90 transition-all"
               >
                 Chrome
               </a>
@@ -262,7 +259,7 @@ export default function CookiesPage() {
                 href="https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={policyLinkClass}
+                className="text-foreground hover:opacity-90 transition-all"
               >
                 Edge
               </a>
@@ -272,7 +269,7 @@ export default function CookiesPage() {
                 href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={policyLinkClass}
+                className="text-foreground hover:opacity-90 transition-all"
               >
                 Safari
               </a>
@@ -282,7 +279,7 @@ export default function CookiesPage() {
                 href="https://support.mozilla.org/kb/clear-cookies-and-site-data-firefox"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={policyLinkClass}
+                className="text-foreground hover:opacity-90 transition-all"
               >
                 Firefox
               </a>
@@ -292,7 +289,7 @@ export default function CookiesPage() {
                 href="https://help.opera.com/latest/web-preferences/#cookies"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={policyLinkClass}
+                className="text-foreground hover:opacity-90 transition-all"
               >
                 Opera
               </a>
@@ -304,16 +301,17 @@ export default function CookiesPage() {
             function and cannot be disabled.
           </p>
           <p className="mb-6">
-            Cookie settings are device- and browser-specific, so you will need to set cookie preferences
-            for each device’s browser.
+            Cookie settings are device and browser specific, so you will need to set cookie preferences
+            for each device’s browser,{" "}
+            <button
+              type="button"
+              onClick={openCookiePreferences}
+              className="text-foreground hover:opacity-90 transition-all"
+              >
+              manage cookies
+            </button>
+            .
           </p>
-          <button
-            type="button"
-            onClick={openCookiePreferences}
-            className="px-6 py-3 bg-secondary text-foreground font-medium rounded-full hover:bg-border transition-colors text-base sm:text-base"
-          >
-            Manage Cookies
-          </button>
         </section>
 
         <section>
@@ -327,7 +325,7 @@ export default function CookiesPage() {
               href="https://www.allaboutcookies.org"
               target="_blank"
               rel="noopener noreferrer"
-              className={policyLinkClass}
+              className="text-foreground hover:opacity-90 transition-all"
             >
               www.allaboutcookies.org
             </a>{" "}
@@ -336,16 +334,16 @@ export default function CookiesPage() {
               href="https://www.youronlinechoices.eu"
               target="_blank"
               rel="noopener noreferrer"
-              className={policyLinkClass}
+              className="text-foreground hover:opacity-90 transition-all"
             >
               www.youronlinechoices.eu
             </a>
             .
           </p>
           <p>
-            You can send any questions through our{" "}
-            <Link href="/company/contact" className={policyLinkClass}>
-              contact page
+            You can send any questions regarding cookies through our{" "}
+            <Link href="/company/contact" className="text-foreground hover:opacity-90 transition-all">
+              contact us
             </Link>
             .
           </p>

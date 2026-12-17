@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, useEffect, useRef, useState, type ReactElement, type MouseEvent } from "react";
+import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type MouseEvent } from "react";
 import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
 import { X, type LucideIcon } from "lucide-react";
@@ -9,6 +9,9 @@ import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { settingsHashFor, type SettingsSection } from "@/lib/settings-hash";
 import { cn } from "@/lib/utils";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 type PrivacyResource = { label: string } & (
   | { href: string }
@@ -92,7 +95,7 @@ export function PrivacyCenterModal({
   const [canScrollUp, setCanScrollUp] = useState(false);
   const [canScrollDown, setCanScrollDown] = useState(false);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const scrollEl = scrollRef.current;
     const contentEl = contentRef.current;
     if (!open || !scrollEl || !contentEl) return;
@@ -109,14 +112,16 @@ export function PrivacyCenterModal({
     const observer = new ResizeObserver(check);
     observer.observe(scrollEl);
     observer.observe(contentEl);
-    scrollEl.addEventListener("scroll", check);
+    scrollEl.addEventListener("scroll", check, { passive: true });
     return () => {
       observer.disconnect();
       scrollEl.removeEventListener("scroll", check);
     };
   }, [open]);
 
-  const topMask = canScrollUp ? "transparent, #0003 0.75rem, black 1.5rem" : "black 0%";
+  const topMask = canScrollUp
+    ? "transparent, #0003 0.75rem, black 1.5rem"
+    : "black 0%";
   const bottomMask = canScrollDown
     ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
     : "black 100%";

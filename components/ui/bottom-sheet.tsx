@@ -20,6 +20,8 @@ export interface BottomSheetProps {
   snapPoints?: (number | "auto")[];
   defaultSnap?: number;
   title?: string;
+  /** Accessible name for a custom header when title is omitted. */
+  ariaLabel?: string;
   description?: string;
   children?: ReactNode;
   className?: string;
@@ -84,6 +86,7 @@ export function BottomSheet({
   snapPoints = [0.5, 0.92],
   defaultSnap = 0,
   title,
+  ariaLabel,
   description,
   children,
   className,
@@ -259,7 +262,7 @@ export function BottomSheet({
               aria-modal="true"
               aria-labelledby={title ? titleId : undefined}
               aria-describedby={description ? descriptionId : undefined}
-              aria-label={title ? undefined : "Modal dialog"}
+              aria-label={title ? undefined : ariaLabel ?? "Modal dialog"}
               data-bottom-sheet="true"
             >
               {showTopBar && (

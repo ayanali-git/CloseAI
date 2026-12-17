@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">4. Cookies and Tracking</h2>
           <p>
             We use essential cookies to maintain your session and security. We may also use analytics cookies to understand how our services are used, which you can control through your browser settings or our{" "}
-            <Link href="/policy/cookies" className="text-foreground underline underline-offset-4 hover:opacity-90">Cookie Policy</Link>.
+            <Link href="/policy/cookies" className="text-foreground hover:opacity-90 transition-all">cookie policy</Link>.
           </p>
         </section>
       </div>

@@ -629,7 +629,7 @@ export function Footer() {
               <ul className="space-y-2.5 text-base">
                 {[
                   { href: "/support/help-center", label: "Help Center" },
-                  { href: "/policy/privacy-center", label: "Privacy Center" },
+                  { href: "/support/privacy-center", label: "Privacy Center" },
                 ].map(({ href, label }) => (
                   <li key={href}>
                     <Link
