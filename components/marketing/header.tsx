@@ -427,7 +427,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     title: "Privacy Policy",
     description:
       "Learn how we handle user data, privacy protections, security practices, and data retention policies.",
-    url: "/support/privacy",
+    url: "/policy/privacy",
     keywords: ["privacy", "policy", "data", "gdpr", "legal", "retention", "safety"],
   },
   {
@@ -436,9 +436,18 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     title: "Terms of Use",
     description:
       "Terms and conditions governing the use of CloseAI services, websites, APIs, and subscriptions.",
-    url: "/support/terms",
+    url: "/policy/terms",
     date: "Jun 2026",
     keywords: ["terms", "service", "legal", "agreement", "conditions", "api"],
+  },
+  {
+    id: "supp-cookies",
+    category: "Page",
+    title: "Cookie Policy",
+    description:
+      "Learn what cookies CloseAI uses, why we use them, and how to manage your cookie preferences.",
+    url: "/policy/cookies",
+    keywords: ["cookie", "cookies", "policy", "consent", "tracking", "privacy"],
   },
 ];
 
@@ -1745,20 +1754,26 @@ export function MarketingHeader() {
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
-                          GPT-6.3 Astra
+                          Skydive
                           <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                       <li>
                         <Link
                           href="/research/overview"
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          onClick={() => setActiveMenu(null)}
+                          className="text-foreground transition-colors"
+                        >
+                          GPT-6.3 Astra
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/research/overview"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
                           GPT-6.2 Astra
-                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                       <li>
@@ -1782,13 +1797,10 @@ export function MarketingHeader() {
                       <li>
                         <Link
                           href="/research/overview"
-                          target="_blank"
-                          rel="noopener noreferrer"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
                           GPT-6 Astra
-                          <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                         </Link>
                       </li>
                     </ul>
@@ -2114,7 +2126,7 @@ export function MarketingHeader() {
                     <ul className="space-y-3 text-base">
                       <li>
                         <Link
-                          href="/support/terms"
+                          href="/policy/terms"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
@@ -2123,11 +2135,20 @@ export function MarketingHeader() {
                       </li>
                       <li>
                         <Link
-                          href="/support/privacy"
+                          href="/policy/privacy"
                           onClick={() => setActiveMenu(null)}
                           className="text-foreground transition-colors"
                         >
                           Privacy Policy
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
+                          href="/policy/cookies"
+                          onClick={() => setActiveMenu(null)}
+                          className="text-foreground transition-colors"
+                        >
+                          Cookie Policy
                         </Link>
                       </li>
                     </ul>
@@ -2315,18 +2336,19 @@ export function MarketingHeader() {
                         <div className="space-y-2.5">
                           {[
                             {
-                              label: "GPT-6.3 Astra",
+                              label: "Skydive",
                               icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
                               target: "_blank",
                               rel: "noopener noreferrer",
                             },
                             {
-                              label: "GPT-6.2 Astra",
-                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
+                              label: "GPT-6.3 Astra",
                               href: "/research/overview",
-                              target: "_blank",
-                              rel: "noopener noreferrer",
+                            },
+                            {
+                              label: "GPT-6.2 Astra",
+                              href: "/research/overview",
                             },
                             {
                               label: "GPT-6.2 Sol",
@@ -2338,10 +2360,7 @@ export function MarketingHeader() {
                             },
                             { 
                               label: "GPT-6 Astra",
-                              icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                               href: "/research/overview",
-                              target: "_blank",
-                              rel: "noopener noreferrer",
                            },
                           ].map((adv, i) => (
                             <Link
@@ -2621,11 +2640,15 @@ export function MarketingHeader() {
                           {[
                             {
                               label: "Terms of Use",
-                              href: "/support/terms",
+                              href: "/policy/terms",
                             },
                             {
                               label: "Privacy Policy",
-                              href: "/support/privacy",
+                              href: "/policy/privacy",
+                            },
+                            {
+                              label: "Cookie Policy",
+                              href: "/policy/cookies",
                             },
                           ].map((adv, i) => (
                             <Link

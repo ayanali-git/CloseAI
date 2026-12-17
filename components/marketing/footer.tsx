@@ -103,13 +103,6 @@ function CookieDrawer() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openCookiePreferences}
-        className="relative inline-flex items-center -mx-1.5 rounded-full px-1.5 py-0.5 text-left outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-0 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
-      >
-        Manage Cookies
-      </button>
       <Drawer
         direction="bottom"
         open={open}
@@ -144,7 +137,7 @@ function CookieDrawer() {
                       We use cookies to help this site function, understand service usage, and support marketing efforts. Visit{" "}
                       <CookieTextAction onClick={openCookiePreferences}>Manage Cookies</CookieTextAction>
                       {" "}to change preferences anytime. View our{" "}
-                      <CookieTextAction onClick={() => router.push("/support/cookies")}>Cookie Policy</CookieTextAction>
+                      <CookieTextAction onClick={() => router.push("/policy/cookies")}>Cookie Policy</CookieTextAction>
                       {" "}for more info.
                     </>
                   )}
@@ -295,7 +288,7 @@ export function Footer() {
               CloseAI © 2026. All rights reserved.
             </p>
             <p className="mt-2 flex items-center">
-              <span className="mr-1">Built and Developed with</span>
+              <span className="mr-1">Built with</span>
               <a
                 href="https://openai.com/codex/"
                 className="relative inline-flex items-center gap-1 -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 transition-all outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
@@ -358,19 +351,24 @@ export function Footer() {
                     rel="noopener noreferrer"
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
-                    <span>GPT-6.3 Astra</span>
+                    <span>Skydive</span>
                     <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/research/overview"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    <span>GPT-6.3 Astra</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/research/overview"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     GPT-6.2 Astra
-                   <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
@@ -392,12 +390,9 @@ export function Footer() {
                 <li>
                   <Link
                     href="/research/overview"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     GPT-6 Astra
-                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
               </ul>
@@ -634,17 +629,14 @@ export function Footer() {
               <ul className="space-y-2.5 text-base">
                 {[
                   { href: "/support/help-center", label: "Help Center" },
-                  { href: "/support/privacy-center", label: "Privacy Center" },
+                  { href: "/policy/privacy-center", label: "Privacy Center" },
                 ].map(({ href, label }) => (
                   <li key={href}>
                     <Link
                       href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       <span>{label}</span>
-                      <AnimatedArrowUpRight size={15} />
                     </Link>
                   </li>
                 ))}
@@ -658,7 +650,7 @@ export function Footer() {
               <ul className="space-y-2.5 text-base">
                 <li>
                   <Link
-                    href="/support/terms"
+                    href="/policy/terms"
                     className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Terms of Use
@@ -666,14 +658,19 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    href="/support/privacy"
+                    href="/policy/privacy"
                     className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <CookieDrawer />
+                  <Link
+                    href="/policy/cookies"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Cookie Policy
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -752,6 +749,7 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <CookieDrawer />
     </footer>
   );
 }

@@ -719,7 +719,7 @@ export default function LandingPage() {
         <section className="px-6 sm:px-8 max-w-[1500px] mx-auto py-16">
           <div className="rounded-sm bg-card border border-border/80 dark:border-none p-16 sm:p-32 text-center flex flex-col items-center justify-center space-y-6">
             <h2 className="text-4xl xl:text-5xl font-semibold tracking-tight text-foreground">
-              Get started with CloseAI
+              Start chatting with CloseAI
             </h2>
             {/* <p className="text-muted-foreground text-sm xl:text-xl max-w-md">
               Experience the frontier intelligence designed to think, create,

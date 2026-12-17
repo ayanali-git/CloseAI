@@ -102,18 +102,19 @@ import { SWIPE_SETTLE, useSwipeDismiss } from "@/lib/touch";
 import { motion, useReducedMotion } from "framer-motion";
 
 const SUPPORT_LINKS = [
-  { href: "/support/help-center", label: "Help Center", icon: HelpCircle },
-  { href: "/support/privacy-center", label: "Privacy center", icon: ShieldCheck },
+  { href: "/support/help-center", target: "_blank", rel: "noopener noreferrer", label: "Help Center", icon: HelpCircle },
+  { href: "/policy/privacy-center", target: "_blank", rel: "noopener noreferrer", label: "Privacy center", icon: ShieldCheck },
 ];
 
 function SupportMenuItems({ className, onClick }: { className: string; onClick?: () => void }) {
   return (
     <>
-      {SUPPORT_LINKS.map(({ href, label, icon: Icon }) => (
+      {SUPPORT_LINKS.map(({ href, label, icon: Icon, target, rel }) => (
         <DropdownMenuItem key={href} asChild>
-          <Link href={href} onClick={onClick} className={className}>
+          <Link href={href} target={target} rel={rel} onClick={onClick} className={className}>
             <Icon className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
             <span>{label}</span>
+            <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0 ml-auto transition-all duration-150 opacity-100 xl:opacity-0 xl:group-hover:opacity-100" />
           </Link>
         </DropdownMenuItem>
       ))}
@@ -794,7 +795,7 @@ export function Sidebar({
 
       <DropdownMenuItem asChild>
         <Link
-          href="/support/terms"
+          href="/policy/terms"
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center justify-between px-3 py-2 cursor-pointer rounded-xl text-base font-normal text-foreground hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] data-[highlighted]:bg-secondary dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 transition-colors outline-none whitespace-nowrap text-left"
@@ -809,7 +810,7 @@ export function Sidebar({
 
       <DropdownMenuItem asChild>
         <Link
-          href="/support/privacy"
+          href="/policy/privacy"
           target="_blank"
           rel="noopener noreferrer"
           className="group flex items-center justify-between px-3 py-2 cursor-pointer rounded-xl text-base font-normal text-foreground hover:bg-secondary dark:hover:bg-[#404040] dark:focus:bg-[#404040] data-[highlighted]:bg-secondary dark:data-[highlighted]:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 transition-colors outline-none whitespace-nowrap text-left"
@@ -945,7 +946,7 @@ export function Sidebar({
           <div className={cn("h-[1px] bg-neutral-200 my-1", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
           <DropdownMenuItem asChild>
             <Link
-              href="/support/terms"
+              href="/policy/terms"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setAccountMenuOpen(false)}
@@ -960,7 +961,7 @@ export function Sidebar({
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link
-              href="/support/privacy"
+              href="/policy/privacy"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setAccountMenuOpen(false)}
@@ -1235,7 +1236,7 @@ export function Sidebar({
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link
-                  href="/support/terms"
+                  href="/policy/terms"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center justify-between px-2 py-2 cursor-pointer rounded-xl text-base text-foreground"
@@ -1249,7 +1250,7 @@ export function Sidebar({
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link
-                  href="/support/privacy"
+                  href="/policy/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-center justify-between px-2 py-2 cursor-pointer rounded-xl text-base text-foreground"
@@ -1346,7 +1347,7 @@ export function Sidebar({
           </DropdownMenuItem> */}
           <DropdownMenuItem asChild>
             <Link
-              href="/support/terms"
+              href="/policy/terms"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileGuestSettingsMenuOpen(false)}
@@ -1362,7 +1363,7 @@ export function Sidebar({
           <div className="h-[1px] bg-neutral-200 dark:bg-[#404040] my-1" />
           <DropdownMenuItem asChild>
             <Link
-              href="/support/privacy"
+              href="/policy/privacy"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileGuestSettingsMenuOpen(false)}

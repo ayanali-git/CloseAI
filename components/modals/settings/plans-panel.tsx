@@ -311,7 +311,7 @@ export function PlansPanel() {
                 ) : isPlus ? (
                   <>Includes everything in Free. <a href="/product/plans#comparison-plans">Compare plans</a>.</>
                 ) : (
-                  <>Includes everything in Plus. <a href="/support/terms">Acceptable policy</a>.</>
+                  <>Includes everything in Plus. <a href="/policy/terms">Acceptable policy</a>.</>
                 )}
               </footer>
             </article>

@@ -26,6 +26,36 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/support/terms',
+        destination: '/policy/terms',
+        permanent: true,
+      },
+      {
+        source: '/support/privacy',
+        destination: '/policy/privacy',
+        permanent: true,
+      },
+      {
+        source: '/support/cookies',
+        destination: '/policy/cookies',
+        permanent: true,
+      },
+      {
+        source: '/policies/terms',
+        destination: '/policy/terms',
+        permanent: true,
+      },
+      {
+        source: '/policies/privacy',
+        destination: '/policy/privacy',
+        permanent: true,
+      },
+      {
+        source: '/policies/cookies',
+        destination: '/policy/cookies',
+        permanent: true,
+      },
+      {
         source: '/plans',
         destination: '/product/plans',
         permanent: true,

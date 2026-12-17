@@ -444,14 +444,14 @@ function GuestChatContent() {
             <p className="pointer-events-auto text-xs text-muted-foreground font-normal tracking-tight leading-tight select-none [font-size:clamp(0.75rem,1.685cqi,0.875rem)]">
               CloseAI is AI. By using it, you agree to our{" "}
               <Link
-                href="/support/terms"
+                href="/policy/terms"
                 className="text-foreground hover:opacity-90 transition-colors whitespace-nowrap"
               >
                 <span>Terms of use</span>
               </Link>{" "}
               and{" "}
               <Link
-                href="/support/privacy"
+                href="/policy/privacy"
                 className="text-foreground hover:opacity-90 transition-colors whitespace-nowrap"
               >
                 <span>Privacy policy</span>

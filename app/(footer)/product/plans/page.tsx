@@ -53,7 +53,7 @@ const plans = [
     footer: (
       <>
         <p>Unlimited use is subject to our acceptable policy.</p>
-        <Link href="/support/terms" aria-label="Learn more about acceptable use">Learn more</Link>
+        <Link href="/policy/terms" aria-label="Learn more about acceptable use">Learn more</Link>
       </>
     ),
     features: [
@@ -355,7 +355,7 @@ export default function PlansPage() {
 
       <aside aria-label="Pricing notes" className="mx-auto mt-16 w-full space-y-4 text-center text-sm text-muted-foreground italic leading-relaxed sm:mt-20 [&_a:hover]:opacity-90 [&_a]:text-foreground [&_p]:scroll-mt-20">
         <p id="pricing-note-1">
-          *Chat usage is subject to our <Link href="/support/terms">Acceptable policy</Link>. Images have separate daily limits, as shown above.
+          *Chat usage is subject to our <Link href="/policy/terms">Acceptable policy</Link>. Images have separate daily limits, as shown above.
         </p>
         <p id="pricing-note-2">
           **Need more capacity for your organization? <Link href="/company/contact">Contact us</Link> for Business &amp; Enterprise options.

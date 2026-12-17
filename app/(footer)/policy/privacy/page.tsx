@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 export default function PrivacyPage() {
   return (
     <div className="py-12 sm:py-16 w-full min-w-0">
@@ -35,7 +37,8 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">4. Cookies and Tracking</h2>
           <p>
-            We use essential cookies to maintain your session and security. We may also use analytics cookies to understand how our services are used, which you can control through your browser settings or our Cookie Preferences page.
+            We use essential cookies to maintain your session and security. We may also use analytics cookies to understand how our services are used, which you can control through your browser settings or our{" "}
+            <Link href="/policy/cookies" className="text-foreground underline underline-offset-4 hover:opacity-90">Cookie Policy</Link>.
           </p>
         </section>
       </div>

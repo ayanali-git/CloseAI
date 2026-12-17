@@ -171,7 +171,7 @@ const guides: PrivacyTopic[] = [
 ];
 
 const resources = [
-  { label: "Privacy policy", href: "/support/privacy" },
+  { label: "Privacy policy", href: "/policy/privacy" },
   { label: "Submit a privacy request", href: "/company/contact" },
   { label: "Help Center", href: "/support/help-center" },
 ];

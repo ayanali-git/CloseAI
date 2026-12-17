@@ -313,9 +313,9 @@ export async function sendContactEmail(payload: ContactEmailPayload) {
             </div>
 
             <div style="margin-bottom: 12px; font-size: 14px; line-height: 1.5;">
-              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
+              <a href="${baseUrl}/policy/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
               <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
+              <a href="${baseUrl}/policy/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
             </div>
 
             <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}
@@ -511,9 +511,9 @@ export async function sendFeedbackEmail(payload: FeedbackEmailPayload) {
             </div>
 
             <div style="margin-bottom: 12px; font-size: 14px; line-height: 1.5;">
-              <a href="${baseUrl}/support/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
+              <a href="${baseUrl}/policy/terms" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Terms of use</span>${FOOTER_ARROW_HTML}</a>
               <span class="footer-dot" style="color: #a1a1aa; padding: 0 6px;">&middot;</span>
-              <a href="${baseUrl}/support/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
+              <a href="${baseUrl}/policy/privacy" class="footer-link" style="color: #71717a; text-decoration: none;"><span style="text-decoration: underline; vertical-align: middle;">Privacy Policy</span>${FOOTER_ARROW_HTML}</a>
             </div>
 
             <div style="margin-bottom: 14px; font-size: 14px; line-height: 1.5;">${renderSocialLinks()}
