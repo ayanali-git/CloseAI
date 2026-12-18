@@ -336,8 +336,8 @@ export default function LandingPage() {
                   className="relative w-full aspect-square rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
-                    src="/assets/images/gpt-1.2.png"
-                    alt="Introducing GPT-1.2 Live with full duplex video"
+                    src="/assets/images/gpt-voice.png"
+                    alt="Introducing GPT Voice with full duplex video"
                     fill
                     className="object-cover"
                   />
@@ -349,7 +349,7 @@ export default function LandingPage() {
                       hoveredSpotlight === null || hoveredSpotlight === 1 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
-                    Introducing GPT-1.2 Live with full duplex video
+                    Introducing GPT Voice with full duplex video
                   </h3>
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
                     <span className="font-medium text-foreground shrink-0">
