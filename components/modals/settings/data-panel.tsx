@@ -76,7 +76,7 @@ export function DataPanel() {
       </SettingsRow>
 
       <SettingsRow
-        label="Marketing measurement"
+        label="Marketing"
         description="These cookies help us measure the effectiveness of our marketing campaigns."
       >
         <Switch
@@ -89,7 +89,7 @@ export function DataPanel() {
       </SettingsRow>
 
       <SettingsRow
-        label="Personalized marketing"
+        label="Personalized"
         description="This helps us personalize and measure our own marketing on third-party platforms."
       >
         <Switch

@@ -581,7 +581,6 @@ export function ProfilePanel({
     ((typeof window !== "undefined" &&
       (localStorage.getItem("closeai_avatar_shape") as AvatarShapeId)) ||
       "circle");
-  const avatarClipStyle = getAvatarClipStyle(avatarShape);
 
   const isProfileLoading =
     externalLoading ||
@@ -597,17 +596,17 @@ export function ProfilePanel({
         <div className="relative group">
           {isProfileLoading ? (
             <div
-              style={avatarClipStyle}
+              style={getAvatarClipStyle(avatarShape)}
               className="w-28 h-28 sm:w-32 sm:h-32 bg-secondary dark:bg-neutral-800/80 animate-pulse mx-auto shrink-0 border border-border/40 select-none overflow-hidden"
             />
           ) : avatarUrl ? (
             <div
-              style={avatarClipStyle}
+              style={getAvatarClipStyle(avatarShape)}
               className="relative w-28 h-28 sm:w-32 sm:h-32 overflow-hidden border border-border/80 dark:border-none select-none bg-secondary dark:bg-neutral-800/80 shrink-0"
             >
               {!imageLoaded && !imageError && (
                 <div
-                  style={avatarClipStyle}
+                  style={getAvatarClipStyle(avatarShape)}
                   className="absolute inset-0 w-full h-full bg-secondary dark:bg-neutral-800/80 animate-pulse"
                 />
               )}
@@ -631,7 +630,7 @@ export function ProfilePanel({
             </div>
           ) : (
             <div
-              style={avatarClipStyle}
+              style={getAvatarClipStyle(avatarShape)}
               className="w-28 h-28 sm:w-32 sm:h-32 border border-border select-none bg-secondary text-foreground flex items-center justify-center text-3xl sm:text-4xl font-semibold select-none shrink-0 overflow-hidden"
             >
               {displayName.charAt(0).toUpperCase()}

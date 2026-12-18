@@ -263,7 +263,6 @@ function BlogsIndexView({
     (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
-  const popoverWidthStyle = controlsWidth ? { width: controlsWidth } : undefined;
   const filterTriggerLabel = 'All filters';
   const sortTriggerLabel = 'All sorts';
 
@@ -360,7 +359,7 @@ function BlogsIndexView({
               sideOffset={8}
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
-              style={popoverWidthStyle}
+              style={controlsWidth ? { width: controlsWidth } : undefined}
               className={cn(
                 'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-[25px] sm:rounded-3xl !border bg-white p-3 backdrop-blur-none',
                 isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'
@@ -493,7 +492,7 @@ function BlogsIndexView({
               sideOffset={8}
               collisionPadding={12}
               onOpenAutoFocus={handlePopoverAutoFocus}
-              style={popoverWidthStyle}
+              style={controlsWidth ? { width: controlsWidth } : undefined}
               className={cn(
                 'z-30 w-[min(26rem,calc(100vw-3rem))] select-none rounded-[25px] sm:rounded-3xl !border bg-white p-3 backdrop-blur-none',
                 isGuest ? 'dark:bg-[#303030] !border-border/80 dark:!border-white/10' : 'dark:bg-[#101010] !border-border/80'

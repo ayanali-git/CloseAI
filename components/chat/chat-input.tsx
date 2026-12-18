@@ -49,22 +49,6 @@ import {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-function getScrollMask({ scrollTop, scrollHeight, clientHeight }: HTMLElement) {
-  // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
-  const overflow = scrollHeight - clientHeight;
-  if (overflow <= 1) return;
-
-  const canScrollUp = scrollTop > 1;
-  const canScrollDown = overflow - scrollTop > 1;
-  const topMask = canScrollUp
-    ? "transparent, #0003 0.75rem, black 1.5rem"
-    : "black 0%";
-  const bottomMask = canScrollDown
-    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
-    : "black 100%";
-  return `linear-gradient(to bottom, ${topMask}, ${bottomMask})`;
-}
-
 function PlusMenuScrollArea({ children }: React.PropsWithChildren) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -74,15 +58,16 @@ function PlusMenuScrollArea({ children }: React.PropsWithChildren) {
     const content = contentRef.current;
     if (!viewport || !content) return;
 
-    viewport.toggleAttribute("data-scrollable", viewport.scrollHeight > viewport.clientHeight + 1);
+    const { scrollTop, scrollHeight, clientHeight } = viewport;
+    const overflow = scrollHeight - clientHeight;
+    viewport.toggleAttribute("data-scrollable", overflow > 1);
     // Keep the fade aligned to the viewport while leaving the native scrollbar outside the mask.
-    const mask = getScrollMask(viewport);
-    const position = `0 ${viewport.scrollTop}px`;
-    const size = `100% ${viewport.clientHeight}px`;
+    content.classList.toggle("scroll-fade-y", overflow > 1);
+    content.classList.toggle("scroll-fade-top", scrollTop > 1);
+    content.classList.toggle("scroll-fade-bottom", overflow - scrollTop > 1);
     const { style } = content;
-    style.maskImage = style.webkitMaskImage = mask ?? "none";
-    style.maskPosition = style.webkitMaskPosition = position;
-    style.maskSize = style.webkitMaskSize = size;
+    style.maskPosition = style.webkitMaskPosition = `0 ${scrollTop}px`;
+    style.maskSize = style.webkitMaskSize = `100% ${clientHeight}px`;
   }, []);
 
   useIsomorphicLayoutEffect(() => {
@@ -420,12 +405,17 @@ export function ChatInput({
   }, [isFullyExpanded, uploadedFiles.length]);
 
   const overflowTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const [scrollMask, setScrollMask] = useState<string | undefined>(undefined);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
 
-  // Update dynamic top and bottom gradient mask (consistent with sidebar chat mask)
   const updateScrollMask = useCallback(() => {
     const el = textareaRef.current;
-    setScrollMask(el ? getScrollMask(el) : undefined);
+    const overflow = el ? el.scrollHeight - el.clientHeight : 0;
+    const scrollTop = el?.scrollTop ?? 0;
+    setIsOverflowing(overflow > 1);
+    setCanScrollUp(overflow > 1 && scrollTop > 1);
+    setCanScrollDown(overflow > 1 && overflow - scrollTop > 1);
   }, []);
 
   // Compute the 1-row compact textarea content width for guest mode so collapse checks match the narrower row
@@ -1263,8 +1253,13 @@ export function ChatInput({
                 )
           )}>
             <div
-              className={cn("min-w-0 flex-1", isExpandedLayout && "relative overflow-hidden px-1 sm:px-1.5")}
-              style={isExpandedLayout ? { maskImage: scrollMask, WebkitMaskImage: scrollMask } : undefined}
+              className={cn(
+                "min-w-0 flex-1",
+                isExpandedLayout && "relative overflow-hidden px-1 sm:px-1.5",
+                isExpandedLayout && isOverflowing && "scroll-fade-y",
+                isExpandedLayout && canScrollUp && "scroll-fade-top",
+                isExpandedLayout && canScrollDown && "scroll-fade-bottom"
+              )}
             >
               <textarea
                 ref={textareaRef}

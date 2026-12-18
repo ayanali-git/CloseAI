@@ -175,15 +175,6 @@ export function BottomSheet({
   const clampCap = Math.min(Math.max(maxSnap, 0.35), 0.98);
   const clampedSnap =
     typeof snapValue === "number" ? Math.min(snapValue, clampCap) : snapValue;
-  const maxHeightCss =
-    clampedSnap === "auto"
-      ? `${Math.round(Math.max(clampCap, 0.95) * 100)}dvh`
-      : `${Math.round(clampCap * 100)}dvh`;
-  const heightStyle = isMobileScreen
-    ? clampedSnap === "auto"
-      ? { maxHeight: maxHeightCss }
-      : { height: `${clampedSnap * 100}dvh`, maxHeight: maxHeightCss }
-    : {};
   const trackBackdrop = isMobileScreen && !reduce;
   const transition = isBigScreen
     ? { duration: 0 }
@@ -250,7 +241,13 @@ export function BottomSheet({
                   : { opacity: 0, scale: 0.96, y: 8 }
               }
               transition={transition}
-              style={isMobileScreen ? { ...heightStyle, y: offset } : undefined}
+              style={isMobileScreen ? {
+                y: offset,
+                height: clampedSnap === "auto" ? undefined : `${clampedSnap * 100}dvh`,
+                maxHeight: clampedSnap === "auto"
+                  ? `${Math.round(Math.max(clampCap, 0.95) * 100)}dvh`
+                  : `${Math.round(clampCap * 100)}dvh`,
+              } : undefined}
               className={cn(
                 "pointer-events-auto flex flex-col overflow-hidden bg-card border border-border/80 dark:border-none will-change-transform",
                 isMobileScreen

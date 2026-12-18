@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/drawer";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/use-auth";
+import { useModalTheme } from "@/hooks/use-modal-theme";
 import {
   type CookiePreferences, getCookiePreference, hasCookieChoice, saveCookiePreferences,
 } from "@/lib/user-preferences";
@@ -34,8 +35,8 @@ const useIsomorphicLayoutEffect =
 const cookieOptions = [
   ["functional", "Functional", "Remember layout preferences such as the sidebar position."],
   ["analytics", "Analytics", "Help us understand how visitors use CloseAI."],
-  ["marketingMeasurement", "Marketing measurement", "Measure how well our marketing campaigns work."],
-  ["personalizedMarketing", "Personalized marketing", "Tailor CloseAI marketing on other platforms."],
+  ["marketingMeasurement", "Marketing", "Measure how well our marketing campaigns work."],
+  ["personalizedMarketing", "Personalized", "Tailor CloseAI marketing on other platforms."],
 ] as const;
 
 function cookiePreferences(all?: boolean): CookiePreferences {
@@ -71,6 +72,7 @@ export function openCookiePreferences() {
 function CookieDrawer() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const { isGuest } = useModalTheme(undefined, open);
   const [draft, setDraft] = useState<CookiePreferences | null>(null);
   const managing = draft !== null;
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -121,7 +123,10 @@ function CookieDrawer() {
             event.preventDefault();
             triggerRef.current?.focus({ preventScroll: true });
           }}
-          className="z-40 mt-0 overflow-hidden rounded-none border-0 bg-[#f3f3f3]/[0.85] pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:bg-[#333]/80"
+          className={cn(
+            "z-40 mt-0 overflow-hidden rounded-none border-0 bg-[#f3f3f3]/[0.85] pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            isGuest ? "dark:bg-[#303030]/80" : "dark:bg-[#101010]/80"
+          )}
         >
           <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-auto overflow-y-auto overscroll-contain">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
@@ -152,14 +157,22 @@ function CookieDrawer() {
                     <button
                       type="button"
                       onClick={cancel}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] max-sm:w-full"
+                      className={cn(
+                        "flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        isGuest
+                          ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
+                          : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
+                      )}
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={() => save(draft)}
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] select-none max-sm:w-full"
+                      className={cn(
+                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                        isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
+                      )}
                     >
                       Save preferences
                     </button>
@@ -176,14 +189,22 @@ function CookieDrawer() {
                     <button
                       type="button"
                       onClick={() => save(cookiePreferences(false))}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] max-sm:w-full"
+                      className={cn(
+                        "flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        isGuest
+                          ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
+                          : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
+                      )}
                     >
                       Reject non-essential
                     </button>
                     <button
                       type="button"
                       onClick={() => save(cookiePreferences(true))}
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] dark:ring-offset-[#333] select-none max-sm:w-full"
+                      className={cn(
+                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                        isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
+                      )}
                     >
                       Accept all
                     </button>
@@ -284,8 +305,18 @@ export function Footer() {
             >
               <CloseAIIcon size={30} />
             </Link>
-            <p className="mt-2">
-              CloseAI © 2026. All rights reserved.
+            <p className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground">
+              <span>CloseAI © 2026.</span>
+              <span className="inline-flex items-center whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={openCookiePreferences}
+                  className="relative inline-flex items-center -mx-1.5 px-1.5 py-0.5 rounded-full text-foreground hover:opacity-90 transition-all outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-y-0 focus-visible:after:left-1 focus-visible:after:right-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+                >
+                  Manage Cookies
+                </button>
+                {/* <span className="relative">.</span> */}
+              </span>
             </p>
             <p className="mt-2 flex items-center">
               <span className="mr-1">Built with</span>
@@ -349,18 +380,18 @@ export function Footer() {
                     href="/research/overview"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>Skydive</span>
-                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>GPT-6.3 Astra</span>
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>

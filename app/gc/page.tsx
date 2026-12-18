@@ -247,16 +247,6 @@ function GuestChatContent() {
     };
   }, [loading, user]);
 
-  const topMask = canScrollUp
-    ? "transparent, #0003 0.75rem, black 1.5rem"
-    : "black 0%";
-  const bottomMask = canScrollDown
-    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
-    : "black 100%";
-  const scrollMask = isOverflowing
-    ? `linear-gradient(to bottom, ${topMask}, ${bottomMask})`
-    : undefined;
-
   if (!loading && user) {
     return (
       <div className="flex h-full w-full bg-background text-foreground overflow-hidden" />
@@ -429,8 +419,12 @@ function GuestChatContent() {
         {/* Content Stream */}
         <div
           ref={scrollRef}
-          className="flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
-          style={{ maskImage: scrollMask, WebkitMaskImage: scrollMask }}
+          className={cn(
+            "flex-1 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-gutter:stable]",
+            isOverflowing && "scroll-fade-y",
+            canScrollUp && "scroll-fade-top",
+            canScrollDown && "scroll-fade-bottom"
+          )}
         >
           <div
             ref={scrollContentRef}

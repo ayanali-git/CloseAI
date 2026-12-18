@@ -1274,11 +1274,6 @@ export const AnimatedTempChat = React.forwardRef<
 
   const hasExplicitSize = size !== undefined;
   const hasSizeClass = className && /\b(w-|h-|size-)/.test(className);
-  const dimensionStyles = hasExplicitSize
-    ? { width: size, height: size }
-    : hasSizeClass
-      ? {}
-      : { width: 20, height: 20 };
 
   return (
     <span
@@ -1288,7 +1283,10 @@ export const AnimatedTempChat = React.forwardRef<
         "relative inline-flex items-center justify-center shrink-0 select-none pointer-events-none align-middle overflow-visible",
         className
       )}
-      style={{ ...dimensionStyles, ...style }}
+      style={{
+        ...(hasExplicitSize ? { width: size, height: size } : hasSizeClass ? {} : { width: 20, height: 20 }),
+        ...style,
+      }}
       {...props}
     >
       <svg

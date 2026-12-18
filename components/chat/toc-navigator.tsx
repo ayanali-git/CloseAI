@@ -292,12 +292,6 @@ function PreviewRail({
     !isHorizontal &&
     (isRailHovered || focusedSectionId !== null);
 
-  const gridTemplate = headings.length
-    ? isHorizontal
-      ? `repeat(${headings.length}, minmax(0.1rem, 1fr))`
-      : `repeat(${headings.length}, minmax(0.55rem, 0.35rem))`
-    : undefined;
-
   return (
     <div
       onBlur={(event) => {
@@ -336,9 +330,9 @@ function PreviewRail({
         <nav
           aria-label="ON THIS PAGE"
           style={
-            isHorizontal
-              ? { gridTemplateColumns: gridTemplate }
-              : { gridTemplateRows: gridTemplate }
+            !headings.length ? undefined : isHorizontal
+              ? { gridTemplateColumns: `repeat(${headings.length}, minmax(0.1rem, 1fr))` }
+              : { gridTemplateRows: `repeat(${headings.length}, minmax(0.55rem, 0.35rem))` }
           }
           className={cn(
             "relative z-10 grid shrink-0",

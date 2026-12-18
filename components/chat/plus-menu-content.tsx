@@ -323,8 +323,6 @@ function ModelSliderCard({
   // Geometry calculation for the slider using pure CSS calc to eliminate layout shift on hover/open
   const K = 34; // knob diameter
   const currentFraction = dragFraction !== null ? dragFraction : (localTier / 4);
-  const knobLeftCSS = `calc(${currentFraction * 100}% + ${(1 - 2 * currentFraction) * 17}px)`;
-  const fillWidthCSS = `calc(${currentFraction * 100}% + ${(2 - 2 * currentFraction) * 17}px)`;
 
   // Pointer drag & click logic: instant snap on click, smooth 60fps tracking on drag
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -516,7 +514,7 @@ function ModelSliderCard({
                 : "bg-[#0371DD]"
             )}
             style={{
-              width: fillWidthCSS,
+              width: `calc(${currentFraction * 100}% + ${(2 - 2 * currentFraction) * 17}px)`,
             }}
           >
             <canvas
@@ -537,7 +535,7 @@ function ModelSliderCard({
               : "scale-100 transition-[left,transform] duration-150 ease-out"
           )}
           style={{
-            left: knobLeftCSS,
+            left: `calc(${currentFraction * 100}% + ${(1 - 2 * currentFraction) * 17}px)`,
           }}
         />
 

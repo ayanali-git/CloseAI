@@ -1265,7 +1265,6 @@ export function EditProfileDrawer({
             <div className="flex items-center justify-between w-full select-none">
               {AVATAR_SHAPES.map((shape) => {
                 const isSelected = selectedShape === shape.id;
-                const clipStyle = getAvatarClipStyle(shape.id);
                 return (
                   <button
                     key={shape.id}
@@ -1278,13 +1277,13 @@ export function EditProfileDrawer({
                   >
                     <span
                       aria-hidden="true"
-                      style={clipStyle}
+                      style={getAvatarClipStyle(shape.id)}
                       className="pointer-events-none absolute -inset-1 hidden bg-foreground group-focus-visible:block"
                     >
-                      <span style={clipStyle} className="absolute inset-0.5 bg-white dark:bg-[#101010]" />
+                      <span style={getAvatarClipStyle(shape.id)} className="absolute inset-0.5 bg-white dark:bg-[#101010]" />
                     </span>
                     <div
-                      style={clipStyle}
+                      style={getAvatarClipStyle(shape.id)}
                       className={cn(
                         "relative w-10 h-10 bg-secondary flex items-center justify-center overflow-hidden transition-all duration-150",
                         !isSelected && "hover:opacity-90"

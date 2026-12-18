@@ -429,6 +429,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Learn how we handle user data, privacy protections, security practices, and data retention policies.",
     url: "/policy/privacy",
+    date: "Dec 18, 2026",
     keywords: ["privacy", "policy", "data", "gdpr", "legal", "retention", "safety"],
   },
   {
@@ -438,7 +439,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Terms and conditions governing the use of CloseAI services, websites, APIs, and subscriptions.",
     url: "/policy/terms",
-    date: "Jun 2026",
+    date: "Dec 18, 2026",
     keywords: ["terms", "service", "legal", "agreement", "conditions", "api"],
   },
   {
@@ -448,6 +449,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Learn what cookies CloseAI uses, why we use them, and how to manage your cookie preferences.",
     url: "/policy/cookies",
+    date: "Dec 18, 2026",
     keywords: ["cookie", "cookies", "policy", "consent", "tracking", "privacy"],
   },
 ];
@@ -686,16 +688,6 @@ function SearchMegaMenuPanel({
     };
   }, [isSearchOpen, submittedQuery, searchQuery, searchResults.length]);
 
-  const topMask = canScrollUp
-    ? "transparent, #0003 0.75rem, black 1.5rem"
-    : "black 0%";
-  const bottomMask = canScrollDown
-    ? "black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent"
-    : "black 100%";
-  const scrollMask = isOverflowing
-    ? `linear-gradient(to bottom, ${topMask}, ${bottomMask})`
-    : undefined;
-
   const triggerSearch = (rawQuery: string) => {
     if (!rawQuery.trim()) return;
     setShowSearchScrollTop(false);
@@ -727,11 +719,12 @@ function SearchMegaMenuPanel({
           "w-full flex-auto min-h-0 scroll-py-6 select-none overflow-x-hidden",
           isOverflowing
             ? "overflow-y-auto overscroll-y-contain touch-pan-y"
-            : "overflow-hidden touch-none overscroll-none"
+            : "overflow-hidden touch-none overscroll-none",
+          isOverflowing && "scroll-fade-y",
+          canScrollUp && "scroll-fade-top",
+          canScrollDown && "scroll-fade-bottom"
         )}
         style={{
-          maskImage: scrollMask,
-          WebkitMaskImage: scrollMask,
           paddingRight:
             !isOverflowing && nativeScrollbarWidth > 0
               ? `${nativeScrollbarWidth}px`
@@ -2055,22 +2048,22 @@ export function MarketingHeader() {
                         <li>
                           <Link
                             href="/research/overview"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             onClick={() => setActiveMenu(null)}
                             className="text-foreground transition-colors"
                           >
                             Skydive
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                           </Link>
                         </li>
                         <li>
                           <Link
                             href="/research/overview"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             onClick={() => setActiveMenu(null)}
                             className="text-foreground transition-colors"
                           >
                             GPT-6.3 Astra
+                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                           </Link>
                         </li>
                         <li>
@@ -2639,13 +2632,13 @@ export function MarketingHeader() {
                             {[
                               {
                                 label: "Skydive",
-                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                                 href: "/research/overview",
                                 target: "_blank",
                                 rel: "noopener noreferrer",
                               },
                               {
                                 label: "GPT-6.3 Astra",
+                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
                                 href: "/research/overview",
                               },
                               {

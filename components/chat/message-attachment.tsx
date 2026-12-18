@@ -32,15 +32,6 @@ export interface MessageAttachmentItemProps {
   isGuest?: boolean;
 }
 
-function attachmentFocusRing(isGuest: boolean) {
-  return cn(
-    "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
-    isGuest
-      ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-      : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
-  );
-}
-
 export function MessageAttachmentItem({
   file,
   onPreview,
@@ -48,7 +39,6 @@ export function MessageAttachmentItem({
   isGuest: isGuestProp,
 }: MessageAttachmentItemProps) {
   const { isGuest } = useModalTheme(isGuestProp);
-  const focusRing = attachmentFocusRing(isGuest);
   const isImg = isImageFile(file);
   const [imgSrc, setImgSrc] = useState<string>(() => {
     const directUrl = file?.url || file?.publicUrl;
@@ -104,7 +94,10 @@ export function MessageAttachmentItem({
             aria-label={displayName}
             className={cn(
               "flex leading-[0] cursor-pointer rounded-[25px] sm:rounded-3xl",
-              focusRing
+              "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+              isGuest
+                ? "dark:focus-visible:ring-offset-[#303030]"
+                : "dark:focus-visible:ring-offset-[#101010]"
             )}
           >
             {imageContent}
@@ -123,7 +116,10 @@ export function MessageAttachmentItem({
         onClick={() => onPreview?.(file)}
         className={cn(
           "flex self-end items-center gap-2.5 bg-[#e8e8e8] dark:bg-[#404040] hover:opacity-90 text-foreground text-xs sm:text-sm px-3 py-2.5 rounded-[25px] sm:rounded-3xl border border-border/80 dark:border-none transition-all cursor-pointer group select-none text-left",
-          focusRing
+          "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+          isGuest
+            ? "dark:focus-visible:ring-offset-[#303030]"
+            : "dark:focus-visible:ring-offset-[#101010]"
         )}
       >
         <Icon className="w-5 h-5 shrink-0 text-muted-foreground" weight="fill" />

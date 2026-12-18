@@ -3,352 +3,180 @@
 import Link from "next/link";
 import { openCookiePreferences } from "@/components/marketing/footer";
 
-type CookieRow = {
-  source: string;
-  name: string;
-  duration: string;
-  purpose: string;
-  domain: string;
-};
-
-function CookieTable({ rows }: { rows: CookieRow[] }) {
-  return (
-    <div className="mt-4 sm:mt-6 overflow-x-auto">
-      <table className="w-full min-w-[40rem] text-left text-base border-collapse">
-        <thead>
-          <tr className="border-b border-border">
-            <th className="py-3 pr-4 font-medium text-foreground">Source</th>
-            <th className="py-3 pr-4 font-medium text-foreground">Cookie</th>
-            <th className="py-3 pr-4 font-medium text-foreground">Duration</th>
-            <th className="py-3 pr-4 font-medium text-foreground">Purpose</th>
-            <th className="py-3 font-medium text-foreground">Domain</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={`${row.source}-${row.name}`} className="border-b border-border/80">
-              <td className="py-3 pr-4 align-top">{row.source}</td>
-              <td className="py-3 pr-4 align-top font-medium text-foreground">{row.name}</td>
-              <td className="py-3 pr-4 align-top">{row.duration}</td>
-              <td className="py-3 pr-4 align-top">{row.purpose}</td>
-              <td className="py-3 align-top">{row.domain}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-const necessaryCookies: CookieRow[] = [
+const cookies = [
   {
-    source: "CloseAI",
-    name: "closeai-access",
-    duration: "30 days",
-    purpose: "User authentication",
-    domain: "CloseAI websites",
+    name: "closeai-access, closeai-access.*",
+    purpose: "Keep you signed in. Supabase may split the session across several cookies.",
+    duration: "Up to 400 days",
   },
   {
-    source: "CloseAI",
-    name: "closeai-access.*",
-    duration: "30 days",
-    purpose: "User authentication",
-    domain: "CloseAI websites",
-  },
-  {
-    source: "CloseAI",
     name: "archived_chats",
-    duration: "1 year",
-    purpose: "Service functionality",
-    domain: "CloseAI websites",
+    purpose: "Remember which chats you archived.",
+    duration: "1 Year",
   },
   {
-    source: "CloseAI",
     name: "temporary_chats",
-    duration: "1 year",
-    purpose: "Service functionality",
-    domain: "CloseAI websites",
+    purpose: "Hide temporary chat IDs from the history list in this browser.",
+    duration: "1 Year",
   },
   {
-    source: "CloseAI",
     name: "feedback_response",
-    duration: "1 year",
-    purpose: "Service functionality",
-    domain: "CloseAI websites",
+    purpose: "Show which messages you rated up or down.",
+    duration: "1 Year",
   },
   {
-    source: "Stripe",
-    name: "__stripe_mid",
-    duration: "1 year",
-    purpose: "Payment",
-    domain: "CloseAI websites",
+    name: "guest_card",
+    purpose: "Remember when a guest dismisses a prompt.",
+    duration: "1 Year",
   },
   {
-    source: "Stripe",
-    name: "__stripe_sid",
-    duration: "30 min",
-    purpose: "Payment",
-    domain: "CloseAI websites",
+    name: "sidebar_open, st_w_*",
+    purpose: "Remember the sidebar state and shared chat title width when functional cookies are enabled.",
+    duration: "1 Year",
   },
 ];
 
-const functionalCookies: CookieRow[] = [
-  {
-    source: "CloseAI",
-    name: "sidebar_open",
-    duration: "1 year",
-    purpose: "Remember layout preferences",
-    domain: "CloseAI websites",
-  },
-  {
-    source: "CloseAI",
-    name: "st_w_*",
-    duration: "1 year",
-    purpose: "Remember layout preferences",
-    domain: "CloseAI websites",
-  },
-];
-
-const analyticsCookies: CookieRow[] = [
-  {
-    source: "CloseAI",
-    name: "data-pref-analytics",
-    duration: "Until cleared",
-    purpose: "Analytics consent",
-    domain: "This browser",
-  },
-];
-
-const marketingCookies: CookieRow[] = [
-  {
-    source: "CloseAI",
-    name: "data-pref-marketing-measurement",
-    duration: "Until cleared",
-    purpose: "Marketing measurement consent",
-    domain: "This browser",
-  },
-  {
-    source: "CloseAI",
-    name: "data-pref-personalized-marketing",
-    duration: "Until cleared",
-    purpose: "Personalized marketing consent",
-    domain: "This browser",
-  },
+const browserHelp = [
+  ["Chrome", "https://support.google.com/chrome/answer/95647"],
+  ["Edge", "https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"],
+  ["Safari", "https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"],
+  ["Firefox", "https://support.mozilla.org/kb/clear-cookies-and-site-data-firefox"],
+  ["Opera", "https://help.opera.com/latest/web-preferences/#cookies"],
 ];
 
 export default function CookiesPage() {
   return (
-    <div className="py-12 sm:py-16 w-full min-w-0">
-      <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-foreground mb-4 sm:mb-6">
+    <article className="w-full min-w-0 py-12 sm:py-16">
+      <h1 className="mb-4 text-3xl font-semibold tracking-tight text-foreground sm:mb-6 sm:text-5xl">
         Cookie Policy
       </h1>
-      <div className="text-base sm:text-base text-muted-foreground mb-8 sm:mb-12">
-        Last updated: December 17, 2026
-      </div>
-
-      <div className="space-y-8 sm:space-y-12 text-base sm:text-lg text-muted-foreground leading-relaxed">
-        <section>
+      <p className="mb-8 text-base text-muted-foreground sm:mb-12">
+        Last updated on <time dateTime="2026-12-18">December 18, 2026</time>
+      </p>
+      <div className="space-y-8 text-base leading-relaxed text-muted-foreground sm:space-y-12 sm:text-lg sm:leading-relaxed [&_strong]:font-medium [&_strong]:text-foreground">
+        <div className="space-y-4">
           <p>
-            This Cookie Policy describes what kinds of cookies and similar technologies CloseAI uses in
-            connection with our Services (as defined in our{" "}
-            <Link href="/policy/privacy" className="text-foreground hover:opacity-90 transition-all">
-              privacy policy
-            </Link>
-            ), and how you can manage them. This Cookie Policy does not address how we process your
-            personal information outside of our usage of cookies. To learn more about how we process your
-            personal information, please read our{" "}
-            <Link href="/policy/privacy" className="text-foreground hover:opacity-90 transition-all">
-              privacy policy
-            </Link>
-            .
+            CloseAI uses cookies and browser storage to keep you signed in, remember your
+            choices and carry information between pages. Our{" "}
+            <Link className="text-foreground hover:opacity-90 transition-all" href="/policy/privacy">privacy policy</Link> explains how we handle your
+            account, conversations and uploads.
+          </p>
+          {/* <button
+            type="button"
+            onClick={openCookiePreferences}
+            className="rounded-full bg-foreground px-4 h-10 text-base font-medium text-background hover:opacity-90 active:opacity-60 transition-colors"
+          >
+            Manage Cookies
+          </button> */}
+        </div>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">Your cookie choices</h2>
+          <p>
+            Choose <strong>reject non-essential</strong> on the banner to turn off all four
+            optional categories. To choose individually, open <strong>manage cookies</strong>,
+            adjust the switches and select <strong>save preferences</strong>. You can change
+            these choices at any time in this browser.
+          </p>
+          <ul className="list-disc space-y-2 pl-6">
+            <li><strong>Functional cookies:</strong> Remember how you arranged the chat interface.</li>
+            <li><strong>Analytics:</strong> Records whether you allow measurement of site usage.</li>
+            <li><strong>Marketing:</strong> Records whether you allow measurement of campaign results.</li>
+            <li><strong>Personalized:</strong> Records whether you allow marketing tailored to you.</li>
+          </ul>
+          <p>
+            Turning off functional cookies removes the sidebar and title-width cookies.
+            The banner leaves sign-in and chat cookies in place. It also leaves preferences
+            you set directly in the app, such as your theme and custom instructions, in browser storage.
           </p>
         </section>
 
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Types of cookies
-          </h2>
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">Cookies on CloseAI</h2>
           <p>
-            Cookies are small text files that may be placed on your device when you interact with online
-            services. They can help websites remember details about your visit, such as your preferred
-            language or when you logged in, which can enhance your experience on subsequent visits.
-            Cookies can also be used for other purposes, such as troubleshooting errors, better
-            understanding service usage, and supporting marketing efforts. Cookies set directly by us are
-            called first-party cookies. We also use third-party cookies, which originate from a domain
-            different from the one you are currently visiting. Similar technologies, such as pixels, web
-            beacons, sharing of device IDs and other identifiers via APIs or local storage, can also be
-            used for these purposes. For simplicity, we also refer to these technologies as “cookies” in
-            this Cookie Policy.
+            A cookie is a small record that your browser sends with matching requests.
+            These are the main cookies CloseAI may set, depending on the features you use.
+            An asterisk stands for a variable part of the name. Updating a cookie can restart
+            its lifetime, and signing out or clearing site data can remove it earlier.
+          </p>
+          <dl className="divide-y divide-border border-y border-border text-base">
+            {cookies.map(({ name, duration, purpose }) => (
+              <div key={name} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,1fr)_1.6fr_8rem] sm:gap-6">
+                <dt className="font-medium text-foreground [overflow-wrap:anywhere]">{name}</dt>
+                <dd>{purpose}</dd>
+                <dd className="text-sm sm:text-base"><span className="sr-only">Duration </span>{duration}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            The temporary chat cookie contains identifiers. Clearing it may make conversations
+            visible again. To remove a saved conversation, delete it from your chat history.
           </p>
         </section>
 
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Necessary cookies
-          </h2>
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">Local and session storage</h2>
           <p>
-            These cookies are required to operate our Services. For example, they allow us to
-            authenticate users or enable specific features within the Services, including for security
-            purposes.
+            Local storage keeps information in this browser until the app or browser removes it
+            or you clear site data. CloseAI reads these entries when you use the related feature.
           </p>
-          <CookieTable rows={necessaryCookies} />
-          <p className="mt-4 text-base sm:text-base">
-            Please note that the specific cookies and similar technologies we use may vary depending on
-            your region, the Services you use, and your privacy choices.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Functional cookies
-          </h2>
-          <p>
-            These cookies remember layout preferences, such as whether your sidebar is open, so the
-            Services look the way you left them.
-          </p>
-          <CookieTable rows={functionalCookies} />
-        </section>
-
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Analytics cookies
-          </h2>
-          <p>
-            These cookies help us understand how our Services perform and are used, such as the number of
-            users, and how they interact with our Services.
-          </p>
-          <CookieTable rows={analyticsCookies} />
-        </section>
-
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Marketing performance cookies
-          </h2>
-          <p>
-            These cookies help us support and understand the efficacy of our marketing efforts, such as
-            measuring the performance of marketing campaigns to enhance the Services’ visibility. You can
-            choose separately whether to allow campaign measurement and personalized marketing.
-          </p>
-          <CookieTable rows={marketingCookies} />
-        </section>
-
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Managing cookies
-          </h2>
-          <p className="mb-3 sm:mb-4">
-            Depending on applicable law, you may be able to choose which cookies are used when using our
-            Services. You can access your cookie settings on this site anytime. Your web browser may also
-            allow you to manage your cookie preferences, including to delete and disable cookies. You can
-            take a look at the help section of your web browser or follow the links below to understand
-            your options.
-          </p>
-          <ul className="space-y-2 text-base sm:text-base mb-3 sm:mb-4">
+          <ul className="list-disc space-y-2 pl-6">
             <li>
-              <a
-                href="https://support.google.com/chrome/answer/95647"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:opacity-90 transition-all"
-              >
-                Chrome
-              </a>
+              <strong>Cookie choices:</strong> We save that you made a choice in <code>closeai-cookie-choice</code>{" "}
+              and store your selections in <code>data-pref-functional-cookies</code>,{" "}
+              <code>data-pref-analytics</code>, <code>data-pref-marketing-measurement</code> and{" "}
+              <code>data-pref-personalized-marketing</code>. These entries record your choices,
+              including refusals.
             </li>
             <li>
-              <a
-                href="https://support.microsoft.com/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:opacity-90 transition-all"
-              >
-                Edge
-              </a>
+              <strong>Settings:</strong> Local storage can hold appearance, language, dictation,
+              notification and personalization settings, including custom instructions. The
+              separate model improvement and ad personalization switches use{" "}
+              <code>data-pref-improve-model</code> and <code>data-pref-personalize-ads</code>.
             </li>
             <li>
-              <a
-                href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:opacity-90 transition-all"
-              >
-                Safari
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://support.mozilla.org/kb/clear-cookies-and-site-data-firefox"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:opacity-90 transition-all"
-              >
-                Firefox
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://help.opera.com/latest/web-preferences/#cookies"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-foreground hover:opacity-90 transition-all"
-              >
-                Opera
-              </a>
+              <strong>Shared chats:</strong> The browser may also store a shared chat’s title
+              and its width in <code>shared_title_*</code> entries, even when layout cookies are off.
             </li>
           </ul>
-          <p className="mb-3 sm:mb-4">
-            Please note that changes you make to your cookie settings may affect the availability or
-            functionality of the Services. Cookies listed as “Necessary” are required for the Services to
-            function and cannot be disabled.
-          </p>
-          <p className="mb-6">
-            Cookie settings are device and browser specific, so you will need to set cookie preferences
-            for each device’s browser,{" "}
-            <button
-              type="button"
-              onClick={openCookiePreferences}
-              className="text-foreground hover:opacity-90 transition-all"
-              >
-              manage cookies
-            </button>
-            .
+          <p>
+            Session storage can carry a pending prompt, selected model and attachment details
+            into a new chat. The chat page removes these entries as it reads them. Any remaining
+            entries normally expire when you close the tab.
           </p>
         </section>
 
-        <section>
-          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-3 sm:mb-4">
-            Additional information
-          </h2>
-          <p className="mb-3 sm:mb-4">
-            For additional information about cookies, including how to see what cookies have been set on
-            your device and how to manage and delete them, please visit{" "}
-            <a
-              href="https://www.allaboutcookies.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:opacity-90 transition-all"
-            >
-              www.allaboutcookies.org
-            </a>{" "}
-            and{" "}
-            <a
-              href="https://www.youronlinechoices.eu"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:opacity-90 transition-all"
-            >
-              www.youronlinechoices.eu
-            </a>
-            .
-          </p>
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">Payments</h2>
           <p>
-            You can send any questions regarding cookies through our{" "}
-            <Link href="/company/contact" className="text-foreground hover:opacity-90 transition-all">
-              contact us
-            </Link>
-            .
+            When you open Stripe checkout or the billing portal, Stripe may use cookies such as{" "}
+            <code>__stripe_mid</code> and <code>__stripe_sid</code> to detect fraud.
+            Stripe manages those cookies. See stripe’s{" "}
+            <a className="text-foreground hover:opacity-90 transition-all" href="https://stripe.com/legal/cookies-policy">cookie policy</a>{" "}
+            for current names, purposes and lifetimes.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">Browser controls</h2>
+          <p>
+            Your choices apply to this browser on this device. Clearing site data may sign you
+            out, reset your preferences and bring back the banner. It does not delete your
+            account or files stored on our servers. For instructions, select your browser.
+          </p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-base">
+            {browserHelp.map(([name, href]) => (
+              <li key={name}>
+                <a className="text-foreground hover:opacity-90 transition-all" href={href} target="_blank" rel="noopener noreferrer">{name}</a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            For any queries about browser storage or your choices,{" "}
+            <Link className="text-foreground hover:opacity-90 transition-all" href="/company/contact">contact us</Link>.
           </p>
         </section>
       </div>
-    </div>
+    </article>
   );
 }

@@ -101,8 +101,6 @@ export function ShareProfileModal({
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
-  const clipStyle = getAvatarClipStyle(avatarShape);
-
   return (
     <BottomSheet
       open={open}
@@ -142,7 +140,7 @@ export function ShareProfileModal({
             <div className="relative z-20 flex flex-col items-center justify-center text-center">
               {/* Avatar with selected shape */}
               <div
-                style={clipStyle}
+                style={getAvatarClipStyle(avatarShape)}
                 className="w-28 h-28 sm:w-32 sm:h-32 overflow-hidden border border-border/80 dark:border-none  bg-secondary flex items-center justify-center shrink-0 select-none"
               >
                 {avatarUrl ? (
