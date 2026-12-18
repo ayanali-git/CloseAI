@@ -779,6 +779,28 @@ html:not(.dark) .token.important {
   text-rendering: auto;
 }
 
+@media (max-width: 1279.98px) {
+  /* Anchor the mobile menu backdrop to the full marketing page. */
+  [data-marketing-guest] {
+    position: relative;
+  }
+
+  /* iOS Safari can retain a solid toolbar tint after a fixed drawer closes.
+     Keep a transparent layer at the sampling edge without adding page height. */
+  @supports (-webkit-touch-callout: none) {
+    [data-marketing-guest]::after {
+      content: "";
+      position: sticky;
+      bottom: -2px;
+      z-index: 51;
+      flex: 0 0 6px;
+      margin-top: -6px;
+      pointer-events: none;
+      background: transparent;
+    }
+  }
+}
+
 .footer-group:has(li a:hover) li a:not(:hover) {
   color: hsl(var(--muted-foreground)) !important;
 }

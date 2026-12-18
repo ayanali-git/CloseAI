@@ -713,7 +713,7 @@ function SearchMegaMenuPanel({
       role="dialog"
       aria-modal="true"
       aria-label="Search CloseAI"
-      className="relative flex flex-col w-full overflow-hidden min-h-[calc(75dvh-var(--panel-top))] max-h-[calc(100dvh-var(--panel-top))]"
+      className="relative flex flex-col w-full overflow-hidden h-[calc(100dvh-var(--panel-top))] xl:h-auto xl:min-h-[calc(75dvh-var(--panel-top))] xl:max-h-[calc(100dvh-var(--panel-top))]"
     >
       <div
         ref={scrollRef}
@@ -740,7 +740,7 @@ function SearchMegaMenuPanel({
       >
         <div
           ref={contentRef}
-          className="relative w-full min-w-0 overflow-x-clip max-w-[1500px] mx-auto px-6 sm:px-8 flex flex-col"
+          className="relative w-full min-w-0 overflow-x-clip max-w-[1500px] mx-auto px-6 sm:px-8 max-xl:pb-[env(safe-area-inset-bottom)] flex flex-col"
         >
           <div
             className={cn(
@@ -948,7 +948,7 @@ function SearchMegaMenuPanel({
       {hasSubmittedSearch &&
         searchResults.length > 0 &&
         showSearchScrollTop && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-5 sm:bottom-6 z-30 select-none">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-30 select-none">
             <div className="mx-auto flex max-w-[1500px] justify-end px-6 sm:px-8">
               <button
                 type="button"
@@ -1014,7 +1014,7 @@ function MobileNavSlide({
           : "absolute inset-0 z-0 pointer-events-none"
       )}
     >
-      <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 grow shrink-0 flex flex-col">
+      <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 pb-[env(safe-area-inset-bottom)] grow shrink-0 flex flex-col">
         {children}
       </div>
     </motion.div>
@@ -1316,16 +1316,17 @@ export function MarketingHeader() {
     const prevBodyPaddingRight = document.body.style.paddingRight;
 
     document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+    // Keep the iOS toolbar guard sticky to the viewport, not a second scroll container.
+    if (!CSS.supports("-webkit-touch-callout", "none")) {
+      document.body.style.overflow = "hidden";
+    }
     if (sbWidth > 0) {
       document.body.style.paddingRight = `${sbWidth}px`;
     }
 
     return () => {
-      document.documentElement.style.overflow =
-        prevHtmlOverflow === "hidden" ? "" : prevHtmlOverflow;
-      document.body.style.overflow =
-        prevBodyOverflow === "hidden" ? "" : prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
       document.body.style.paddingRight = prevBodyPaddingRight;
     };
   }, [isLocked, scrollbarWidth]);
@@ -1399,23 +1400,20 @@ export function MarketingHeader() {
 
   return (
     <>
-      {/* Backdrop overlay when mega menu or search overlay is active */}
+      {/* On mobile, cover the document behind Safari’s floating toolbar too. */}
       <motion.div
         initial={false}
-        animate={{ opacity: activeMenu || isSearchOpen ? 1 : 0 }}
+        animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "fixed inset-y-0 left-0 top-12 sm:top-16 z-40 bg-background/80",
-          activeMenu || isSearchOpen
+          "absolute inset-0 z-40 bg-background xl:fixed xl:top-16 xl:bg-background/80",
+          !isLocked && "hidden",
+          drawerOpen
             ? "overscroll-none touch-none"
             : "pointer-events-none"
         )}
         style={{
           right: isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
-          width:
-            isLocked && scrollbarWidth > 0
-              ? `calc(100% - ${scrollbarWidth}px)`
-              : "100%",
         }}
         onClick={() => {
           setActiveMenu(null);

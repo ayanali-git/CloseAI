@@ -243,7 +243,7 @@ export default function CookiesPage() {
             take a look at the help section of your web browser or follow the links below to understand
             your options.
           </p>
-          <ul className="list-disc pl-6 space-y-2 text-base sm:text-base mb-3 sm:mb-4">
+          <ul className="space-y-2 text-base sm:text-base mb-3 sm:mb-4">
             <li>
               <a
                 href="https://support.google.com/chrome/answer/95647"
