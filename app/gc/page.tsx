@@ -326,11 +326,11 @@ function GuestChatContent() {
           </div>
 
           {/* Center Brand Text — properly centered on small screens */}
-          {/* <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
+          <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
             <span className="bg-background rounded-full h-10 px-4 flex items-center justify-center font-medium text-xl tracking-tight text-foreground select-none">
               <span className="leading-none -translate-y-px supports-[text-box:trim-both_cap_alphabetic]:translate-y-0 [text-box:trim-both_cap_alphabetic]">CloseAI</span>
             </span>
-          </div> */}
+          </div>
 
           {/* Right area */}
           <div className="flex items-center pointer-events-auto pr-3 sm:pr-0">
@@ -346,7 +346,7 @@ function GuestChatContent() {
               <button
                 type="button"
                 onClick={() => handleOpenLogin()}
-                className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-semibold transition-all cursor-pointer flex items-center justify-center text-center leading-none shrink-0 select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                className="max-xl:hidden h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-semibold transition-all cursor-pointer flex items-center justify-center text-center leading-none shrink-0 select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
               >
                 Sign up for free
               </button>

@@ -595,7 +595,7 @@ function HeaderDrawerBody({
             <div
               className={cn(
                 "border-b",
-                scrolled ? "border-border/80" : "border-transparent"
+                scrolled ? "border-border/80" : isSearch ? "border-border/80 xl:border-transparent" : "border-transparent"
               )}
             />
           </div>
@@ -1265,14 +1265,15 @@ export function MarketingHeader() {
     isSearchOpen ||
     mobileNavOpen ||
     (activeMenu !== null && activeMenu !== "login");
-  const [drawerMounted, setDrawerMounted] = useState(false);
-  const isLocked = drawerOpen || drawerMounted;
+  const [mountedDrawer, setMountedDrawer] = useState<"search" | "menu" | null>(null);
+  const isLocked = drawerOpen || mountedDrawer !== null;
+  const searchBackdrop = drawerOpen ? isSearchOpen : mountedDrawer === "search";
   const showHeaderBorder = scrolled;
 
   // Preserve scrollbar compensation until the last frame of the slide out.
   useIsomorphicLayoutEffect(() => {
-    if (drawerOpen) setDrawerMounted(true);
-  }, [drawerOpen]);
+    if (drawerOpen) setMountedDrawer(isSearchOpen ? "search" : "menu");
+  }, [drawerOpen, isSearchOpen]);
 
   // Local matches are synchronous. Show their skeleton during the input transition.
   useEffect(() => {
@@ -1513,7 +1514,8 @@ export function MarketingHeader() {
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "absolute inset-0 z-40 bg-background xl:fixed xl:top-16 xl:bg-background/80",
+          "absolute inset-0 z-40 overflow-clip xl:fixed xl:top-16 xl:bg-background/80",
+          searchBackdrop ? "bg-background/80" : "bg-background",
           !isLocked && "hidden",
           drawerOpen ? "overscroll-none touch-none" : "pointer-events-none"
         )}
@@ -1525,7 +1527,9 @@ export function MarketingHeader() {
           setMobileNavOpen(false);
           if (isSearchOpen) closeSearch();
         }}
-      />
+      >
+        {searchBackdrop && <div aria-hidden="true" className="search-toolbar-underlay hidden" />}
+      </motion.div>
 
       <header
         ref={headerRef}
@@ -1945,7 +1949,7 @@ export function MarketingHeader() {
             if (activeMenu && timeoutRef.current)
               clearTimeout(timeoutRef.current);
           }}
-          onExitComplete={() => setDrawerMounted(false)}
+          onExitComplete={() => setMountedDrawer(null)}
         >
           {/* ---------------------------------------------------------------- */}
           {/* MEGA SEARCH OVERLAY (Consistent with Mega Menu & Privacy Modal) */}

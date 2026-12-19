@@ -797,18 +797,26 @@ html:not(.dark) .token.important {
       pointer-events: none;
     }
 
+    .search-toolbar-underlay,
     .cookie-drawer-underlay > div {
+      display: block;
+      pointer-events: none;
       position: sticky;
       top: calc(100dvh - 1px);
       height: 1px;
     }
 
+    .search-toolbar-underlay::after,
     .cookie-drawer-underlay > div::after {
       content: "";
       position: absolute;
       inset: 0 0 auto;
       height: 100lvh;
       background: hsl(var(--card));
+    }
+
+    .search-toolbar-underlay::after {
+      background: hsl(var(--background));
     }
 
     /* Clear Safari's toolbar tint when the drawer closes. */
