@@ -105,6 +105,9 @@ function CookieDrawer() {
 
   return (
     <>
+      <div aria-hidden="true" className="cookie-drawer-underlay hidden">
+        <div />
+      </div>
       <Drawer
         direction="bottom"
         open={open}
@@ -125,7 +128,7 @@ function CookieDrawer() {
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 overflow-hidden rounded-none border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            "z-40 mt-0 overflow-hidden rounded-t-sm border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
             isGuest ? "dark:border-white/10 dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
           )}
         >

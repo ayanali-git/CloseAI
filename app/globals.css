@@ -785,21 +785,33 @@ html:not(.dark) .token.important {
     position: relative;
   }
 
-  /* iOS Safari can retain a solid toolbar tint after a fixed drawer closes.
-     Keep a transparent layer at the sampling edge without adding page height. */
   @supports (-webkit-touch-callout: none) {
-    /* Point the shadow below the viewport so the cookie drawer keeps its blur. */
-    body:has([data-cookie-drawer]) [data-marketing-guest]::before {
-      content: "";
-      position: sticky;
-      top: 0;
+    /* Paint under Safari's toolbar in the document, outside the fixed portal.
+       Keep the layer until Vaul finishes sliding the drawer out. */
+    body:has([data-cookie-drawer]) .cookie-drawer-underlay {
+      display: block;
+      position: absolute;
+      inset: 0;
+      overflow: clip;
       z-index: 39;
-      flex: 0 0 100dvh;
-      margin-bottom: -100dvh;
       pointer-events: none;
-      box-shadow: 0 100dvh hsl(var(--card));
     }
 
+    .cookie-drawer-underlay > div {
+      position: sticky;
+      top: calc(100dvh - 1px);
+      height: 1px;
+    }
+
+    .cookie-drawer-underlay > div::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 100lvh;
+      background: hsl(var(--card));
+    }
+
+    /* Clear Safari's toolbar tint when the drawer closes. */
     [data-marketing-guest]::after {
       content: "";
       position: sticky;
