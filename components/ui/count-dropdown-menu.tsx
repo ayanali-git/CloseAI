@@ -154,7 +154,7 @@ export function CountDropdownMenu({
         type="button"
         onClick={handleToggle}
         className={cn(
-          "group w-full h-10 rounded-full bg-background border border-border/80 dark:border-none px-4",
+          "group w-full h-10 rounded-full bg-background border border-border/80 dark:border-transparent pl-[1.375rem] pr-4",
           "flex items-center gap-3 text-left cursor-pointer select-none",
           "transition-all outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white",
           isGuest
@@ -171,7 +171,7 @@ export function CountDropdownMenu({
           src={`https://flagcdn.com/w40/${selectedCountry.code.toLowerCase()}.png`}
           srcSet={`https://flagcdn.com/w80/${selectedCountry.code.toLowerCase()}.png 2x`}
           alt=""
-          className="w-5 h-3.5 object-cover rounded-[2px] shrink-0"
+          className="w-6 h-4 object-cover rounded-[1px] shrink-0"
           draggable={false}
         />
         <span className="flex-1 text-base text-foreground font-normal truncate">
@@ -200,7 +200,7 @@ export function CountDropdownMenu({
             {/* Dropdown Box matching lang-dropdown-menu type with inner scrollbar and consistent height */}
             <div
               className={cn(
-                "fixed z-[105] flex flex-col rounded-3xl overflow-hidden",
+                "fixed z-[105] flex flex-col rounded-[25px] sm:rounded-3xl overflow-hidden",
                 isGuest
                   ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10"
                   : "bg-white dark:bg-[#101010] border border-border/80"
@@ -320,7 +320,7 @@ export function CountDropdownMenu({
                             src={`https://flagcdn.com/w40/${country.code.toLowerCase()}.png`}
                             srcSet={`https://flagcdn.com/w80/${country.code.toLowerCase()}.png 2x`}
                             alt=""
-                            className="w-5 h-3.5 object-cover rounded-[2px] shrink-0"
+                            className="w-6 h-4 object-cover rounded-[1px] shrink-0"
                             loading="lazy"
                             draggable={false}
                           />

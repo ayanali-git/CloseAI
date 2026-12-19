@@ -909,7 +909,7 @@ export function Sidebar({
             }}
             className="h-10 px-4 rounded-full hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 bg-white dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
-            Sign up for free
+            Log in
           </button>
 
           <button
@@ -924,7 +924,7 @@ export function Sidebar({
             }}
             className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
-            Log in
+            Sign up for free
           </button>
         </div>
       </div>
@@ -2148,7 +2148,7 @@ export function Sidebar({
                           }}
                           className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
                         >
-                          Sign up for free
+                          Log in
                         </button>
 
                         <button
@@ -2159,7 +2159,7 @@ export function Sidebar({
                           }}
                           className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none"
                         >
-                          Log in
+                          Sign up for free
                         </button>
                       </div>
                     </div>

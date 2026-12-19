@@ -1638,7 +1638,7 @@ export function MessageList({
                                         )}
                                         aria-label="Send change request"
                                       >
-                                        <ArrowUp className="w-3.5 h-3.5 stroke-[2]" />
+                                        <ArrowUp className="w-2.5 h-2.5 stroke-[1.5]" />
                                       </button>
                                     </div>
                                   </div>
@@ -1796,7 +1796,7 @@ export function MessageList({
                                                 )}
                                                 aria-label="Send change request"
                                               >
-                                                <ArrowUp className="w-3.5 h-3.5 stroke-[2]" />
+                                                <ArrowUp className="w-2.5 h-2.5 stroke-[1.5]" />
                                               </button>
                                             </div>
                                           </div>

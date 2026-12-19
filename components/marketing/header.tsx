@@ -2,9 +2,16 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowUp, ArrowLeft, X, ChevronLeft } from "lucide-react";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useIsPresent,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "framer-motion";
 import { EASE_DRAWER } from "@/lib/ease";
 import { CloseAIIcon } from "@/components/brand/logo";
 import {
@@ -16,10 +23,15 @@ import {
 } from "@/components/ui/animated";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LogoutModal } from "@/components/modals/log-out-modal";
 import { cn } from "@/lib/utils";
 import { openSettings } from "@/lib/settings-hash";
-import { posts, coverUrl, displayDate } from "@/app/(footer)/company/blogs/posts";
+import {
+  posts,
+  coverUrl,
+  displayDate,
+} from "@/app/(footer)/company/blogs/posts";
 import { ta } from "zod/v4/locales";
 
 type MegaMenuCategory =
@@ -98,14 +110,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     url: "/research/overview",
     date: "Oct 2026",
     image: "/assets/images/sol-and-luna.png",
-    keywords: [
-      "6.2",
-      "GPT-6.2",
-      "sol",
-      "reasoning",
-      "multimodal",
-      "inference",
-    ],
+    keywords: ["6.2", "GPT-6.2", "sol", "reasoning", "multimodal", "inference"],
   },
   {
     id: "res-61",
@@ -134,14 +139,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     url: "/research/overview",
     date: "Oct 2026",
     image: "/assets/images/gpt-6.png",
-    keywords: [
-      "6",
-      "GPT-6",
-      "astra",
-      "reasoning",
-      "multimodal",
-      "inference",
-    ],
+    keywords: ["6", "GPT-6", "astra", "reasoning", "multimodal", "inference"],
   },
   {
     id: "res-lifeval",
@@ -189,12 +187,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Interactive AI assistant for conversation, coding, analysis, content creation, and creative problem solving.",
     url: "/c",
-    keywords: [
-      "closeai",
-      "chat",
-      "conversation",
-      "assistant",
-    ],
+    keywords: ["closeai", "chat", "conversation", "assistant"],
   },
   {
     id: "prod-codex",
@@ -242,14 +235,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     url: "/product/features",
     date: "Nov 4, 2026",
     image: "/assets/images/images-2.6.png",
-    keywords: [
-      "images",
-      "vision",
-      "generation",
-      "closeai",
-      "chat",
-      "product",
-    ],
+    keywords: ["images", "vision", "generation", "closeai", "chat", "product"],
   },
   {
     id: "prod-pricing",
@@ -352,7 +338,15 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Get native Apps for macOS, Windows, iOS, and Android for instant offline access.",
     url: "/product/docs",
     date: "Jun 2026",
-    keywords: ["download", "app", "mobile", "ios", "android", "closeai", "chat"],
+    keywords: [
+      "download",
+      "app",
+      "mobile",
+      "ios",
+      "android",
+      "closeai",
+      "chat",
+    ],
   },
   {
     id: "comp-about",
@@ -361,15 +355,32 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Our mission is to build safe, beneficial artificial general intelligence that elevates human potential.",
     url: "/company/about",
-    keywords: ["about", "company", "mission", "values", "team", "story", "safety"],
+    keywords: [
+      "about",
+      "company",
+      "mission",
+      "values",
+      "team",
+      "story",
+      "safety",
+    ],
   },
   {
     id: "comp-brand",
     category: "Company",
     title: "Brand Kit & Identity",
-    description: "Official CloseAI brand kit with high-resolution logos, favicons, and vector downloads.",
+    description:
+      "Official CloseAI brand kit with high-resolution logos, favicons, and vector downloads.",
     url: "/company/brand",
-    keywords: ["brand", "logos", "assets", "identities", "download", "svgs", "pngs"],
+    keywords: [
+      "brand",
+      "logos",
+      "assets",
+      "identities",
+      "download",
+      "svgs",
+      "pngs",
+    ],
   },
   {
     id: "comp-careers",
@@ -378,7 +389,15 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     description:
       "Join our team of researchers, engineers, and designers building the future of artificial intelligence.",
     url: "/company/careers",
-    keywords: ["careers", "jobs", "hiring", "positions", "join", "team", "research"],
+    keywords: [
+      "careers",
+      "jobs",
+      "hiring",
+      "positions",
+      "join",
+      "team",
+      "research",
+    ],
   },
   {
     id: "comp-contact",
@@ -430,7 +449,15 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
       "Learn how we handle user data, privacy protections, security practices, and data retention policies.",
     url: "/policy/privacy",
     date: "Dec 18, 2026",
-    keywords: ["privacy", "policy", "data", "gdpr", "legal", "retention", "safety"],
+    keywords: [
+      "privacy",
+      "policy",
+      "data",
+      "gdpr",
+      "legal",
+      "retention",
+      "safety",
+    ],
   },
   {
     id: "supp-terms",
@@ -478,6 +505,7 @@ const drawerTransition = { duration: 0.5, ease: EASE_DRAWER };
 
 function HeaderDrawerBody({
   panelKey,
+  bodyClassName,
   showDivider,
   scrolled,
   isSearch,
@@ -485,6 +513,7 @@ function HeaderDrawerBody({
   children,
 }: {
   panelKey: string;
+  bodyClassName?: string;
   showDivider: boolean;
   scrolled: boolean;
   isSearch: boolean;
@@ -505,7 +534,7 @@ function HeaderDrawerBody({
 
     const update = () => {
       if (!isPresent) return;
-      const nextHeight = Math.round(el.getBoundingClientRect().height);
+      const nextHeight = el.getBoundingClientRect().height;
       const outerTop = outerRef.current?.getBoundingClientRect().top ?? 0;
       const maxDrawerHeight = window.innerHeight - outerTop;
       setIsFullHeight(isSearch && nextHeight >= maxDrawerHeight - 2);
@@ -525,16 +554,23 @@ function HeaderDrawerBody({
   }, [panelKey, isPresent, isSearch]);
 
   const transition = reduceMotion ? { duration: 0 } : drawerTransition;
+  const isLogin = panelKey === "login";
+  const collapsedHeight = isLogin ? 0 : 2;
+  const animatedHeight = useMotionValue(collapsedHeight);
+  // The last 8px of the compact menu are padding. Hide its ring before
+  // the easing curve leaves a hairline on screen after the text is gone.
+  const frameOpacity = useTransform(animatedHeight, [8, 24], [0, 1]);
 
   return (
     <motion.div
       ref={outerRef}
-      initial={{ height: 2 }}
-      animate={{ height: height ?? 2 }}
-      exit={{ height: 2 }}
+      initial={{ height: collapsedHeight }}
+      animate={{ height: height ?? collapsedHeight }}
+      exit={{ height: collapsedHeight }}
+      style={isLogin ? { height: animatedHeight, opacity: frameOpacity } : undefined}
       transition={transition}
       onMouseEnter={onMouseEnter}
-      className="relative overflow-hidden bg-background"
+      className={cn("relative overflow-hidden bg-background", bodyClassName)}
     >
       {/* Keep inner content sliding like a drawer on open/close without moving
           the bottom divider inside a subpixel GPU translateY layer, and keep
@@ -553,10 +589,7 @@ function HeaderDrawerBody({
       {showDivider && !isFullHeight && (
         <div
           aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-background",
-            isSearch ? "block" : "hidden xl:block"
-          )}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-background"
         >
           <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
             <div
@@ -575,6 +608,8 @@ function HeaderDrawerBody({
 function HeaderDrawer({
   open,
   panelKey,
+  className,
+  bodyClassName,
   showDivider,
   scrolled,
   isSearch,
@@ -584,11 +619,13 @@ function HeaderDrawer({
 }: {
   open: boolean;
   panelKey: string;
+  className?: string;
+  bodyClassName?: string;
   showDivider: boolean;
   scrolled: boolean;
   isSearch: boolean;
   onMouseEnter?: () => void;
-  onExitComplete: () => void;
+  onExitComplete?: () => void;
   children: React.ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
@@ -599,13 +636,17 @@ function HeaderDrawer({
   return (
     <div
       ref={container}
-      className="absolute inset-x-0 top-[calc(var(--panel-top)-2px)] z-50 overflow-clip"
+      className={
+        className ??
+        "absolute inset-x-0 top-[calc(var(--panel-top)-2px)] z-50 overflow-clip"
+      }
     >
       <AnimatePresence onExitComplete={onExitComplete}>
         {open && (
           <HeaderDrawerBody
             key="header-drawer"
             panelKey={panelKey}
+            bodyClassName={bodyClassName}
             showDivider={showDivider}
             scrolled={scrolled}
             isSearch={isSearch}
@@ -619,30 +660,77 @@ function HeaderDrawer({
   );
 }
 
+// Preserve line breaks and clamping so the list stays in place when revealed.
+function SearchTextSkeleton({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="box-decoration-clone rounded bg-foreground/10">
+      <span className="invisible">{children}</span>
+    </span>
+  );
+}
+
+function SearchActionsSkeleton() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Skeleton className="h-10 w-24 rounded-full bg-foreground/10 animate-none" />
+      <Skeleton className="h-10 w-32 rounded-full bg-foreground/10 animate-none" />
+    </div>
+  );
+}
+
+function SearchResultSkeleton({ item }: { item: SiteSearchItem }) {
+  return (
+    <div className="flex items-start justify-between gap-5 sm:gap-8">
+      <div className="flex-1 min-w-0 space-y-1.5">
+        <div className="flex items-center gap-2.5 text-xs sm:text-[13px]">
+          <span className="font-medium">
+            <SearchTextSkeleton>{item.category}</SearchTextSkeleton>
+          </span>
+          {item.date && <SearchTextSkeleton>{item.date}</SearchTextSkeleton>}
+        </div>
+        <div className="text-base sm:text-xl font-medium leading-snug break-words">
+          <SearchTextSkeleton>{item.title}</SearchTextSkeleton>
+        </div>
+        <div className="text-sm leading-relaxed line-clamp-2 text-transparent">
+          <SearchTextSkeleton>{item.description}</SearchTextSkeleton>
+        </div>
+      </div>
+      {item.image && (
+        <Skeleton className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-foreground/10 animate-none" />
+      )}
+    </div>
+  );
+}
+
 function SearchMegaMenuPanel({
+  rows,
   isSearchOpen,
   searchQuery,
   setSearchQuery,
   submittedQuery,
+  isLoading,
   searchResults,
   onRunSearch,
   onCloseSearch,
   user,
   searchInputRef,
 }: {
+  rows: number;
   isSearchOpen: boolean;
   searchQuery: string;
   setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
   submittedQuery: string;
+  isLoading: boolean;
   searchResults: SiteSearchItem[];
   onRunSearch: (rawQuery: string) => void;
   onCloseSearch: () => void;
   user: ReturnType<typeof useAuth>["user"];
-  searchInputRef: React.RefObject<HTMLInputElement>;
+  searchInputRef: React.RefObject<HTMLTextAreaElement>;
 }) {
   const shouldReduceMotion = useReducedMotion();
   const hasSubmittedSearch = submittedQuery.trim().length > 0;
   const isCompactSearch = hasSubmittedSearch && !searchQuery;
+  const EmptyStateText = isLoading ? SearchTextSkeleton : React.Fragment;
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -686,7 +774,7 @@ function SearchMegaMenuPanel({
       observer.disconnect();
       scrollEl.removeEventListener("scroll", check);
     };
-  }, [isSearchOpen, submittedQuery, searchQuery, searchResults.length]);
+  }, [isSearchOpen, submittedQuery, searchQuery, searchResults.length, isLoading]);
 
   const triggerSearch = (rawQuery: string) => {
     if (!rawQuery.trim()) return;
@@ -705,7 +793,7 @@ function SearchMegaMenuPanel({
       role="dialog"
       aria-modal="true"
       aria-label="Search CloseAI"
-      className="relative flex flex-col w-full overflow-hidden h-[calc(100dvh-var(--panel-top))] xl:h-auto xl:min-h-[calc(75dvh-var(--panel-top))] xl:max-h-[calc(100dvh-var(--panel-top))]"
+      className="relative flex flex-col w-full overflow-hidden min-h-[calc(75dvh-var(--panel-top))] max-h-[calc(100dvh-var(--panel-top))]"
     >
       <div
         ref={scrollRef}
@@ -738,7 +826,9 @@ function SearchMegaMenuPanel({
           <div
             className={cn(
               "w-full flex flex-col items-center transition-[padding] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
-              hasSubmittedSearch ? "pt-5 sm:pt-6 pb-8 sm:pb-10" : "pt-10 sm:pt-16"
+              hasSubmittedSearch
+                ? "pt-5 sm:pt-6 pb-8 sm:pb-10"
+                : "pt-10 sm:pt-16"
             )}
           >
             <form
@@ -765,38 +855,53 @@ function SearchMegaMenuPanel({
                 }}
                 className={cn(
                   "absolute left-4 top-1/2 flex -translate-y-1/2 items-center text-foreground hover:opacity-90 disabled:pointer-events-none disabled:text-muted-foreground group-focus-within:disabled:text-foreground",
-                  isCompactSearch && !searchQuery && "invisible group-focus-within:visible"
+                  isCompactSearch &&
+                    !searchQuery &&
+                    "invisible group-focus-within:visible"
                 )}
               >
                 <AnimatedSearchClose isOpen={Boolean(searchQuery)} size={20} />
               </button>
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search CloseAI"
-                aria-label="Search CloseAI"
+              {/* Let short queries center inside the space reserved for all rows. */}
+              <label
+                style={{ height: `${rows}lh` }}
                 className={cn(
-                  "block w-full bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
-                  hasSubmittedSearch ? "h-10" : "py-2.5",
-                  isCompactSearch
-                    ? "px-4 text-center focus:pl-10 focus:text-left"
-                    : "pl-10",
-                  searchQuery.trim() ? "pr-10" : "pr-2.5"
+                  "flex items-center box-content py-3 rounded-full bg-white border border-border/80 dark:border-none cursor-text",
+                  "text-base leading-relaxed min-[1281px]:leading-[calc(17px*1.625)]",
+                  user ? "dark:bg-[#101010]" : "dark:bg-[#303030]"
                 )}
-              />
+              >
+                <textarea
+                  ref={searchInputRef}
+                  rows={rows}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search CloseAI"
+                  aria-label="Search CloseAI"
+                  className={cn(
+                    "block w-full min-w-0 max-h-full [field-sizing:content] placeholder-shown:h-[1lh] bg-transparent resize-none scrollbar-none outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
+                    isCompactSearch
+                      ? "px-4 text-center focus:pl-10 focus:text-left"
+                      : "pl-10",
+                    searchQuery.trim() ? "pr-12" : "pr-4"
+                  )}
+                />
+              </label>
               {searchQuery.trim().length > 0 && (
                 <button
                   type="submit"
                   onMouseDown={(e) => e.preventDefault()}
-                  className={cn(
-                    "absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10",
-                    hasSubmittedSearch ? "w-8 h-8" : "w-10 h-10"
-                  )}
+                  className=
+                    "absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
                   aria-label="Submit search"
                 >
-                  <ArrowUp className="w-5 h-5 stroke-[2.25]" />
+                  <ArrowUp className="w-5 h-5 stroke-[3]" />
                 </button>
               )}
             </form>
@@ -823,22 +928,44 @@ function SearchMegaMenuPanel({
               </div>
             </div>
           ) : (
-            <div className="flex-1 min-w-0">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start min-w-0">
-                <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
+            <div className="flex-1 min-w-0" aria-busy={isLoading}>
+              <div
+                aria-hidden={isLoading || undefined}
+                className={cn(
+                  "grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-9 lg:gap-8 items-start min-w-0",
+                  isLoading && "motion-safe:animate-pulse"
+                )}
+              >
+                <div
+                  className="hidden lg:block lg:col-span-1"
+                  aria-hidden="true"
+                />
 
                 {/* Main Column: Results list OR No-Results explanation */}
-                <div className="lg:col-span-7 min-w-0 pb-16">
-                  <p className="text-sm sm:text-base text-muted-foreground mb-7 sm:mb-9 break-words">
-                    Results for{" "}
-                    <span className="text-foreground font-normal">
-                      &quot;{submittedQuery}&quot;
-                    </span>
-                  </p>
+                <div className="lg:col-span-7 min-w-0 last:pb-16 lg:pb-16">
+                  {isLoading ? (
+                    <div className="flex items-center h-5 sm:h-6 mb-7 sm:mb-9">
+                      <Skeleton className="w-40 h-3.5 rounded bg-foreground/10 animate-none" />
+                    </div>
+                  ) : (
+                    <p
+                      role="status"
+                      className="text-sm sm:text-base text-muted-foreground mb-7 sm:mb-9 break-words"
+                    >
+                      Results for{" "}
+                      <span className="text-foreground font-normal">
+                        &quot;{submittedQuery}&quot;
+                      </span>
+                    </p>
+                  )}
 
                   {searchResults.length > 0 ? (
                     <div className="flex flex-col space-y-7 sm:space-y-9">
                       {searchResults.map((item) => {
+                        if (isLoading) {
+                          return <SearchResultSkeleton key={item.id} item={item} />;
+                        }
+
                         const targetUrl =
                           item.id === "prod-chat" || item.url === "/c"
                             ? user
@@ -888,47 +1015,69 @@ function SearchMegaMenuPanel({
                       })}
                     </div>
                   ) : (
-                    /* No Results State (Consistent with Screenshot 4) */
                     <div>
                       <div className="max-w-xl space-y-4 text-sm sm:text-[15px] leading-relaxed text-foreground">
                         <p>
-                          It looks like your question goes beyond what we
-                          can assist with here. Advanced search is designed
-                          to help you find information on CloseAI, such as
-                          our products, research, and updates.
+                          <EmptyStateText>
+                            It looks like your question goes beyond what we can
+                            assist with here. Advanced search is designed to help
+                            you find information on CloseAI, such as our products,
+                            research, and updates.
+                          </EmptyStateText>
                         </p>
                         <p>
-                          At this time, it may not cover all topics,
-                          including some CloseAI-related ones we don&apos;t
-                          yet fully support. You can try asking a different
-                          question related to CloseAI-specific content, or
-                          use CloseAI for unique topics or creative
-                          prompts.
+                          <EmptyStateText>
+                            At this time, it may not cover all topics, including
+                            some CloseAI-related ones we don&apos;t yet fully
+                            support. You can try asking a different question
+                            related to CloseAI-specific content, or use CloseAI
+                            for unique topics or creative prompts.
+                          </EmptyStateText>
                         </p>
                       </div>
 
-                      <SearchQuickActions
-                        chatHref={user ? "/c" : "/gc"}
-                        onNavigate={onCloseSearch}
-                        className="pt-6"
-                      />
+                      <div className="pt-6">
+                        {isLoading ? (
+                          <SearchActionsSkeleton />
+                        ) : (
+                          <SearchQuickActions
+                            chatHref={user ? "/c" : "/gc"}
+                            onNavigate={onCloseSearch}
+                          />
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* Right Sidebar (Shown ONLY when results exist, consistent with Screenshots 2 & 3) */}
+                {/* Keep the sidebar slot aligned with the list on wide screens. */}
                 {searchResults.length > 0 && (
                   <>
-                    <div className="hidden lg:block lg:col-span-1" aria-hidden="true" />
-                    <aside className="min-w-0 lg:col-span-3 lg:sticky lg:top-8 space-y-4 pt-8 pb-12 border-t border-border/80 dark:border-white/10 lg:border-none lg:pt-0 lg:pb-16">
-                      <p className="text-sm text-muted-foreground leading-relaxed max-w-[240px]">
-                        Use CloseAI for unique topics or creative prompts.
-                      </p>
-                      <SearchQuickActions
-                        chatHref={user ? "/c" : "/gc"}
-                        onNavigate={onCloseSearch}
-                      />
-                    </aside>
+                    <div
+                      className="hidden lg:block lg:col-span-1"
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0 lg:col-span-3 lg:sticky lg:top-8 pb-12 lg:pb-16">
+                      {isLoading ? (
+                        <div className="space-y-4">
+                          <div className="max-w-[240px] py-1 space-y-2.5">
+                            <Skeleton className="h-3.5 rounded bg-foreground/10 animate-none" />
+                            <Skeleton className="w-2/3 h-3.5 rounded bg-foreground/10 animate-none" />
+                          </div>
+                          <SearchActionsSkeleton />
+                        </div>
+                      ) : (
+                        <aside className="space-y-4">
+                          <p className="text-sm text-muted-foreground leading-relaxed max-w-[240px]">
+                            Use CloseAI for unique topics or creative prompts.
+                          </p>
+                          <SearchQuickActions
+                            chatHref={user ? "/c" : "/gc"}
+                            onNavigate={onCloseSearch}
+                          />
+                        </aside>
+                      )}
+                    </div>
                   </>
                 )}
               </div>
@@ -939,6 +1088,7 @@ function SearchMegaMenuPanel({
 
       {/* Scroll-to-top button */}
       {hasSubmittedSearch &&
+        !isLoading &&
         searchResults.length > 0 &&
         showSearchScrollTop && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-30 select-none">
@@ -996,15 +1146,11 @@ function MobileNavSlide({
       animate="center"
       exit={reduceMotion ? { opacity: 0 } : "exit"}
       transition={
-        reduceMotion
-          ? { duration: 0 }
-          : { duration: 0.4, ease: EASE_DRAWER }
+        reduceMotion ? { duration: 0 } : { duration: 0.4, ease: EASE_DRAWER }
       }
       className={cn(
         "w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y scrollbar-none flex flex-col",
-        isPresent
-          ? "relative z-10"
-          : "absolute inset-0 z-0 pointer-events-none"
+        isPresent ? "relative z-10" : "absolute inset-0 z-0 pointer-events-none"
       )}
     >
       <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 pb-[env(safe-area-inset-bottom)] grow shrink-0 flex flex-col">
@@ -1026,22 +1172,19 @@ function SearchQuickActions({
   return (
     <div className={cn("flex flex-wrap items-center gap-3", className)}>
       <Link
-        href={chatHref}
+        href="/company/contact"
         onClick={onNavigate}
-        className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
-        Ask CloseAI
+        Contact Us
       </Link>
 
       <Link
-        href="/company/contact"
-        target="_blank"
-        rel="noopener noreferrer"
+        href={chatHref}
         onClick={onNavigate}
         className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer inline-flex items-center gap-0.5 justify-center text-center leading-none select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
-        <span>Contact us</span>
-        <AnimatedArrowUpRight size={20} />
+        <span>Ask CloseAI</span>
       </Link>
     </div>
   );
@@ -1050,29 +1193,30 @@ function SearchQuickActions({
 export function MarketingHeader() {
   const { user, loading, signOut, openLoginModal } = useAuth();
   const router = useRouter();
+  const isHomePage = usePathname() === "/";
   const shouldReduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [activeMenu, setActiveMenu] = useState<MegaMenuCategory>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [search, setSearch] = React.useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [submittedQuery, setSubmittedQuery] = useState("");
+  const [searchSubmission, setSearchSubmission] = useState<{
+    query: string;
+    loading: boolean;
+  } | null>(null);
+  const submittedQuery = searchSubmission?.query ?? "";
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileSubMenu, setMobileSubMenu] = useState<MegaMenuCategory>(null);
   const [mobileDirection, setMobileDirection] = useState<1 | -1>(1);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [tryMenuOpen, setTryMenuOpen] = useState(false);
-  const [loginDropdownOpen, setLoginDropdownOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [focusedChevron, setFocusedChevron] = useState<MegaMenuCategory>(null);
   const [scrollbarWidth, setScrollbarWidth] = useState(0);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const loginTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const isHoveringLoginRef = useRef(false);
-  const loginContainerRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const foundationRef = useRef<HTMLAnchorElement>(null);
@@ -1110,47 +1254,17 @@ export function MarketingHeader() {
   }, [activeMenu, focusedChevron, isSearchOpen]);
 
   useEffect(() => {
-    if (isSearchOpen || activeMenu || mobileNavOpen) {
-      setLoginDropdownOpen(false);
-    }
-  }, [isSearchOpen, activeMenu, mobileNavOpen]);
-
-  useEffect(() => {
-    if (!loginDropdownOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        e.target instanceof Node &&
-        loginContainerRef.current &&
-        !loginContainerRef.current.contains(e.target)
-      ) {
-        isHoveringLoginRef.current = false;
-        setLoginDropdownOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        isHoveringLoginRef.current = false;
-        setLoginDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [loginDropdownOpen]);
-
-  useEffect(() => {
-    return () => {
-      if (loginTimeoutRef.current) clearTimeout(loginTimeoutRef.current);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
   }, []);
 
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
-  const drawerOpen = isSearchOpen || mobileNavOpen || Boolean(activeMenu);
+  const drawerOpen =
+    isSearchOpen ||
+    mobileNavOpen ||
+    (activeMenu !== null && activeMenu !== "login");
   const [drawerMounted, setDrawerMounted] = useState(false);
   const isLocked = drawerOpen || drawerMounted;
   const showHeaderBorder = scrolled;
@@ -1159,6 +1273,17 @@ export function MarketingHeader() {
   useIsomorphicLayoutEffect(() => {
     if (drawerOpen) setDrawerMounted(true);
   }, [drawerOpen]);
+
+  // Local matches are synchronous. Show their skeleton during the input transition.
+  useEffect(() => {
+    if (!searchSubmission?.loading) return;
+    const timer = window.setTimeout(() => {
+      setSearchSubmission((current) =>
+        current === searchSubmission ? { ...searchSubmission, loading: false } : current
+      );
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [searchSubmission]);
 
   const searchResults = React.useMemo(() => {
     const q = submittedQuery.trim().toLowerCase();
@@ -1173,9 +1298,13 @@ export function MarketingHeader() {
       const descLower = item.description.toLowerCase();
       const catLower = item.category.toLowerCase();
       const keywordsLower = item.keywords.map((k) => k.toLowerCase());
-      const combined = `${titleLower} ${catLower} ${descLower} ${keywordsLower.join(" ")}`;
+      const combined = `${titleLower} ${catLower} ${descLower} ${keywordsLower.join(
+        " "
+      )}`;
 
-      const matchesAllTokens = tokens.every((token) => combined.includes(token));
+      const matchesAllTokens = tokens.every((token) =>
+        combined.includes(token)
+      );
       if (!matchesAllTokens) continue;
 
       let score = 0;
@@ -1192,21 +1321,19 @@ export function MarketingHeader() {
       scored.push({ item, score });
     }
 
-    return scored
-      .sort((a, b) => b.score - a.score)
-      .map((entry) => entry.item);
+    return scored.sort((a, b) => b.score - a.score).map((entry) => entry.item);
   }, [submittedQuery]);
 
   const closeSearch = () => {
     setIsSearchOpen(false);
     setSearchQuery("");
-    setSubmittedQuery("");
+    setSearchSubmission(null);
   };
 
   const runSearch = (rawQuery: string) => {
     const trimmed = rawQuery.trim();
     if (!trimmed) return;
-    setSubmittedQuery(trimmed);
+    setSearchSubmission({ query: trimmed, loading: true });
     setSearchQuery("");
     searchInputRef.current?.blur();
   };
@@ -1216,7 +1343,10 @@ export function MarketingHeader() {
     setMobileSubMenu(next);
   };
 
-  const currentActiveNav = hoveredNav || activeMenu || focusedChevron;
+  const currentActiveNav =
+    hoveredNav ||
+    (activeMenu !== "login" ? activeMenu : null) ||
+    (focusedChevron !== "login" ? focusedChevron : null);
 
   const handleAccountEnter = () => {
     if (accountTimeoutRef.current) clearTimeout(accountTimeoutRef.current);
@@ -1246,42 +1376,6 @@ export function MarketingHeader() {
     tryTimeoutRef.current = setTimeout(() => {
       setTryMenuOpen(false);
     }, 200);
-  };
-
-  const handleLoginEnter = () => {
-    isHoveringLoginRef.current = true;
-    if (loginTimeoutRef.current) {
-      clearTimeout(loginTimeoutRef.current);
-      loginTimeoutRef.current = null;
-    }
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setActiveMenu(null);
-    setHoveredNav(null);
-    setLoginDropdownOpen(true);
-  };
-
-  const handleLoginLeave = (e?: React.MouseEvent) => {
-    if (
-      e?.relatedTarget instanceof Node &&
-      loginContainerRef.current?.contains(e.relatedTarget)
-    ) {
-      return;
-    }
-    isHoveringLoginRef.current = false;
-    if (loginTimeoutRef.current) clearTimeout(loginTimeoutRef.current);
-    loginTimeoutRef.current = setTimeout(() => {
-      if (!isHoveringLoginRef.current) {
-        setLoginDropdownOpen(false);
-      }
-    }, 200);
-  };
-
-  const handleLoginMouseMove = () => {
-    isHoveringLoginRef.current = true;
-    if (loginTimeoutRef.current) {
-      clearTimeout(loginTimeoutRef.current);
-      loginTimeoutRef.current = null;
-    }
   };
 
   useEffect(() => {
@@ -1334,8 +1428,6 @@ export function MarketingHeader() {
         closeSearch();
         setMobileNavOpen(false);
         setLogoutModalOpen(false);
-        isHoveringLoginRef.current = false;
-        setLoginDropdownOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -1352,8 +1444,6 @@ export function MarketingHeader() {
         setActiveMenu(null);
         setHoveredNav(null);
         setFocusedChevron(null);
-        isHoveringLoginRef.current = false;
-        setLoginDropdownOpen(false);
       }
       if (!isLocked) {
         const sb = window.innerWidth - document.documentElement.clientWidth;
@@ -1370,8 +1460,6 @@ export function MarketingHeader() {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (!isSearchOpen) {
       setActiveMenu(category);
-      isHoveringLoginRef.current = false;
-      setLoginDropdownOpen(false);
     }
   };
 
@@ -1381,6 +1469,32 @@ export function MarketingHeader() {
     timeoutRef.current = setTimeout(() => {
       setActiveMenu(null);
     }, 150);
+  };
+
+  const toggleMenu = (category: NonNullable<MegaMenuCategory>) => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsSearchOpen(false);
+    setActiveMenu((current) => (current === category ? null : category));
+  };
+
+  const renderMenuChevron = (
+    category: NonNullable<MegaMenuCategory>,
+    label: string
+  ) => {
+    const open = activeMenu === category;
+    return (
+      <button
+        type="button"
+        aria-label={`${open ? "Close" : "Open"} ${label} menu`}
+        aria-expanded={open}
+        onClick={() => toggleMenu(category)}
+        onFocus={() => setFocusedChevron(category)}
+        onBlur={() => setFocusedChevron((prev) => (prev === category ? null : prev))}
+        className="absolute left-full top-1/2 z-10 ml-0.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-foreground cursor-pointer outline-none opacity-0 pointer-events-none focus:opacity-100 focus:pointer-events-auto focus:ring-1 focus:ring-foreground"
+      >
+        <AnimatedChevron open={open} size={14} />
+      </button>
+    );
   };
 
   const activePanelKey = isSearchOpen
@@ -1399,17 +1513,16 @@ export function MarketingHeader() {
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "absolute inset-0 z-40 bg-background xl:fixed xl:top-16 xl:bg-background/80",
+          "absolute inset-0 z-40 bg-background/80 xl:fixed xl:top-16",
           !isLocked && "hidden",
-          drawerOpen
-            ? "overscroll-none touch-none"
-            : "pointer-events-none"
+          drawerOpen ? "overscroll-none touch-none" : "pointer-events-none"
         )}
         style={{
           right: isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
         }}
         onClick={() => {
           setActiveMenu(null);
+          setMobileNavOpen(false);
           if (isSearchOpen) closeSearch();
         }}
       />
@@ -1435,517 +1548,390 @@ export function MarketingHeader() {
               showHeaderBorder ? "border-border/80" : "border-transparent"
             )}
           >
-          {/* Left Brand Logo & Main Nav Items */}
-          <div className="flex items-center gap-6">
-            <Link
-              ref={logoRef}
-              href="/"
-              onMouseEnter={() => {
-                setActiveMenu(null);
-                setHoveredNav(null);
-              }}
-              onClick={() => {
-                setActiveMenu(null);
-                setHoveredNav(null);
-                closeSearch();
-              }}
-              aria-label="CloseAI"
-              className={cn(
-                "flex items-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
-                isSearchOpen
-                  ? "w-10 h-10 justify-center -ml-1.5"
-                  : "gap-2 -ml-1.5 px-1.5 py-1"
-              )}
-            >
-              {isSearchOpen ? (
-                <CloseAIIcon
-                  size={30}
-                  className="w-5 h-5 hover:opacity-90 transition-colors"
-                />
-              ) : (
-                <span className="font-medium text-xl leading-none tracking-tight text-foreground hover:opacity-90 -translate-y-[1px]">
-                  CloseAI
-                </span>
-              )}
-            </Link>
-
-            {/* Desktop Navigation */}
-            {!isSearchOpen && (
-            <nav
-              className="hidden xl:flex items-center gap-6 translate-y-[1px]"
-              onMouseLeave={() => setHoveredNav(null)}
-            >
-              {/* Research */}
-              <div className="relative flex items-center">
-                <Link
-                  href="/research/overview"
-                  onMouseEnter={() => {
-                    setHoveredNav("research");
-                    handleMouseEnter("research");
-                  }}
-                  onClick={() => {
-                    setActiveMenu(null);
-                    setHoveredNav(null);
-                    setIsSearchOpen(false);
-                  }}
-                  className={cn(
-                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    !currentActiveNav || currentActiveNav === "research" ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <span>Research</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={
-                    activeMenu === "research"
-                      ? "Close Research menu"
-                      : "Open Research menu"
-                  }
-                  aria-expanded={activeMenu === "research"}
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setActiveMenu(activeMenu === "research" ? null : "research");
-                  }}
-                  onFocus={() => setFocusedChevron("research")}
-                  onBlur={() =>
-                    setFocusedChevron((prev) =>
-                      prev === "research" ? null : prev
-                    )
-                  }
-                  className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
-                    "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
-                    focusedChevron === "research"
-                      ? "w-5 h-5 opacity-60 pointer-events-auto"
-                      : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
-                  )}
-                >
-                  <AnimatedChevron
-                    open={activeMenu === "research"}
-                    size={14}
-                  />
-                </button>
-              </div>
-
-              {/* Products */}
-              <div className="relative flex items-center">
-                <Link
-                  href={user ? "/c" : "/gc"}
-                  onMouseEnter={() => {
-                    setHoveredNav("products");
-                    handleMouseEnter("products");
-                  }}
-                  onClick={() => {
-                    setActiveMenu(null);
-                    setHoveredNav(null);
-                    setIsSearchOpen(false);
-                  }}
-                  className={cn(
-                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    !currentActiveNav || currentActiveNav === "products" ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <span>Products</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={
-                    activeMenu === "products"
-                      ? "Close Products menu"
-                      : "Open Products menu"
-                  }
-                  aria-expanded={activeMenu === "products"}
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setActiveMenu(activeMenu === "products" ? null : "products");
-                  }}
-                  onFocus={() => setFocusedChevron("products")}
-                  onBlur={() =>
-                    setFocusedChevron((prev) =>
-                      prev === "products" ? null : prev
-                    )
-                  }
-                  className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
-                    "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
-                    focusedChevron === "products"
-                      ? "w-5 h-5 opacity-60 pointer-events-auto"
-                      : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
-                  )}
-                >
-                  <AnimatedChevron
-                    open={activeMenu === "products"}
-                    size={14}
-                  />
-                </button>
-              </div>
-
-              {/* Business */}
-              <div className="relative flex items-center">
-                <Link
-                  href="/business/enterprise"
-                  onMouseEnter={() => {
-                    setHoveredNav("business");
-                    handleMouseEnter("business");
-                  }}
-                  onClick={() => {
-                    setActiveMenu(null);
-                    setHoveredNav(null);
-                    setIsSearchOpen(false);
-                  }}
-                  className={cn(
-                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    !currentActiveNav || currentActiveNav === "business" ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <span>Business</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={
-                    activeMenu === "business"
-                      ? "Close Business menu"
-                      : "Open Business menu"
-                  }
-                  aria-expanded={activeMenu === "business"}
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setActiveMenu(activeMenu === "business" ? null : "business");
-                  }}
-                  onFocus={() => setFocusedChevron("business")}
-                  onBlur={() =>
-                    setFocusedChevron((prev) =>
-                      prev === "business" ? null : prev
-                    )
-                  }
-                  className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
-                    "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
-                    focusedChevron === "business"
-                      ? "w-5 h-5 opacity-60 pointer-events-auto"
-                      : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
-                  )}
-                >
-                  <AnimatedChevron
-                    open={activeMenu === "business"}
-                    size={14}
-                  />
-                </button>
-              </div>
-
-              {/* Developers */}
-              <div className="relative flex items-center">
-                <Link
-                  href="/product/api-docs"
-                  onMouseEnter={() => {
-                    setHoveredNav("developers");
-                    handleMouseEnter("developers");
-                  }}
-                  onClick={() => {
-                    setActiveMenu(null);
-                    setHoveredNav(null);
-                    setIsSearchOpen(false);
-                  }}
-                  className={cn(
-                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    !currentActiveNav || currentActiveNav === "developers" ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <span>Developers</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={
-                    activeMenu === "developers"
-                      ? "Close Developers menu"
-                      : "Open Developers menu"
-                  }
-                  aria-expanded={activeMenu === "developers"}
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setActiveMenu(
-                      activeMenu === "developers" ? null : "developers"
-                    );
-                  }}
-                  onFocus={() => setFocusedChevron("developers")}
-                  onBlur={() =>
-                    setFocusedChevron((prev) =>
-                      prev === "developers" ? null : prev
-                    )
-                  }
-                  className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
-                    "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
-                    focusedChevron === "developers"
-                      ? "w-5 h-5 opacity-60 pointer-events-auto"
-                      : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
-                  )}
-                >
-                  <AnimatedChevron
-                    open={activeMenu === "developers"}
-                    size={14}
-                  />
-                </button>
-              </div>
-
-              {/* Company */}
-              <div className="relative flex items-center">
-                <Link
-                  href="/company/about"
-                  onMouseEnter={() => {
-                    setHoveredNav("company");
-                    handleMouseEnter("company");
-                  }}
-                  onClick={() => {
-                    setActiveMenu(null);
-                    setHoveredNav(null);
-                    setIsSearchOpen(false);
-                  }}
-                  className={cn(
-                    "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
-                    !currentActiveNav || currentActiveNav === "company" ? "text-foreground" : "text-muted-foreground"
-                  )}
-                >
-                  <span>Company</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={
-                    activeMenu === "company"
-                      ? "Close Company menu"
-                      : "Open Company menu"
-                  }
-                  aria-expanded={activeMenu === "company"}
-                  onClick={() => {
-                    setIsSearchOpen(false);
-                    setActiveMenu(activeMenu === "company" ? null : "company");
-                  }}
-                  onFocus={() => setFocusedChevron("company")}
-                  onBlur={() =>
-                    setFocusedChevron((prev) =>
-                      prev === "company" ? null : prev
-                    )
-                  }
-                  className={cn(
-                    "cursor-pointer flex items-center justify-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground text-foreground transition-all",
-                    "absolute left-full top-1/2 -translate-y-1/2 ml-0.5",
-                    focusedChevron === "company"
-                      ? "w-5 h-5 opacity-60 pointer-events-auto"
-                      : "sr-only focus-visible:not-sr-only focus-visible:w-5 focus-visible:h-5 focus-visible:opacity-100 focus-visible:pointer-events-auto"
-                  )}
-                >
-                  <AnimatedChevron
-                    open={activeMenu === "company"}
-                    size={14}
-                  />
-                </button>
-              </div>
-
-              {/* Foundation (Non-dropdown link: closes menu immediately on hover) */}
+            {/* Left Brand Logo & Main Nav Items */}
+            <div className="flex items-center gap-6">
               <Link
-                ref={foundationRef}
-                href="/foundation"
+                ref={logoRef}
+                href="/"
                 onMouseEnter={() => {
-                  setHoveredNav("foundation");
                   setActiveMenu(null);
+                  setHoveredNav(null);
                 }}
                 onClick={() => {
                   setActiveMenu(null);
                   setHoveredNav(null);
-                  setIsSearchOpen(false);
+                  closeSearch();
                 }}
+                aria-label="CloseAI"
                 className={cn(
-                  "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
-                  !currentActiveNav || currentActiveNav === "foundation" ? "text-foreground" : "text-muted-foreground"
+                  "flex items-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                  isSearchOpen
+                    ? "w-10 h-10 justify-center -ml-1.5"
+                    : "gap-2 -ml-1.5 px-1.5 py-1"
                 )}
               >
-                Foundation
+                {isSearchOpen ? (
+                  <CloseAIIcon
+                    size={30}
+                    className="w-5 h-5 hover:opacity-90 transition-colors"
+                  />
+                ) : (
+                  <span className="font-medium text-xl leading-none tracking-tight text-foreground hover:opacity-90 -translate-y-[1px]">
+                    CloseAI
+                  </span>
+                )}
               </Link>
 
-              {/* Search / Close Toggle in Navigation */}
+              {/* Desktop Navigation */}
+              {!isSearchOpen && (
+                <nav
+                  className="hidden xl:flex items-center gap-6 translate-y-[1px]"
+                  onMouseLeave={() => setHoveredNav(null)}
+                >
+                  {/* Research */}
+                  <div className="relative flex items-center">
+                    <Link
+                      href="/research/overview"
+                      onMouseEnter={() => {
+                        setHoveredNav("research");
+                        handleMouseEnter("research");
+                      }}
+                      onClick={() => {
+                        setActiveMenu(null);
+                        setHoveredNav(null);
+                        setIsSearchOpen(false);
+                      }}
+                      className={cn(
+                        "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                        !currentActiveNav || currentActiveNav === "research"
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <span>Research</span>
+                    </Link>
+                    {renderMenuChevron("research", "Research")}
+                  </div>
+
+                  {/* Products */}
+                  <div className="relative flex items-center">
+                    <Link
+                      href={user ? "/c" : "/gc"}
+                      onMouseEnter={() => {
+                        setHoveredNav("products");
+                        handleMouseEnter("products");
+                      }}
+                      onClick={() => {
+                        setActiveMenu(null);
+                        setHoveredNav(null);
+                        setIsSearchOpen(false);
+                      }}
+                      className={cn(
+                        "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                        !currentActiveNav || currentActiveNav === "products"
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <span>Products</span>
+                    </Link>
+                    {renderMenuChevron("products", "Products")}
+                  </div>
+
+                  {/* Business */}
+                  <div className="relative flex items-center">
+                    <Link
+                      href="/business/enterprise"
+                      onMouseEnter={() => {
+                        setHoveredNav("business");
+                        handleMouseEnter("business");
+                      }}
+                      onClick={() => {
+                        setActiveMenu(null);
+                        setHoveredNav(null);
+                        setIsSearchOpen(false);
+                      }}
+                      className={cn(
+                        "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                        !currentActiveNav || currentActiveNav === "business"
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <span>Business</span>
+                    </Link>
+                    {renderMenuChevron("business", "Business")}
+                  </div>
+
+                  {/* Developers */}
+                  <div className="relative flex items-center">
+                    <Link
+                      href="/product/api-docs"
+                      onMouseEnter={() => {
+                        setHoveredNav("developers");
+                        handleMouseEnter("developers");
+                      }}
+                      onClick={() => {
+                        setActiveMenu(null);
+                        setHoveredNav(null);
+                        setIsSearchOpen(false);
+                      }}
+                      className={cn(
+                        "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                        !currentActiveNav || currentActiveNav === "developers"
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <span>Developers</span>
+                    </Link>
+                    {renderMenuChevron("developers", "Developers")}
+                  </div>
+
+                  {/* Company */}
+                  <div className="relative flex items-center">
+                    <Link
+                      href="/company/about"
+                      onMouseEnter={() => {
+                        setHoveredNav("company");
+                        handleMouseEnter("company");
+                      }}
+                      onClick={() => {
+                        setActiveMenu(null);
+                        setHoveredNav(null);
+                        setIsSearchOpen(false);
+                      }}
+                      className={cn(
+                        "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
+                        !currentActiveNav || currentActiveNav === "company"
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      <span>Company</span>
+                    </Link>
+                    {renderMenuChevron("company", "Company")}
+                  </div>
+
+                  {/* Foundation (Non-dropdown link: closes menu immediately on hover) */}
+                  <Link
+                    ref={foundationRef}
+                    href="/foundation"
+                    onMouseEnter={() => {
+                      setHoveredNav("foundation");
+                      setActiveMenu(null);
+                    }}
+                    onClick={() => {
+                      setActiveMenu(null);
+                      setHoveredNav(null);
+                      setIsSearchOpen(false);
+                    }}
+                    className={cn(
+                      "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                      !currentActiveNav || currentActiveNav === "foundation"
+                        ? "text-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    Foundation
+                  </Link>
+
+                  {/* Search / Close Toggle in Navigation */}
+                  <button
+                    onMouseEnter={() => {
+                      setHoveredNav(null);
+                      setActiveMenu(null);
+                    }}
+                    onClick={() => {
+                      setActiveMenu(null);
+                      if (isSearchOpen) {
+                        closeSearch();
+                      } else {
+                        setIsSearchOpen(true);
+                      }
+                    }}
+                    className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    aria-label={isSearchOpen ? "Close search" : "Open search"}
+                  >
+                    <AnimatedSearchClose
+                      isOpen={Boolean(search.trim())}
+                      size={20}
+                    />
+                  </button>
+                </nav>
+              )}
+            </div>
+
+            {isSearchOpen ? (
               <button
-                onMouseEnter={() => {
-                  setHoveredNav(null);
-                  setActiveMenu(null);
-                }}
-                onClick={() => {
-                  setActiveMenu(null);
-                  if (isSearchOpen) {
-                    closeSearch();
-                  } else {
-                    setIsSearchOpen(true);
-                  }
-                }}
-                className="w-10 h-10 rounded-full transition-colors cursor-pointer flex items-center justify-center text-foreground hover:opacity-90 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                aria-label={isSearchOpen ? "Close search" : "Open search"}
+                type="button"
+                onClick={closeSearch}
+                className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                aria-label="Close search"
               >
-                <AnimatedSearchClose isOpen={Boolean(search.trim())} size={20} />
+                <X className="w-5 h-5" />
               </button>
-            </nav>
-            )}
-          </div>
-
-          {isSearchOpen ? (
-            <button
-              type="button"
-              onClick={closeSearch}
-              className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-              aria-label="Close search"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          ) : (
-            <>
-              {/* Right CTA Actions */}
-              <div
-                className="hidden xl:flex items-center gap-3 overflow-visible"
-                onMouseEnter={() => {
-                  setActiveMenu(null);
-                  setHoveredNav(null);
-                }}
-              >
-                {loading ? (
-                  <>
-                    <div className="w-[111px] h-[38px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
-                    <div className="w-[121px] h-[36px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
-                  </>
-                ) : user ? (
-                  <>
-                    <Link
-                      href="/c"
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                    >
-                      <span>CloseAI chat</span>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => setLogoutModalOpen(true)}
-                      className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                    >
-                      <span>Log out</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/company/contact"
-                      className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                    >
-                      Talk to us
-                    </Link>
-                    
-                    <button
-                      type="button"
-                      onClick={() => openLoginModal()}
-                      className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
-                    >
-                      <span>Sign up for free</span>
-                    </button>
-                    
-                    <button
-                      type="button"
-                      onClick={() => openLoginModal()}
-                      className="h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
+            ) : (
+              <>
+                {/* Right CTA Actions */}
+                <div
+                  className="hidden xl:flex items-center gap-3 overflow-visible"
+                  onMouseEnter={() => {
+                    setActiveMenu(null);
+                    setHoveredNav(null);
+                  }}
+                >
+                  {loading ? (
+                    <>
+                      <div className="w-[111px] h-[38px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
+                      <div className="w-[121px] h-[36px] rounded-full bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 hidden sm:block" />
+                    </>
+                  ) : user ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setLogoutModalOpen(true)}
+                        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       >
-                      <span>Log in</span>
-                    </button>
-                    
-                      {/* <div
-                        ref={loginContainerRef}
-                        className="relative"
-                        onMouseEnter={handleLoginEnter}
-                        onMouseLeave={handleLoginLeave}
-                        onMouseMove={handleLoginMouseMove}
+                        <span>Log out</span>
+                      </button>
+
+                      <Link
+                        href="/c"
+                        className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                      >
+                        <span>CloseAI chat</span>
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <div
+                        className={cn("relative flex items-center", isHomePage && "mr-3")}
+                        onMouseEnter={() => handleMouseEnter("login")}
+                        onBlur={(event) => {
+                          if (
+                            !event.currentTarget.contains(event.relatedTarget)
+                          ) {
+                            setActiveMenu((menu) =>
+                              menu === "login" ? null : menu
+                            );
+                          }
+                        }}
                       >
                         <button
                           type="button"
-                          onClick={() => {
-                            setActiveMenu(null);
-                            setHoveredNav(null);
-                            setLoginDropdownOpen((prev) => {
-                              const next = !prev;
-                              isHoveringLoginRef.current = next;
-                              return next;
-                            });
-                          }}
+                          aria-expanded={activeMenu === "login"}
+                          onClick={() => toggleMenu("login")}
                           className={cn(
-                            "h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-2 text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60",
-                            loginDropdownOpen && "opacity-90"
+                            isHomePage
+                              ? "inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-opacity -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground cursor-pointer select-none"
+                              : "flex h-10 px-4 items-center justify-center gap-1 rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
+                            activeMenu === "login" &&
+                              (isHomePage
+                                ? "opacity-90"
+                                : "bg-secondary dark:bg-[#404040]")
                           )}
                         >
                           <span>Log in</span>
-                          <AnimatedChevron
-                            open={loginDropdownOpen}
-                            size={20}
-                          />
+                          {!isHomePage && (
+                            <AnimatedChevron open={activeMenu === "login"} size={20} />
+                          )}
                         </button>
-      
-                        {loginDropdownOpen && (
-                          <div className="absolute top-full right-0 pt-2 z-50">
-                            <div className="min-w-[200px] p-2 rounded-xl bg-card border border-border/80 dark:border-white/10 space-y-0.5 select-none">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  isHoveringLoginRef.current = false;
-                                  setLoginDropdownOpen(false);
-                                  openLoginModal();
-                                }}
-                                className="w-full text-left relative flex cursor-pointer select-none items-center rounded-xl px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground"
-                              >
-                                <span>CloseAI chat</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={(e) => e.preventDefault()}
-                                className="w-full text-left relative flex cursor-default select-none items-center rounded-xl px-4 h-10 text-[15px] font-normal outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040] text-foreground cursor-not-allowed opacity-60"
-                              >
-                                <AnimatedComingSoonText
-                                  label="API platform"
-                                  comingSoonText="Coming soon"
-                                />
-                              </button>
-                            </div>
+                        {isHomePage && renderMenuChevron("login", "Log in")}
+                        <HeaderDrawer
+                          open={activeMenu === "login"}
+                          panelKey="login"
+                          className="absolute top-full right-0 z-[51] w-[200px] pt-2"
+                          bodyClassName="rounded-sm bg-card/90 backdrop-blur-2xl ring-1 ring-inset ring-border/80 dark:ring-white/10"
+                          showDivider={false}
+                          scrolled={scrolled}
+                          isSearch={false}
+                        >
+                          <div className="space-y-0.5 px-2 pt-1.5 pb-2 select-none">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveMenu(null);
+                                openLoginModal();
+                              }}
+                              className="flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground cursor-pointer outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
+                            >
+                              CloseAI chat
+                            </button>
+                            <button
+                              type="button"
+                              aria-disabled="true"
+                              className="flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground cursor-not-allowed opacity-60 outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
+                            >
+                              <AnimatedComingSoonText
+                                label="API platform"
+                                comingSoonText="Coming soon"
+                              />
+                            </button>
                           </div>
-                        )}
-                      </div> */}
-                  </>
-                )}
-              </div>
+                        </HeaderDrawer>
+                      </div>
 
-              {/* Mobile Menu Toggle (Panel icon + Search) */}
-              <div className="flex items-center gap-1 sm:gap-2 xl:hidden -mr-2">
-                <button
-                  onClick={() => {
-                    if (isSearchOpen) {
+                      {isHomePage && (
+                        <Link
+                          href="/company/contact"
+                          onMouseEnter={() => handleMouseEnter(null)}
+                          className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                        >
+                          Talk to us
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        onMouseEnter={() => handleMouseEnter(null)}
+                        onClick={() => {
+                          setActiveMenu(null);
+                          openLoginModal();
+                        }}
+                        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60"
+                      >
+                        <span>Sign up for free</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Mobile Menu Toggle (Panel icon + Search) */}
+                <div className="flex items-center gap-1 sm:gap-2 xl:hidden -mr-2">
+                  <button
+                    onClick={() => {
+                      if (isSearchOpen) {
+                        closeSearch();
+                      } else {
+                        setIsSearchOpen(true);
+                      }
+                      setMobileNavOpen(false);
+                    }}
+                    className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    aria-label={isSearchOpen ? "Close search" : "Open search"}
+                  >
+                    <AnimatedSearchClose
+                      isOpen={Boolean(search.trim())}
+                      size={20}
+                    />
+                  </button>
+                  <button
+                    onClick={() => {
                       closeSearch();
-                    } else {
-                      setIsSearchOpen(true);
-                    }
-                    setMobileNavOpen(false);
-                  }}
-                  className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  aria-label={isSearchOpen ? "Close search" : "Open search"}
-                >
-                  <AnimatedSearchClose isOpen={Boolean(search.trim())} size={20} />
-                </button>
-                <button
-                  onClick={() => {
-                    closeSearch();
-                    setActiveMenu(null);
-                    setMobileNavOpen(!mobileNavOpen);
-                    setMobileDirection(1);
-                    setMobileSubMenu(null);
-                  }}
-                  className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-                >
-                  <AnimatedPanelToggle open={mobileNavOpen} size={20} />
-                </button>
-              </div>
-            </>
-          )}
+                      setActiveMenu(null);
+                      setMobileNavOpen(!mobileNavOpen);
+                      setMobileDirection(1);
+                      setMobileSubMenu(null);
+                    }}
+                    className="w-10 h-10 rounded-full text-foreground hover:opacity-90 transition-colors flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                    aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+                  >
+                    <AnimatedPanelToggle open={mobileNavOpen} size={20} />
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -1956,7 +1942,8 @@ export function MarketingHeader() {
           scrolled={scrolled}
           isSearch={isSearchOpen}
           onMouseEnter={() => {
-            if (activeMenu && timeoutRef.current) clearTimeout(timeoutRef.current);
+            if (activeMenu && timeoutRef.current)
+              clearTimeout(timeoutRef.current);
           }}
           onExitComplete={() => setDrawerMounted(false)}
         >
@@ -1965,22 +1952,24 @@ export function MarketingHeader() {
           {/* ---------------------------------------------------------------- */}
           {isSearchOpen && (
             <SearchMegaMenuPanel
+              rows={1}
               isSearchOpen={isSearchOpen}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               submittedQuery={submittedQuery}
+              isLoading={searchSubmission?.loading ?? false}
               searchResults={searchResults}
+              searchInputRef={searchInputRef}
               onRunSearch={runSearch}
               onCloseSearch={closeSearch}
               user={user}
-              searchInputRef={searchInputRef}
             />
           )}
 
           {/* ---------------------------------------------------------------- */}
           {/* MEGA MENU DROPDOWNS (Desktop Floating Overlay)            */}
           {/* ---------------------------------------------------------------- */}
-          {activeMenu && (
+          {activeMenu && activeMenu !== "login" && (
             <div
               className="hidden xl:block min-h-[calc(25dvh-var(--panel-top))] max-h-[calc(50dvh-var(--panel-top))] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y"
               onMouseEnter={() => {
@@ -1989,472 +1978,472 @@ export function MarketingHeader() {
             >
               <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
                 <div className="py-10 nav-dropdown-group">
-                {/* RESEARCH MEGA MENU */}
-                {activeMenu === "research" && (
-                  <div
-                    className="grid"
-                    style={{
-                      gridTemplateColumns: foundationOffset
-                        ? `${foundationOffset}px 1fr`
-                        : "minmax(280px, 1fr) 1fr",
-                    }}
-                  >
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Explore Research
-                      </p>
-                      <ul className="space-y-4">
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Research Index
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Research Overview
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Economic Research
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
+                  {/* RESEARCH MEGA MENU */}
+                  {activeMenu === "research" && (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: foundationOffset
+                          ? `${foundationOffset}px 1fr`
+                          : "minmax(280px, 1fr) 1fr",
+                      }}
+                    >
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Explore Research
+                        </p>
+                        <ul className="space-y-4">
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Research Index
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Research Overview
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Economic Research
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Latest Advancements
-                      </p>
-                      <ul className="space-y-3 text-base">
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Skydive
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            GPT-6.3 Astra
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            GPT-6.2 Astra
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            GPT-6.2 Sol
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            GPT-6.1 Terra
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            GPT-6 Astra
-                          </Link>
-                        </li>
-                      </ul>
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Latest Advancements
+                        </p>
+                        <ul className="space-y-3 text-base">
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Skydive
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              GPT-6.3 Astra
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              GPT-6.2 Astra
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              GPT-6.2 Sol
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              GPT-6.1 Terra
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              GPT-6 Astra
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* PRODUCTS MEGA MENU (Matching Screenshot 1) */}
-                {activeMenu === "products" && (
-                  <div
-                    className="grid"
-                    style={{
-                      gridTemplateColumns: foundationOffset
-                        ? `${foundationOffset}px 1fr`
-                        : "minmax(280px, 1fr) 1fr",
-                    }}
-                  >
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Explore Products
-                      </p>
-                      <ul className="space-y-4">
-                        <li>
-                          <Link
-                            href={user ? "/c" : "/gc"}
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            <span>CloseAI Chat</span>
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/product/features"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Codex
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/product/features"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Dots
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
+                  {/* PRODUCTS MEGA MENU (Matching Screenshot 1) */}
+                  {activeMenu === "products" && (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: foundationOffset
+                          ? `${foundationOffset}px 1fr`
+                          : "minmax(280px, 1fr) 1fr",
+                      }}
+                    >
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Explore Products
+                        </p>
+                        <ul className="space-y-4">
+                          <li>
+                            <Link
+                              href={user ? "/c" : "/gc"}
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              <span>CloseAI Chat</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/product/features"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Codex
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/product/features"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Dots
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Resources
-                      </p>
-                      <ul className="space-y-3 text-base">
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            CloseAI Business
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            ClosAI Foundation
-                          </Link>
-                        </li>
-                      </ul>
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Resources
+                        </p>
+                        <ul className="space-y-3 text-base">
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              CloseAI Business
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              ClosAI Foundation
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* BUSINESS MEGA MENU (Matching Screenshot 2) */}
-                {activeMenu === "business" && (
-                  <div
-                    className="grid"
-                    style={{
-                      gridTemplateColumns: foundationOffset
-                        ? `${foundationOffset}px 1fr`
-                        : "minmax(280px, 1fr) 1fr",
-                    }}
-                  >
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Explore Business
-                      </p>
-                      <ul className="space-y-4">
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Overview
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Solutions
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/product/plans"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Plans
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/company/contact"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Contact Sales
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Customer Support
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
+                  {/* BUSINESS MEGA MENU (Matching Screenshot 2) */}
+                  {activeMenu === "business" && (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: foundationOffset
+                          ? `${foundationOffset}px 1fr`
+                          : "minmax(280px, 1fr) 1fr",
+                      }}
+                    >
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Explore Business
+                        </p>
+                        <ul className="space-y-4">
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Overview
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Solutions
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/product/plans"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Plans
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/company/contact"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Contact Sales
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Customer Support
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Resources
-                      </p>
-                      <ul className="space-y-3 text-base">
-                        <li>
-                          <Link
-                            href="/business/enterprise"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Customer Stories
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/foundation"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Academy & Guides
-                          </Link>
-                        </li>
-                      </ul>
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Resources
+                        </p>
+                        <ul className="space-y-3 text-base">
+                          <li>
+                            <Link
+                              href="/business/enterprise"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Customer Stories
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/foundation"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Academy & Guides
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* DEVELOPERS MEGA MENU (Matching Screenshot 3) */}
-                {activeMenu === "developers" && (
-                  <div
-                    className="grid"
-                    style={{
-                      gridTemplateColumns: foundationOffset
-                        ? `${foundationOffset}px 1fr`
-                        : "minmax(280px, 1fr) 1fr",
-                    }}
-                  >
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Explore Developers
-                      </p>
-                      <ul className="space-y-4">
-                        <li>
-                          <Link
-                            href="/product/api-docs"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            APIs Platform
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/research/overview"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Open Models
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/product/api-docs"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            <span>App SDKs</span>
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
+                  {/* DEVELOPERS MEGA MENU (Matching Screenshot 3) */}
+                  {activeMenu === "developers" && (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: foundationOffset
+                          ? `${foundationOffset}px 1fr`
+                          : "minmax(280px, 1fr) 1fr",
+                      }}
+                    >
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Explore Developers
+                        </p>
+                        <ul className="space-y-4">
+                          <li>
+                            <Link
+                              href="/product/api-docs"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              APIs Platform
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/research/overview"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Open Models
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/product/api-docs"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              <span>App SDKs</span>
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Resources
-                      </p>
-                      <ul className="space-y-3 text-base">
-                        <li>
-                          <Link
-                            href="/company/blogs"
-                            onClick={() => setActiveMenu(null)}
-                            className="inline-flex items-center text-foreground transition-colors"
-                          >
-                            <span>Developer Blogs</span>
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/company/blogs"
-                            onClick={() => setActiveMenu(null)}
-                            className="inline-flex items-center text-foreground transition-colors"
-                          >
-                            <span>Developer Showcase</span>
-                          </Link>
-                        </li>
-                      </ul>
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Resources
+                        </p>
+                        <ul className="space-y-3 text-base">
+                          <li>
+                            <Link
+                              href="/company/blogs"
+                              onClick={() => setActiveMenu(null)}
+                              className="inline-flex items-center text-foreground transition-colors"
+                            >
+                              <span>Developer Blogs</span>
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/company/blogs"
+                              onClick={() => setActiveMenu(null)}
+                              className="inline-flex items-center text-foreground transition-colors"
+                            >
+                              <span>Developer Showcase</span>
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* COMPANY MEGA MENU (Matching Screenshot 4) */}
-                {activeMenu === "company" && (
-                  <div
-                    className="grid"
-                    style={{
-                      gridTemplateColumns: foundationOffset
-                        ? `${foundationOffset}px 1fr`
-                        : "minmax(280px, 1fr) 1fr",
-                    }}
-                  >
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Explore Company
-                      </p>
-                      <ul className="space-y-4">
-                        <li>
-                          <Link
-                            href="/company/about"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            About Us
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/company/careers"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            <span>Careers</span>
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/company/contact"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            Contact Us
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/company/brand"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-2xl font-medium text-foreground transition-colors"
-                          >
-                            <span>Brand</span>
-                            <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                          </Link>
-                        </li>
-                      </ul>
-                    </div>
+                  {/* COMPANY MEGA MENU (Matching Screenshot 4) */}
+                  {activeMenu === "company" && (
+                    <div
+                      className="grid"
+                      style={{
+                        gridTemplateColumns: foundationOffset
+                          ? `${foundationOffset}px 1fr`
+                          : "minmax(280px, 1fr) 1fr",
+                      }}
+                    >
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Explore Company
+                        </p>
+                        <ul className="space-y-4">
+                          <li>
+                            <Link
+                              href="/company/about"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              About Us
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/company/careers"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              <span>Careers</span>
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/company/contact"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              Contact Us
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/company/brand"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-2xl font-medium text-foreground transition-colors"
+                            >
+                              <span>Brand</span>
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <div>
-                      <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
-                        Resources
-                      </p>
-                      <ul className="space-y-3 text-base">
-                        <li>
-                          <Link
-                            href="/policy/terms"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Terms of Use
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/policy/privacy"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Privacy Policy
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            href="/policy/cookies"
-                            onClick={() => setActiveMenu(null)}
-                            className="text-foreground transition-colors"
-                          >
-                            Cookie Policy
-                          </Link>
-                        </li>
-                      </ul>
+                      <div>
+                        <p className="text-base font-medium text-muted-foreground tracking-tight mb-5">
+                          Resources
+                        </p>
+                        <ul className="space-y-3 text-base">
+                          <li>
+                            <Link
+                              href="/policy/terms"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Terms of Use
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/policy/privacy"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Privacy Policy
+                            </Link>
+                          </li>
+                          <li>
+                            <Link
+                              href="/policy/cookies"
+                              onClick={() => setActiveMenu(null)}
+                              className="text-foreground transition-colors"
+                            >
+                              Cookie Policy
+                            </Link>
+                          </li>
+                        </ul>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
                 </div>
               </div>
             </div>
@@ -2469,532 +2458,540 @@ export function MarketingHeader() {
                 {mobileSubMenu === null ? (
                   /* LEVEL 1: MAIN NAVIGATION LIST (Image 3) */
                   <MobileNavSlide key="home" direction={mobileDirection}>
-                  <div className="grow shrink-0 py-6 flex flex-col justify-between">
-                  <div className="space-y-4 pt-2 nav-dropdown-group">
-                    <button
-                      onClick={() => navigateMobileSubMenu("research")}
-                      className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
-                    >
-                      <span>Research</span>
-                    </button>
-                    <button
-                      onClick={() => navigateMobileSubMenu("products")}
-                      className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
-                    >
-                      <span>Products</span>
-                    </button>
-                    <button
-                      onClick={() => navigateMobileSubMenu("business")}
-                      className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
-                    >
-                      <span>Business</span>
-                    </button>
-                    <button
-                      onClick={() => navigateMobileSubMenu("developers")}
-                      className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
-                    >
-                      <span>Developers</span>
-                    </button>
-                    <button
-                      onClick={() => navigateMobileSubMenu("company")}
-                      className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
-                    >
-                      <span>Company</span>
-                    </button>
-                    <Link
-                      href="/foundation"
-                      onClick={() => setMobileNavOpen(false)}
-                      className="flex items-center gap-2 text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors py-1.5"
-                    >
-                      <span>Foundation</span>
-                    </Link>
-                  </div>
-
-                  <div className="pt-8 border-t border-border/80 space-y-4 pb-4">
-                    {user ? (
-                      <>
+                    <div className="grow shrink-0 py-6 flex flex-col justify-between">
+                      <div className="space-y-4 pt-2 nav-dropdown-group">
+                        <button
+                          onClick={() => navigateMobileSubMenu("research")}
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
+                        >
+                          <span>Research</span>
+                        </button>
+                        <button
+                          onClick={() => navigateMobileSubMenu("products")}
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
+                        >
+                          <span>Products</span>
+                        </button>
+                        <button
+                          onClick={() => navigateMobileSubMenu("business")}
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
+                        >
+                          <span>Business</span>
+                        </button>
+                        <button
+                          onClick={() => navigateMobileSubMenu("developers")}
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
+                        >
+                          <span>Developers</span>
+                        </button>
+                        <button
+                          onClick={() => navigateMobileSubMenu("company")}
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
+                        >
+                          <span>Company</span>
+                        </button>
                         <Link
-                          href="/c"
+                          href="/foundation"
                           onClick={() => setMobileNavOpen(false)}
-                          className="block text-3xl sm:text-4xl font-normal text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
+                          className="flex items-center gap-2 text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors py-1.5"
                         >
-                          <span>CloseAI chat</span>
+                          <span>Foundation</span>
                         </Link>
-
-                        <button
-                          onClick={() => {
-                            setMobileNavOpen(false);
-                            setLogoutModalOpen(true);
-                          }}
-                          className="block text-3xl sm:text-4xl font-medium text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
-                        >
-                          Log out
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <Link
-                          href="/company/contact"
-                          onClick={() => setMobileNavOpen(false)}
-                          className="block text-3xl sm:text-4xl font-normal text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
-                        >
-                          <span>Talk to us</span>
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMobileNavOpen(false);
-                            openLoginModal();
-                          }}
-                          className="block text-3xl sm:text-4xl font-normal text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
-                        >
-                          Sign up for free
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMobileNavOpen(false);
-                            openLoginModal();
-                          }}
-                          // onClick={() => navigateMobileSubMenu("login")}
-                          className="block text-3xl sm:text-4xl font-medium text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
-                        >
-                          Log in
-                          {/* <AnimatedArrow size={26} /> */}
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-                </MobileNavSlide>
-              ) : (
-                /* LEVEL 2: CATEGORY SUBMENU (Image 5) */
-                <MobileNavSlide key={`sub:${mobileSubMenu}`} direction={mobileDirection}>
-                <div className="grow shrink-0 py-6 flex flex-col justify-between">
-                  <div className="space-y-6">
-                    {/* Top Back Navigation Button */}
-                    <button
-                      onClick={() => navigateMobileSubMenu(null)}
-                      className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
-                    >
-                      <ChevronLeft className="w-5 h-5 stroke-[2]" />
-                      <span>Home</span>
-                    </button>
-
-                    {mobileSubMenu === "research" && (
-                      <div className="space-y-6 nav-dropdown-group">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Explore Research
-                          </div>
-                          <div className="space-y-3">
-                            {[
-                              {
-                                label: "Research Index",
-                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
-                                href: "/research/overview",
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                              },
-                              {
-                                label: "Research Overview",
-                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
-                                href: "/research/overview",
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                              },
-                              {
-                                label: "Economic Research",
-                                href: "/research/overview",
-                              },
-                            ].map((item, i) => (
-                              <Link
-                                key={i}
-                                href={item.href}
-                                onClick={() => setMobileNavOpen(false)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                              >
-                                {item.label}
-                                {item.icon}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="pt-4 border-t border-border/80">
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Latest Advancements
-                          </div>
-                          <div className="space-y-2.5">
-                            {[
-                              {
-                                label: "Skydive",
-                                href: "/research/overview",
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                              },
-                              {
-                                label: "GPT-6.3 Astra",
-                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
-                                href: "/research/overview",
-                              },
-                              {
-                                label: "GPT-6.2 Astra",
-                                href: "/research/overview",
-                              },
-                              {
-                                label: "GPT-6.2 Sol",
-                                href: "/research/overview",
-                              },
-                              { 
-                                label: "GPT-6.1 Terra",
-                                href: "/research/overview",
-                              },
-                              { 
-                                label: "GPT-6 Astra",
-                                href: "/research/overview",
-                             },
-                            ].map((adv, i) => (
-                              <Link
-                                key={i}
-                                href={adv.href}
-                                target={adv.target}
-                                rel={adv.rel}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-base font-medium text-foreground transition-colors"
-                              >
-                                {adv.label}
-                                {adv.icon}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
                       </div>
-                    )}
 
-                    {mobileSubMenu === "products" && (
-                      <div className="space-y-6 nav-dropdown-group">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Explore Products
-                          </div>
-                          <div className="space-y-3">
-                            <Link
-                              href={user ? "/c" : "/gc"}
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                      <div className="pt-8 border-t border-border/80 space-y-4 pb-4">
+                        {user ? (
+                          <>
+                            <button
+                              onClick={() => {
+                                setMobileNavOpen(false);
+                                setLogoutModalOpen(true);
+                              }}
+                              className="block text-3xl sm:text-4xl font-normal text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
                             >
-                              <span>CloseAI Chat</span>
-                            </Link>
-                            <Link
-                              href="/product/features"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              Codex
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                            </Link>
-                            <Link
-                              href="/product/features"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              Dots
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                            </Link>
-                          </div>
-                        </div>
+                              Log out
+                            </button>
 
-                        <div className="pt-4 border-t border-border/80">
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Resources
-                          </div>
-                          <div className="space-y-2.5">
-                            {[
-                              {
-                                label: "CloseAI Business",
-                                href: "/business/enterprise",
-                              },
-                              {
-                                label: "CloseAI Foundation",
-                                href: "/business/enterprise",
-                              },
-                            ].map((adv, i) => (
-                              <Link
-                                key={i}
-                                href={adv.href}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-base font-medium text-foreground transition-colors"
-                              >
-                                {adv.label}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {mobileSubMenu === "business" && (
-                      <div className="space-y-6 nav-dropdown-group">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Explore Business
-                          </div>
-                          <div className="space-y-3">
-                            {[
-                              {
-                                label: "Overview",
-                                href: "/business/enterprise",
-                              },
-                              {
-                                label: "Solutions",
-                                href: "/business/enterprise",
-                              },
-                              {
-                                label: "Plans",
-                                href: "/product/plans",
-                                target: "_blank",
-                                rel: "noopener noreferrer",
-                                icon: <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />,
-                              },
-                              {
-                                label: "Contact Sales",
-                                href: "/company/contact",
-                              },
-                              {
-                                label: "Customer Support",
-                                href: "/business/enterprise",
-                              },
-                            ].map((item, i) => (
-                              <Link
-                                key={i}
-                                href={item.href}
-                                target={item.target}
-                                rel={item.rel}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                              >
-                                {item.label}
-                                {item.icon}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="pt-4 border-t border-border/80">
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Resources
-                          </div>
-                          <div className="space-y-2.5">
-                            {[
-                              {
-                                label: "API Platform",
-                                href: "/product/api-docs",
-                              },
-                              {
-                                label: "Academy & Guides",
-                                href: "/foundation",
-                              },
-                            ].map((adv, i) => (
-                              <Link
-                                key={i}
-                                href={adv.href}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-base font-medium text-foreground transition-colors"
-                              >
-                                {adv.label}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {mobileSubMenu === "developers" && (
-                      <div className="space-y-6 nav-dropdown-group">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Explore Developers
-                          </div>
-                          <div className="space-y-3">
                             <Link
-                              href="/product/api-docs"
-                              target="_blank"
-                              rel="noopener noreferrer"
+                              href="/c"
                               onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                              className="block text-3xl sm:text-4xl font-medium text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
                             >
-                              APIs Platform
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                              <span>CloseAI chat</span>
                             </Link>
-                            <Link
-                              href="/research/overview"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              Open Models
-                            </Link>
-                            <Link
-                              href="/product/api-docs"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              <span>App SDKs</span>
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                            </Link>
-                          </div>
-                        </div>
-
-                        <div className="pt-4 border-t border-border/80">
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Resources
-                          </div>
-                          <div className="space-y-2.5">
-                            {[
-                              {
-                                label: "Developer Blogs",
-                                href: "/company/blogs",
-                              },
-                              {
-                                label: "Developer Showcase",
-                                href: "/company/blogs",
-                              },
-                            ].map((adv, i) => (
-                              <Link
-                                key={i}
-                                href={adv.href}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-base font-medium text-foreground transition-colors"
-                              >
-                                {adv.label}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {mobileSubMenu === "company" && (
-                      <div className="space-y-6 nav-dropdown-group">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Explore Company
-                          </div>
-                          <div className="space-y-3">
-                            <Link
-                              href="/company/about"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              About Us
-                            </Link>
-                            <Link
-                              href="/company/careers"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              <span>Careers</span>
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                            </Link>
-                            <Link
-                              href="/company/contact"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              Contact Us
-                            </Link>
-                            <Link
-                              href="/company/brand"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
-                            >
-                              <span>Brand</span>
-                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
-                            </Link>
-                          </div>
-                        </div>
-
-                        <div className="pt-4 border-t border-border/80">
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Resources
-                          </div>
-                          <div className="space-y-2.5">
-                            {[
-                              {
-                                label: "Terms of Use",
-                                href: "/policy/terms",
-                              },
-                              {
-                                label: "Privacy Policy",
-                                href: "/policy/privacy",
-                              },
-                              {
-                                label: "Cookie Policy",
-                                href: "/policy/cookies",
-                              },
-                            ].map((adv, i) => (
-                              <Link
-                                key={i}
-                                href={adv.href}
-                                onClick={() => setMobileNavOpen(false)}
-                                className="block text-base font-medium text-foreground transition-colors"
-                              >
-                                {adv.label}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {mobileSubMenu === "login" && (
-                      <div className="space-y-6">
-                        <div>
-                          <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
-                            Log in
-                          </div>
-                          <div className="space-y-3">
+                          </>
+                        ) : (
+                          <>
                             <button
                               type="button"
                               onClick={() => {
                                 setMobileNavOpen(false);
-                                setMobileSubMenu(null);
                                 openLoginModal();
                               }}
-                              className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:opacity-90 transition-colors py-1 cursor-pointer w-full outline-none"
+                              className="block text-3xl sm:text-4xl font-medium text-foreground hover:opacity-90 transition-colors py-1 text-left w-full cursor-pointer"
                             >
-                              CloseAI chat
+                              Sign up for free
                             </button>
+                            {isHomePage && (
+                              <Link
+                                href="/company/contact"
+                                onClick={() => setMobileNavOpen(false)}
+                                className="block text-3xl sm:text-4xl font-normal text-foreground hover:opacity-90 transition-colors py-1 text-left w-full cursor-pointer"
+                              >
+                                <span>Talk to us</span>
+                              </Link>
+                            )}
+
                             <button
                               type="button"
-                              className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground py-1 cursor-not-allowed opacity-60 w-full outline-none"
+                              onClick={() => navigateMobileSubMenu("login")}
+                              className="block text-3xl sm:text-4xl font-normal text-foreground hover:opacity-90 transition-colors py-1 text-left w-full cursor-pointer"
                             >
-                              <AnimatedComingSoonText
-                                label="API platform"
-                                comingSoonText="Coming soon"
-                              />
+                              Log in
                             </button>
-                          </div>
-                        </div>
+                          </>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </div>
-                </MobileNavSlide>
-              )}
+                    </div>
+                  </MobileNavSlide>
+                ) : (
+                  /* LEVEL 2: CATEGORY SUBMENU (Image 5) */
+                  <MobileNavSlide
+                    key={`sub:${mobileSubMenu}`}
+                    direction={mobileDirection}
+                  >
+                    <div className="grow shrink-0 py-6 flex flex-col justify-between">
+                      <div className="space-y-6">
+                        {/* Top Back Navigation Button */}
+                        <button
+                          onClick={() => navigateMobileSubMenu(null)}
+                          className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
+                        >
+                          <ChevronLeft className="w-5 h-5 stroke-[2]" />
+                          <span>Home</span>
+                        </button>
+
+                        {mobileSubMenu === "research" && (
+                          <div className="space-y-6 nav-dropdown-group">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Explore Research
+                              </div>
+                              <div className="space-y-3">
+                                {[
+                                  {
+                                    label: "Research Index",
+                                    icon: (
+                                      <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                    ),
+                                    href: "/research/overview",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                  },
+                                  {
+                                    label: "Research Overview",
+                                    icon: (
+                                      <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                    ),
+                                    href: "/research/overview",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                  },
+                                  {
+                                    label: "Economic Research",
+                                    href: "/research/overview",
+                                  },
+                                ].map((item, i) => (
+                                  <Link
+                                    key={i}
+                                    href={item.href}
+                                    target={item.target}
+                                    rel={item.rel}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                  >
+                                    {item.label}
+                                    {item.icon}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-border/80">
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Latest Advancements
+                              </div>
+                              <div className="space-y-2.5">
+                                {[
+                                  {
+                                    label: "Skydive",
+                                    href: "/research/overview",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                  },
+                                  {
+                                    label: "GPT-6.3 Astra",
+                                    icon: (
+                                      <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                    ),
+                                    href: "/research/overview",
+                                  },
+                                  {
+                                    label: "GPT-6.2 Astra",
+                                    href: "/research/overview",
+                                  },
+                                  {
+                                    label: "GPT-6.2 Sol",
+                                    href: "/research/overview",
+                                  },
+                                  {
+                                    label: "GPT-6.1 Terra",
+                                    href: "/research/overview",
+                                  },
+                                  {
+                                    label: "GPT-6 Astra",
+                                    href: "/research/overview",
+                                  },
+                                ].map((adv, i) => (
+                                  <Link
+                                    key={i}
+                                    href={adv.href}
+                                    target={adv.target}
+                                    rel={adv.rel}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-base font-medium text-foreground transition-colors"
+                                  >
+                                    {adv.label}
+                                    {adv.icon}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {mobileSubMenu === "products" && (
+                          <div className="space-y-6 nav-dropdown-group">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Explore Products
+                              </div>
+                              <div className="space-y-3">
+                                <Link
+                                  href={user ? "/c" : "/gc"}
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  <span>CloseAI Chat</span>
+                                </Link>
+                                <Link
+                                  href="/product/features"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  Codex
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                                <Link
+                                  href="/product/features"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  Dots
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-border/80">
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Resources
+                              </div>
+                              <div className="space-y-2.5">
+                                {[
+                                  {
+                                    label: "CloseAI Business",
+                                    href: "/business/enterprise",
+                                  },
+                                  {
+                                    label: "CloseAI Foundation",
+                                    href: "/business/enterprise",
+                                  },
+                                ].map((adv, i) => (
+                                  <Link
+                                    key={i}
+                                    href={adv.href}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-base font-medium text-foreground transition-colors"
+                                  >
+                                    {adv.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {mobileSubMenu === "business" && (
+                          <div className="space-y-6 nav-dropdown-group">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Explore Business
+                              </div>
+                              <div className="space-y-3">
+                                {[
+                                  {
+                                    label: "Overview",
+                                    href: "/business/enterprise",
+                                  },
+                                  {
+                                    label: "Solutions",
+                                    href: "/business/enterprise",
+                                  },
+                                  {
+                                    label: "Plans",
+                                    href: "/product/plans",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                    icon: (
+                                      <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                    ),
+                                  },
+                                  {
+                                    label: "Contact Sales",
+                                    href: "/company/contact",
+                                  },
+                                  {
+                                    label: "Customer Support",
+                                    href: "/business/enterprise",
+                                  },
+                                ].map((item, i) => (
+                                  <Link
+                                    key={i}
+                                    href={item.href}
+                                    target={item.target}
+                                    rel={item.rel}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                  >
+                                    {item.label}
+                                    {item.icon}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-border/80">
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Resources
+                              </div>
+                              <div className="space-y-2.5">
+                                {[
+                                  {
+                                    label: "API Platform",
+                                    href: "/product/api-docs",
+                                  },
+                                  {
+                                    label: "Academy & Guides",
+                                    href: "/foundation",
+                                  },
+                                ].map((adv, i) => (
+                                  <Link
+                                    key={i}
+                                    href={adv.href}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-base font-medium text-foreground transition-colors"
+                                  >
+                                    {adv.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {mobileSubMenu === "developers" && (
+                          <div className="space-y-6 nav-dropdown-group">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Explore Developers
+                              </div>
+                              <div className="space-y-3">
+                                <Link
+                                  href="/product/api-docs"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  APIs Platform
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                                <Link
+                                  href="/research/overview"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  Open Models
+                                </Link>
+                                <Link
+                                  href="/product/api-docs"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  <span>App SDKs</span>
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-border/80">
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Resources
+                              </div>
+                              <div className="space-y-2.5">
+                                {[
+                                  {
+                                    label: "Developer Blogs",
+                                    href: "/company/blogs",
+                                  },
+                                  {
+                                    label: "Developer Showcase",
+                                    href: "/company/blogs",
+                                  },
+                                ].map((adv, i) => (
+                                  <Link
+                                    key={i}
+                                    href={adv.href}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-base font-medium text-foreground transition-colors"
+                                  >
+                                    {adv.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {mobileSubMenu === "company" && (
+                          <div className="space-y-6 nav-dropdown-group">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Explore Company
+                              </div>
+                              <div className="space-y-3">
+                                <Link
+                                  href="/company/about"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  About Us
+                                </Link>
+                                <Link
+                                  href="/company/careers"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  <span>Careers</span>
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                                <Link
+                                  href="/company/contact"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  Contact Us
+                                </Link>
+                                <Link
+                                  href="/company/brand"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
+                                >
+                                  <span>Brand</span>
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
+                                </Link>
+                              </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-border/80">
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Resources
+                              </div>
+                              <div className="space-y-2.5">
+                                {[
+                                  {
+                                    label: "Terms of Use",
+                                    href: "/policy/terms",
+                                  },
+                                  {
+                                    label: "Privacy Policy",
+                                    href: "/policy/privacy",
+                                  },
+                                  {
+                                    label: "Cookie Policy",
+                                    href: "/policy/cookies",
+                                  },
+                                ].map((adv, i) => (
+                                  <Link
+                                    key={i}
+                                    href={adv.href}
+                                    onClick={() => setMobileNavOpen(false)}
+                                    className="block text-base font-medium text-foreground transition-colors"
+                                  >
+                                    {adv.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {mobileSubMenu === "login" && (
+                          <div className="space-y-6">
+                            <div>
+                              <div className="text-base uppercase tracking-wider text-muted-foreground font-semibold mb-3">
+                                Log in
+                              </div>
+                              <div className="space-y-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setMobileNavOpen(false);
+                                    setMobileSubMenu(null);
+                                    openLoginModal();
+                                  }}
+                                  className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground hover:opacity-90 transition-colors py-1 cursor-pointer w-full outline-none"
+                                >
+                                  CloseAI chat
+                                </button>
+                                <button
+                                  type="button"
+                                  className="block text-left text-2xl sm:text-3xl font-medium tracking-tight text-foreground py-1 cursor-not-allowed opacity-60 w-full outline-none"
+                                >
+                                  <AnimatedComingSoonText
+                                    label="API platform"
+                                    comingSoonText="Coming soon"
+                                  />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </MobileNavSlide>
+                )}
               </AnimatePresence>
             </div>
           )}

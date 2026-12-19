@@ -705,72 +705,11 @@ export default function GuestChatSessionPage() {
           </div>
 
           {/* Center Brand Text — properly centered on small screens */}
-          <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
+          {/* <div className="xl:hidden absolute inset-0 pt-[env(safe-area-inset-top,0px)] flex items-center justify-center pointer-events-none">
             <span className="bg-background rounded-full h-10 px-4 flex items-center justify-center font-medium text-xl tracking-tight text-foreground select-none">
               <span className="leading-none -translate-y-px supports-[text-box:trim-both_cap_alphabetic]:translate-y-0 [text-box:trim-both_cap_alphabetic]">CloseAI</span>
             </span>
-          </div>
-
-            {/* CloseAI with ChevronDown and Popover — small screen devices only (xl:hidden) */}
-            {/* <div className="xl:hidden group -ml-1">
-              <Popover
-                open={modelDropdownOpen}
-                onOpenChange={setModelDropdownOpen}
-              >
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    className="h-10 px-2 sm:px-4 flex items-center gap-2 rounded-xl hover:bg-secondary text-foreground text-2xl font-medium tracking-tight transition-colors cursor-pointer data-[state=open]:bg-secondary"
-                  >
-                    <span className="leading-none">CloseAI</span>
-                    <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align={'start'}
-                  sideOffset={isMobileScreen ? 6 : 5}
-                  collisionPadding={isMobileScreen ? 16 : 8}
-                  animate={false}
-                  onOpenAutoFocus={(e) => e.preventDefault()}
-                  className={cn(
-                    "p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-hidden text-left z-50 transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0",
-                    isMobileScreen ? "w-[calc(100vw-2rem)] max-w-[350px]" : "w-[350px]"
-                  )}
-                >
-                  <div className="hidden xl:block h-32 w-full relative overflow-hidden bg-gradient-to-br from-[#9eb1ff] via-[#b6c7ff] to-[#cfe2fe]" />
-                  <div className="p-4">
-                    <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
-                      Try advanced features for free
-                    </h4>
-                    <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
-                      Log in to get efficient responses, upload files, plus thinking capabilities, upload files, and more.
-                    </p>
-                    <div className="flex items-center gap-2 mt-4">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModelDropdownOpen(false);
-                          handleOpenLogin();
-                        }}
-                        className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
-                      >
-                        Sign up for free
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModelDropdownOpen(false);
-                          handleOpenLogin();
-                        }}
-                        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background select-none"
-                      >
-                        Log in
-                      </button>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div> */}
+          </div> */}
 
           {/* Right area */}
           <div className="flex items-center pointer-events-auto pr-3 sm:pr-0">
@@ -778,17 +717,17 @@ export default function GuestChatSessionPage() {
               <button
                 type="button"
                 onClick={() => handleOpenLogin()}
-                className="max-xl:hidden h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none shrink-0"
+                className="h-10 px-4 rounded-full bg-card hover:bg-secondary text-card-foreground max-xl:text-muted-foreground max-xl:hover:text-foreground border border-border/80 dark:border-white/10 dark:bg-[#303030] dark:hover:bg-[#404040] text-base font-normal transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background select-none shrink-0"
               >
-                Sign up for free
+                Log in
               </button>
 
               <button
                 type="button"
                 onClick={() => handleOpenLogin()}
-                className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-semibold transition-all cursor-pointer flex items-center justify-center text-center leading-none shrink-0 select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                className="max-xl:hidden h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-semibold transition-all cursor-pointer flex items-center justify-center text-center leading-none shrink-0 select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
               >
-                Log in
+                Sign up for free
               </button>
             </div>
           </div>

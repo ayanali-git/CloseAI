@@ -124,8 +124,8 @@ function CookieDrawer() {
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 overflow-hidden rounded-none border-0 bg-[#f3f3f3]/[0.85] pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
-            isGuest ? "dark:bg-[#303030]/80" : "dark:bg-[#101010]/80"
+            "z-40 mt-0 overflow-hidden rounded-none border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            isGuest ? "dark:border-white/10 dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
           )}
         >
           <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-auto overflow-y-auto overscroll-contain">
@@ -158,7 +158,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={cancel}
                       className={cn(
-                        "flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
                         isGuest
                           ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
                           : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
@@ -190,7 +190,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={() => save(cookiePreferences(false))}
                       className={cn(
-                        "flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
                         isGuest
                           ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
                           : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
@@ -306,7 +306,7 @@ export function Footer() {
               <CloseAIIcon size={30} />
             </Link>
             <p className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground">
-              <span>CloseAI © 2026.</span>
+              <span>CloseAI © 2026</span>
               <span className="inline-flex items-center whitespace-nowrap">
                 <button
                   type="button"
@@ -315,7 +315,7 @@ export function Footer() {
                 >
                   Manage Cookies
                 </button>
-                {/* <span className="relative">.</span> */}
+                <span className="relative">.</span>
               </span>
             </p>
             <p className="mt-2 flex items-center">

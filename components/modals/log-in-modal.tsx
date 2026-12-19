@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadingButtonLabel } from "@/components/ui/button";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -11,8 +11,7 @@ import { getAuthCallbackUrl } from "@/lib/url";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { AlertCircle, X, Phone, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CountDropdownMenu, CountryItem } from "@/components/ui/count-dropdown-menu";
-import countriesData from "@/data/countries.json";
+import { CountDropdownMenu } from "@/components/ui/count-dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 
@@ -57,13 +56,6 @@ export function LoginModal({
   const [authError, setAuthError] = useState<string | null>(initialError || null);
   const [errors, setErrors] = useState<AuthFormErrors>({});
   const [submitted, setSubmitted] = useState(false);
-
-  const selectedCountry = useMemo(
-    () =>
-      (countriesData as CountryItem[]).find((c) => c.code === countryCode) ||
-      (countriesData as CountryItem[])[0],
-    [countryCode]
-  );
 
   // Sync initialError if provided from parent
   useEffect(() => {
@@ -444,10 +436,10 @@ export function LoginModal({
             <div>
               <div
                 className={cn(
-                  "h-10 rounded-full border px-4 flex items-center transition-all",
+                  "h-10 rounded-full border pl-[1.375rem] pr-4 flex items-center transition-all",
                   submitted && errors.email
                     ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                    : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
+                    : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-transparent focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                 )}
               >
                 <input
@@ -493,15 +485,12 @@ export function LoginModal({
               <div>
                 <div
                   className={cn(
-                    "h-10 rounded-full border px-4 flex items-center gap-3 transition-all",
+                    "h-10 rounded-full border pl-[1.375rem] pr-4 flex items-center transition-all",
                     submitted && errors.phone
                       ? "border-red-500 ring-2 ring-red-500 ring-offset-2 ring-offset-white"
-                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-none focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
+                      : "bg-background dark:ring-offset-background dark:focus-within:ring-offset-background border-border/80 dark:border-transparent focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white"
                   )}
                 >
-                  <span className="text-base text-foreground font-normal select-none shrink-0 pl-1">
-                    {selectedCountry.dial_code}
-                  </span>
                   <input
                     type="tel"
                     name="tel"

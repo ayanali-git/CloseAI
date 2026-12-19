@@ -46,9 +46,9 @@ export default function EnterprisePage() {
         <div className="flex flex-wrap items-center gap-4">
           <Link
             href="/company/contact"
-            className="flex h-10 w-fit items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
-            Contact us
+            Contact Us
           </Link>
           <Button asChild className="group rounded-full h-10 px-4 font-medium bg-foreground text-background hover:opacity-90 active:opacity-60 cursor-pointer">
             <Link href="/product/plans" className="inline-flex items-center justify-center">

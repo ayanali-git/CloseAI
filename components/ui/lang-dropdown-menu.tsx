@@ -306,7 +306,7 @@ export function LangDropdownMenu({
                       {/* Top Box: Languages List Card */}
                       <div
                         className={cn(
-                          "flex flex-col rounded-3xl overflow-hidden",
+                          "flex flex-col rounded-[25px] sm:rounded-3xl overflow-hidden",
                           "bg-white border border-border/80 dark:border-none",
                           isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
                         )}
