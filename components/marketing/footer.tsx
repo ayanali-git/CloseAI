@@ -74,28 +74,45 @@ function CookieDrawer() {
   const [open, setOpen] = useState(false);
   const { isGuest } = useModalTheme(undefined, open);
   const [draft, setDraft] = useState<CookiePreferences | null>(null);
+  const [pending, setPending] = useState<CookiePreferences | null>(null);
   const managing = draft !== null;
+  const preferencesToAccept = pending ?? cookiePreferences(true);
+  const allEnabled = cookieOptions.every(([key]) => preferencesToAccept[key]);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    function manage() {
-      triggerRef.current = document.activeElement as HTMLElement;
-      setDraft(cookiePreferences());
-      setOpen(true);
-    }
     setOpen(!hasCookieChoice());
-    window.addEventListener(manageCookiesEvent, manage);
-    return () => window.removeEventListener(manageCookiesEvent, manage);
   }, []);
 
   useEffect(() => {
-    if (managing && open) titleRef.current?.focus({ preventScroll: true });
-  }, [managing, open]);
+    function manage() {
+      triggerRef.current = document.activeElement as HTMLElement;
+      setDraft(pending ?? cookiePreferences());
+      setOpen(true);
+    }
+    window.addEventListener(manageCookiesEvent, manage);
+    return () => window.removeEventListener(manageCookiesEvent, manage);
+  }, [pending]);
+
+  useEffect(() => {
+    if (open && (managing || pending)) titleRef.current?.focus({ preventScroll: true });
+  }, [managing, open, pending]);
 
   function save(preferences: CookiePreferences) {
     saveCookiePreferences(preferences);
     setOpen(false);
+  }
+
+  function savePreferences(preferences: CookiePreferences) {
+    if (hasCookieChoice()) {
+      save(preferences);
+      return;
+    }
+
+    // First-time choices take effect only after confirmation on the banner.
+    setPending(preferences);
+    setDraft(null);
   }
 
   function cancel() {
@@ -125,14 +142,15 @@ function CookieDrawer() {
           showHandle={false}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
+            setPending(null);
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 overflow-hidden rounded-t-sm border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
             isGuest ? "dark:border-white/10 dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
           )}
         >
-          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-auto overflow-y-auto overscroll-contain">
+          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto overscroll-none touch-pan-y">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
                 <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
@@ -172,7 +190,7 @@ function CookieDrawer() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => save(draft)}
+                      onClick={() => savePreferences(draft)}
                       className={cn(
                         "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
                         isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
@@ -204,13 +222,13 @@ function CookieDrawer() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => save(cookiePreferences(true))}
+                      onClick={() => save(preferencesToAccept)}
                       className={cn(
                         "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
                         isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
                       )}
                     >
-                      Accept all
+                      {allEnabled ? "Accept all" : "Accept"}
                     </button>
                   </>
                 )}

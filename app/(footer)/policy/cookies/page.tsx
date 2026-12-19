@@ -75,8 +75,10 @@ export default function CookiesPage() {
           <p>
             Choose <strong>reject non-essential</strong> on the banner to turn off all four
             optional categories. To choose individually, open <strong>manage cookies</strong>,
-            adjust the switches and select <strong>save preferences</strong>. You can change
-            these choices at any time in this browser.
+            adjust the switches and select <strong>save preferences</strong>. When the banner
+            returns, select <strong>Accept</strong> to apply your choices. If all four switches
+            are on, the button reads <strong>Accept all</strong>. You can change your choices
+            at any time from the footer.
           </p>
           <ul className="list-disc space-y-2 pl-6">
             <li><strong>Functional cookies:</strong> Remember how you arranged the chat interface.</li>

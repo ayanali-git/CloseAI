@@ -522,7 +522,6 @@ function HeaderDrawerBody({
 }) {
   const reduceMotion = useReducedMotion();
   const isPresent = useIsPresent();
-  const outerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | null>(null);
   const [isFullHeight, setIsFullHeight] = useState(false);
@@ -531,13 +530,18 @@ function HeaderDrawerBody({
   useIsomorphicLayoutEffect(() => {
     const el = contentRef.current;
     if (!el || !isPresent) return;
+    const searchPanel = isSearch ? el.querySelector('[role="dialog"]') : null;
 
     const update = () => {
       if (!isPresent) return;
       const nextHeight = el.getBoundingClientRect().height;
-      const outerTop = outerRef.current?.getBoundingClientRect().top ?? 0;
-      const maxDrawerHeight = window.innerHeight - outerTop;
-      setIsFullHeight(isSearch && nextHeight >= maxDrawerHeight - 2);
+      // Safari's visible viewport can differ from innerHeight. Use the panel's 100dvh cap.
+      if (searchPanel) {
+        const maxHeight = parseFloat(getComputedStyle(searchPanel).maxHeight);
+        setIsFullHeight(searchPanel.getBoundingClientRect().height >= maxHeight - 1);
+      } else {
+        setIsFullHeight(false);
+      }
       if (heightRef.current === nextHeight) return;
       heightRef.current = nextHeight;
       setHeight(nextHeight);
@@ -563,7 +567,7 @@ function HeaderDrawerBody({
 
   return (
     <motion.div
-      ref={outerRef}
+      data-search-full={isSearch && isFullHeight ? "" : undefined}
       initial={{ height: collapsedHeight }}
       animate={{ height: height ?? collapsedHeight }}
       exit={{ height: collapsedHeight }}
@@ -1514,8 +1518,8 @@ export function MarketingHeader() {
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "absolute inset-0 z-40 overflow-clip xl:fixed xl:top-16 xl:bg-background/80",
-          searchBackdrop ? "bg-background/80" : "bg-background",
+          "absolute inset-0 z-40 xl:fixed xl:top-16 xl:bg-background/80",
+          searchBackdrop ? "marketing-search-backdrop bg-background/80" : "bg-background",
           !isLocked && "hidden",
           drawerOpen ? "overscroll-none touch-none" : "pointer-events-none"
         )}
@@ -1527,9 +1531,7 @@ export function MarketingHeader() {
           setMobileNavOpen(false);
           if (isSearchOpen) closeSearch();
         }}
-      >
-        {searchBackdrop && <div aria-hidden="true" className="search-toolbar-underlay hidden" />}
-      </motion.div>
+      />
 
       <header
         ref={headerRef}
