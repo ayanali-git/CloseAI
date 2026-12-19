@@ -784,20 +784,44 @@ html:not(.dark) .token.important {
   [data-marketing-guest] {
     position: relative;
   }
+}
 
-  /* iOS Safari can retain a solid toolbar tint after a fixed drawer closes.
-     Keep a transparent layer at the sampling edge without adding page height. */
-  @supports (-webkit-touch-callout: none) {
-    [data-marketing-guest]::after {
-      content: "";
-      position: sticky;
-      bottom: -2px;
-      z-index: 51;
-      flex: 0 0 6px;
-      margin-top: -6px;
-      pointer-events: none;
-      background: transparent;
-    }
+.marketing-toolbar-fill {
+  display: none;
+}
+
+@supports (-webkit-touch-callout: none) {
+  [data-marketing-guest] {
+    position: relative;
+  }
+
+  /* Paint in document coordinates below the visible drawer. Fixed panels can
+     be clipped at the viewport edge while Safari still shows the page beneath. */
+  .marketing-toolbar-fill[data-header-drawer],
+  :where(body:has([data-cookie-drawer])) .marketing-toolbar-fill {
+    display: block;
+    position: absolute;
+    inset: min(100%, calc(var(--page-y, 0px) + 100dvh - 1px)) 0 0;
+    z-index: 41;
+    pointer-events: none;
+    background-color: hsl(var(--card));
+  }
+
+  /* Navigation and search sit above the cookie banner when both are present. */
+  .marketing-toolbar-fill[data-header-drawer] {
+    background-color: hsl(var(--background));
+  }
+
+  /* Keep the sampling edge transparent so the toolbar can clear on close. */
+  [data-marketing-guest]::after {
+    content: "";
+    position: sticky;
+    bottom: -2px;
+    z-index: 51;
+    flex: 0 0 6px;
+    margin-top: -6px;
+    pointer-events: none;
+    background: transparent;
   }
 }
 

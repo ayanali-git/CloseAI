@@ -1218,13 +1218,21 @@ export function MarketingHeader() {
   const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const toolbarFillRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const foundationRef = useRef<HTMLAnchorElement>(null);
   const [foundationOffset, setFoundationOffset] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0);
+  useIsomorphicLayoutEffect(() => {
+    const fill = CSS.supports("-webkit-touch-callout", "none")
+      ? toolbarFillRef.current
+      : null;
+    const onScroll = () => {
+      setScrolled(window.scrollY > 0);
+      // The non-modal cookie banner allows the page to scroll underneath it.
+      fill?.style.setProperty("--page-y", `${window.scrollY}px`);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -1507,7 +1515,12 @@ export function MarketingHeader() {
 
   return (
     <>
-      {/* On mobile, cover the document behind Safari’s floating toolbar too. */}
+      <div
+        ref={toolbarFillRef}
+        aria-hidden="true"
+        className="marketing-toolbar-fill"
+        data-header-drawer={isLocked || undefined}
+      />
       <motion.div
         initial={false}
         animate={{ opacity: drawerOpen ? 1 : 0 }}

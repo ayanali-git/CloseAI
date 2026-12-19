@@ -116,6 +116,7 @@ function CookieDrawer() {
         onOpenChange={(next) => { if (!next && draft) cancel(); }}
       >
         <DrawerContent
+          data-cookie-drawer=""
           data-vaul-no-drag=""
           showOverlay={false}
           showHandle={false}
