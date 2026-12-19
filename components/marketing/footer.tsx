@@ -45,6 +45,8 @@ function cookiePreferences(all?: boolean): CookiePreferences {
   ) as CookiePreferences;
 }
 
+const defaultCookiePreferences = cookiePreferences(true);
+
 function CookieTextAction({
   children,
   onClick,
@@ -76,8 +78,12 @@ function CookieDrawer() {
   const [draft, setDraft] = useState<CookiePreferences | null>(null);
   const [pending, setPending] = useState<CookiePreferences | null>(null);
   const managing = draft !== null;
-  const preferencesToAccept = pending ?? cookiePreferences(true);
+  const preferencesToAccept = pending ?? defaultCookiePreferences;
   const allEnabled = cookieOptions.every(([key]) => preferencesToAccept[key]);
+  const drawerSurface = cn(
+    "bg-white backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
+    isGuest ? "dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
+  );
   const titleRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -88,12 +94,12 @@ function CookieDrawer() {
   useEffect(() => {
     function manage() {
       triggerRef.current = document.activeElement as HTMLElement;
-      setDraft(pending ?? cookiePreferences());
+      setDraft(hasCookieChoice() ? cookiePreferences() : preferencesToAccept);
       setOpen(true);
     }
     window.addEventListener(manageCookiesEvent, manage);
     return () => window.removeEventListener(manageCookiesEvent, manage);
-  }, [pending]);
+  }, [preferencesToAccept]);
 
   useEffect(() => {
     if (open && (managing || pending)) titleRef.current?.focus({ preventScroll: true });
@@ -123,7 +129,9 @@ function CookieDrawer() {
   return (
     <>
       <div aria-hidden="true" className="cookie-drawer-underlay hidden">
-        <div />
+        <div>
+          <div className={cn("absolute inset-x-0 top-0 h-[100lvh]", drawerSurface)} />
+        </div>
       </div>
       <Drawer
         direction="bottom"
@@ -146,8 +154,9 @@ function CookieDrawer() {
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 bg-white pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground backdrop-blur-2xl outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
-            isGuest ? "dark:border-white/10 dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
+            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            drawerSurface,
+            isGuest && "dark:border-white/10"
           )}
         >
           <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto overscroll-none touch-pan-y">

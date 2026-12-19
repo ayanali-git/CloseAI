@@ -806,16 +806,9 @@ html:not(.dark) .token.important {
       display: block;
       pointer-events: none;
       position: sticky;
-      top: calc(100dvh - 1px);
-      height: 1px;
-    }
-
-    .cookie-drawer-underlay > div::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 100lvh;
-      background: hsl(var(--card));
+      /* Start exactly at the drawer edge to avoid doubling the translucent tint. */
+      top: 100dvh;
+      height: 0;
     }
 
     /* Clear Safari's toolbar tint when the drawer closes. */
