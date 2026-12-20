@@ -1654,7 +1654,7 @@ export function Sidebar({
                     >
                       {isAuthenticated && !shouldShowPanelIcon ? (
                         <CloseAIIcon
-                          size={30}
+                          size={25}
                           className="w-5 h-5 hover:opacity-90 transition-colors"
                         />
                       ) : (

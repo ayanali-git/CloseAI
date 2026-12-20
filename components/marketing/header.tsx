@@ -844,9 +844,9 @@ function SearchMegaMenuPanel({
               <label
                 style={{ height: `${rows}lh` }}
                 className={cn(
-                  "flex items-center box-content py-3 rounded-full bg-white border border-border/80 dark:border-none cursor-text",
+                  "flex items-center box-content py-2 rounded-full bg-white border border-border/80 cursor-text",
                   "text-base leading-relaxed min-[1281px]:leading-[calc(17px*1.625)]",
-                  user ? "dark:bg-[#101010]" : "dark:bg-[#303030]"
+                  user ? "dark:bg-[#101010] dark:border-border/80" : "dark:bg-[#303030] dark:border-white/10"
                 )}
               >
                 <textarea
@@ -876,7 +876,7 @@ function SearchMegaMenuPanel({
                   type="submit"
                   onMouseDown={(e) => e.preventDefault()}
                   className=
-                    "absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
+                    "absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
                   aria-label="Submit search"
                 >
                   <ArrowUp className="w-5 h-5 stroke-[3]" />
@@ -1021,6 +1021,7 @@ function SearchMegaMenuPanel({
                           <SearchQuickActions
                             chatHref={user ? "/c" : "/gc"}
                             onNavigate={onCloseSearch}
+                            user={user}
                           />
                         )}
                       </div>
@@ -1052,6 +1053,7 @@ function SearchMegaMenuPanel({
                           <SearchQuickActions
                             chatHref={user ? "/c" : "/gc"}
                             onNavigate={onCloseSearch}
+                            user={user}
                           />
                         </aside>
                       )}
@@ -1080,7 +1082,7 @@ function SearchMegaMenuPanel({
                   });
                 }}
                 aria-label="Scroll to top"
-                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
                 <ArrowUp className="w-5 h-5" />
               </button>
@@ -1147,10 +1149,12 @@ function MobileNavSlide({
 function SearchQuickActions({
   chatHref,
   onNavigate,
+  user,
   className,
 }: {
   chatHref: string;
   onNavigate: () => void;
+  user: ReturnType<typeof useAuth>["user"];
   className?: string;
 }) {
   return (
@@ -1158,7 +1162,7 @@ function SearchQuickActions({
       <Link
         href="/company/contact"
         onClick={onNavigate}
-        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
         Contact Us
       </Link>
@@ -1516,7 +1520,7 @@ export function MarketingHeader() {
               >
                 {isSearchOpen ? (
                   <CloseAIIcon
-                    size={30}
+                    size={25}
                     className="w-5 h-5 hover:opacity-90 transition-colors"
                   />
                 ) : (
@@ -1710,7 +1714,7 @@ export function MarketingHeader() {
               <button
                 type="button"
                 onClick={closeSearch}
-                className="w-10 h-10 rounded-full border border-border/80 dark:border-white/10 bg-background hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                 aria-label="Close search"
               >
                 <X className="w-5 h-5" />
@@ -1735,7 +1739,7 @@ export function MarketingHeader() {
                       <button
                         type="button"
                         onClick={() => setLogoutModalOpen(true)}
-                        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-none bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       >
                         <span>Log out</span>
                       </button>
@@ -1902,7 +1906,7 @@ export function MarketingHeader() {
           {/* ---------------------------------------------------------------- */}
           {isSearchOpen && (
             <SearchMegaMenuPanel
-              rows={1}
+              rows={2}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               submittedQuery={submittedQuery}

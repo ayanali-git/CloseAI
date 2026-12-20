@@ -50,7 +50,7 @@ export default function CareersPage() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/company/contact"
-            className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Contact Us
           </Link>
@@ -302,7 +302,7 @@ export default function CareersPage() {
             <div className="pt-2">
               <Button
                 asChild
-                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
                 <Link href="/research/overview">
                   <span>Explore research</span>
@@ -348,7 +348,7 @@ export default function CareersPage() {
             <div className="pt-2">
               <Button
                 asChild
-                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
                 <Link href="/research/safety">
                   <span>Explore safety</span>

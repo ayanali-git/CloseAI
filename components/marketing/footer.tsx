@@ -350,7 +350,7 @@ export function Footer() {
               aria-label="CloseAI"
               className="inline-flex self-start rounded-full text-foreground hover:opacity-90 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
             >
-              <CloseAIIcon size={30} />
+              <CloseAIIcon size={50} />
             </Link>
             <p className="mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-muted-foreground">
               <span>CloseAI © 2026</span>

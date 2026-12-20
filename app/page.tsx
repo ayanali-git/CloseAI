@@ -38,44 +38,24 @@ export default function LandingPage() {
   const [hoveredResearch, setHoveredResearch] = useState<number | null>(null);
   const [hoveredBusiness, setHoveredBusiness] = useState<number | null>(null);
 
-  // Dynamic bottom offset to ensure bottom of left card part (image) aligns horizontally with Item 3 card part at max scroll
-  const [spotlightBottomOffset, setSpotlightBottomOffset] =
-    useState<number>(3);
-  const leftColRef = useRef<HTMLDivElement>(null);
-  const leftCardImgRef = useRef<HTMLDivElement>(null);
-  const item3Ref = useRef<HTMLAnchorElement>(null);
-  const rightCardImgRef = useRef<HTMLDivElement>(null);
+  // Equal space below both images keeps their bottom edges aligned at the sticky stop.
+  const [captionDifference, setCaptionDifference] = useState(0);
+  const leftCaptionRef = useRef<HTMLDivElement>(null);
+  const lastCaptionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const updateSpotlightOffset = () => {
-      if (typeof window === "undefined") return;
-      if (window.innerWidth < 1280) {
-        setSpotlightBottomOffset(0);
-        return;
-      }
-      if (
-        leftColRef.current &&
-        leftCardImgRef.current &&
-        item3Ref.current &&
-        rightCardImgRef.current
-      ) {
-        const leftDistance =
-          leftColRef.current.getBoundingClientRect().bottom -
-          leftCardImgRef.current.getBoundingClientRect().bottom;
-        const rightDistance =
-          item3Ref.current.getBoundingClientRect().bottom -
-          rightCardImgRef.current.getBoundingClientRect().bottom;
-        const diff = Math.max(0, Math.round(leftDistance - rightDistance));
-        setSpotlightBottomOffset(diff);
-      }
-    };
+    const left = leftCaptionRef.current;
+    const last = lastCaptionRef.current;
+    if (!left || !last) return;
 
-    updateSpotlightOffset();
-    window.addEventListener("resize", updateSpotlightOffset);
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      document.fonts.ready.then(updateSpotlightOffset);
-    }
-    return () => window.removeEventListener("resize", updateSpotlightOffset);
+    const observer = new ResizeObserver(() => {
+      setCaptionDifference(
+        left.getBoundingClientRect().height - last.getBoundingClientRect().height
+      );
+    });
+    observer.observe(left);
+    observer.observe(last);
+    return () => observer.disconnect();
   }, []);
 
   const handleHeroSubmit = (e: React.FormEvent) => {
@@ -160,8 +140,8 @@ export default function LandingPage() {
           >
             <div
               className={cn(
-                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border border-border/80 dark:border-none p-3 flex items-end gap-2 transition-all cursor-text select-text",
-                user ? "dark:bg-[#101010]" : "dark:bg-[#303030]"
+                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border p-4 flex items-end gap-2 transition-all cursor-text select-text",
+                user ? "dark:bg-[#101010] border-border/80" : "dark:bg-[#303030] border-border/80 dark:border-white/10",
               )}
             >
               <textarea
@@ -174,7 +154,7 @@ export default function LandingPage() {
                   }
                 }}
                 placeholder="Ask CloseAI"
-                rows={3}
+                rows={4}
                 disabled={isSubmitting}
                 className="flex-1 min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text"
               />
@@ -265,8 +245,8 @@ export default function LandingPage() {
           >
             {/* STICKY LEFT COLUMN TRACK */}
             <div
-              ref={leftColRef}
-              className="w-full md:w-[56%] lg:w-[58%] xl:w-[70%] relative md:sticky md:top-[var(--marketing-header-height)] md:self-start"
+              className="w-full md:w-[56%] lg:w-[58%] xl:w-[70%] relative md:sticky md:top-[var(--marketing-header-height)] md:self-start md:pb-[var(--caption-padding)]"
+              style={{ "--caption-padding": Math.max(0, -captionDifference) + "px" } as React.CSSProperties}
             >
               <Link
                 href={user ? "/c" : "/gc"}
@@ -279,7 +259,6 @@ export default function LandingPage() {
               >
                 {/* Big Card */}
                 <div
-                  ref={leftCardImgRef}
                   className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
@@ -292,7 +271,7 @@ export default function LandingPage() {
                 </div>
 
                 {/* Left Title & Tag Below Card */}
-                <div className="mt-4 flex flex-col gap-5 max-w-3xl">
+                <div ref={leftCaptionRef} className="mt-4 flex flex-col gap-5 max-w-3xl">
                   <h2
                     className={cn(
                       "2xl:whitespace-nowrap text-4xl sm:text-5xl font-medium tracking-tight leading-snug transition-colors",
@@ -314,12 +293,8 @@ export default function LandingPage() {
 
             {/* SCROLLING RIGHT COLUMN: 3 Items Stream (one by one) */}
             <div
-              className="w-full md:w-[36%] lg:w-[38%] xl:w-[30%] flex flex-col gap-8 lg:gap-10"
-              style={
-                spotlightBottomOffset > 0
-                  ? { paddingBottom: `${spotlightBottomOffset}px` }
-                  : undefined
-              }
+              className="w-full md:w-[36%] lg:w-[38%] xl:w-[30%] flex flex-col gap-8 lg:gap-10 md:pb-[var(--caption-padding)]"
+              style={{ "--caption-padding": Math.max(0, captionDifference) + "px" } as React.CSSProperties}
             >
               {/* Item 1 */}
                <Link
@@ -332,7 +307,6 @@ export default function LandingPage() {
                 )}
               >
                 <div
-                  ref={rightCardImgRef}
                   className="relative w-full aspect-square rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
@@ -416,7 +390,7 @@ export default function LandingPage() {
                     className="object-cover object-left"
                   />
                 </div>
-                <div className="mt-3 md:mt-4 flex flex-col gap-2.5 sm:gap-3">
+                <div ref={lastCaptionRef} className="mt-3 md:mt-4 flex flex-col gap-2.5 sm:gap-3">
                   <h3
                     className={cn(
                       "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",

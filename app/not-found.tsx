@@ -302,7 +302,7 @@ export default function NotFound() {
           <div className="pointer-events-auto flex items-center justify-center gap-3 mt-6 sm:mt-8">
             <Link
               href="/company/contact"
-              className={`flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:border-none cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background ${isGuest ? "dark:bg-[#303030] dark:hover:bg-[#404040]" : "dark:bg-[#101010] dark:hover:bg-[#202020]"}`}
+              className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
             >
               Contact Us
             </Link>
