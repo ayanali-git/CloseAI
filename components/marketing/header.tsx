@@ -1206,7 +1206,7 @@ export function MarketingHeader() {
   const tryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
-  const foundationRef = useRef<HTMLAnchorElement>(null);
+  const foundationRef = useRef<HTMLButtonElement>(null);
   const [foundationOffset, setFoundationOffset] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -1411,6 +1411,11 @@ export function MarketingHeader() {
     setActiveMenu((menu) => (menu === "login" ? null : menu));
   };
 
+  const handleLogin = () => {
+    setActiveMenu(null);
+    openLoginModal();
+  };
+
   const handleMouseLeave = () => {
     setHoveredNav(null);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -1439,7 +1444,10 @@ export function MarketingHeader() {
         onClick={() => toggleMenu(category)}
         onFocus={() => setFocusedChevron(category)}
         onBlur={() => setFocusedChevron((prev) => (prev === category ? null : prev))}
-        className="absolute left-full top-1/2 z-10 ml-0.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-foreground cursor-pointer outline-none opacity-0 pointer-events-none focus:opacity-100 focus:pointer-events-auto focus:ring-1 focus:ring-foreground"
+        className={cn(
+          "absolute left-full top-1/2 z-10 ml-0.5 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-foreground cursor-pointer outline-none pointer-events-none focus:opacity-100 focus:pointer-events-auto focus:ring-1 focus:ring-foreground",
+          category !== "login" && "opacity-0"
+        )}
       >
         <AnimatedChevron open={open} size={14} />
       </button>
@@ -1538,8 +1546,9 @@ export function MarketingHeader() {
                 >
                   {/* Research */}
                   <div className="relative flex items-center">
-                    <Link
-                      href="/research/overview"
+                    <button
+                      type="button"
+                      role="link"
                       onMouseEnter={() => {
                         setHoveredNav("research");
                         handleMouseEnter("research");
@@ -1548,6 +1557,7 @@ export function MarketingHeader() {
                         setActiveMenu(null);
                         setHoveredNav(null);
                         setIsSearchOpen(false);
+                        router.push("/research/overview");
                       }}
                       className={cn(
                         "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
@@ -1557,14 +1567,15 @@ export function MarketingHeader() {
                       )}
                     >
                       <span>Research</span>
-                    </Link>
+                    </button>
                     {renderMenuChevron("research", "Research")}
                   </div>
 
                   {/* Products */}
                   <div className="relative flex items-center">
-                    <Link
-                      href={user ? "/c" : "/gc"}
+                    <button
+                      type="button"
+                      role="link"
                       onMouseEnter={() => {
                         setHoveredNav("products");
                         handleMouseEnter("products");
@@ -1573,6 +1584,7 @@ export function MarketingHeader() {
                         setActiveMenu(null);
                         setHoveredNav(null);
                         setIsSearchOpen(false);
+                        router.push(user ? "/c" : "/gc");
                       }}
                       className={cn(
                         "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
@@ -1582,14 +1594,15 @@ export function MarketingHeader() {
                       )}
                     >
                       <span>Products</span>
-                    </Link>
+                    </button>
                     {renderMenuChevron("products", "Products")}
                   </div>
 
                   {/* Business */}
                   <div className="relative flex items-center">
-                    <Link
-                      href="/business/enterprise"
+                    <button
+                      type="button"
+                      role="link"
                       onMouseEnter={() => {
                         setHoveredNav("business");
                         handleMouseEnter("business");
@@ -1598,6 +1611,7 @@ export function MarketingHeader() {
                         setActiveMenu(null);
                         setHoveredNav(null);
                         setIsSearchOpen(false);
+                        router.push("/business/enterprise");
                       }}
                       className={cn(
                         "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
@@ -1607,14 +1621,15 @@ export function MarketingHeader() {
                       )}
                     >
                       <span>Business</span>
-                    </Link>
+                    </button>
                     {renderMenuChevron("business", "Business")}
                   </div>
 
                   {/* Developers */}
                   <div className="relative flex items-center">
-                    <Link
-                      href="/product/api-docs"
+                    <button
+                      type="button"
+                      role="link"
                       onMouseEnter={() => {
                         setHoveredNav("developers");
                         handleMouseEnter("developers");
@@ -1623,6 +1638,7 @@ export function MarketingHeader() {
                         setActiveMenu(null);
                         setHoveredNav(null);
                         setIsSearchOpen(false);
+                        router.push("/product/api-docs");
                       }}
                       className={cn(
                         "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
@@ -1632,14 +1648,15 @@ export function MarketingHeader() {
                       )}
                     >
                       <span>Developers</span>
-                    </Link>
+                    </button>
                     {renderMenuChevron("developers", "Developers")}
                   </div>
 
                   {/* Company */}
                   <div className="relative flex items-center">
-                    <Link
-                      href="/company/about"
+                    <button
+                      type="button"
+                      role="link"
                       onMouseEnter={() => {
                         setHoveredNav("company");
                         handleMouseEnter("company");
@@ -1648,6 +1665,7 @@ export function MarketingHeader() {
                         setActiveMenu(null);
                         setHoveredNav(null);
                         setIsSearchOpen(false);
+                        router.push("/company/about");
                       }}
                       className={cn(
                         "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground flex items-center whitespace-nowrap",
@@ -1657,14 +1675,15 @@ export function MarketingHeader() {
                       )}
                     >
                       <span>Company</span>
-                    </Link>
+                    </button>
                     {renderMenuChevron("company", "Company")}
                   </div>
 
                   {/* Foundation (Non-dropdown link: closes menu immediately on hover) */}
-                  <Link
+                  <button
+                    type="button"
+                    role="link"
                     ref={foundationRef}
-                    href="/foundation"
                     onMouseEnter={() => {
                       setHoveredNav("foundation");
                       setActiveMenu(null);
@@ -1673,6 +1692,7 @@ export function MarketingHeader() {
                       setActiveMenu(null);
                       setHoveredNav(null);
                       setIsSearchOpen(false);
+                      router.push("/foundation");
                     }}
                     className={cn(
                       "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
@@ -1682,7 +1702,7 @@ export function MarketingHeader() {
                     )}
                   >
                     Foundation
-                  </Link>
+                  </button>
 
                   {/* Search / Close Toggle in Navigation */}
                   <button
@@ -1765,7 +1785,13 @@ export function MarketingHeader() {
                       >
                         <button
                           type="button"
+                          aria-haspopup={isHomePage ? "dialog" : undefined}
                           aria-expanded={activeMenu === "login"}
+                          onKeyDown={(event) => {
+                            if (!isHomePage || event.key !== "Enter") return;
+                            event.preventDefault();
+                            if (!event.repeat) handleLogin();
+                          }}
                           onClick={() => toggleMenu("login")}
                           className={cn(
                             isHomePage
@@ -1786,7 +1812,7 @@ export function MarketingHeader() {
                         <HeaderDrawer
                           open={activeMenu === "login"}
                           panelKey="login"
-                          className="absolute top-full right-0 z-[51] w-[200px] pt-2"
+                          className="absolute top-full -right-5 z-[51] w-[200px] pt-2"
                           bodyClassName={cn(
                             "rounded-sm ring-1 ring-inset ring-border/80 dark:ring-white/10 bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
                             !isHomePage && "bg-card/90"
@@ -1798,10 +1824,7 @@ export function MarketingHeader() {
                           <div className="space-y-0.5 px-2 pt-1.5 pb-2 select-none">
                             <button
                               type="button"
-                              onClick={() => {
-                                setActiveMenu(null);
-                                openLoginModal();
-                              }}
+                              onClick={handleLogin}
                               className={cn(
                                 "flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-pointer",
                                 !isHomePage && "dark:hover:bg-[#404040] dark:focus:bg-[#404040]"
@@ -1839,10 +1862,7 @@ export function MarketingHeader() {
                       <button
                         type="button"
                         onMouseEnter={() => handleMouseEnter(null)}
-                        onClick={() => {
-                          setActiveMenu(null);
-                          openLoginModal();
-                        }}
+                        onClick={handleLogin}
                         className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60"
                       >
                         <span>Sign up for free</span>

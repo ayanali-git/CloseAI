@@ -187,9 +187,9 @@ function CookieDrawer() {
                   ) : (
                     <>
                       We use cookies to help this site function, understand service usage, and support marketing efforts. Visit{" "}
-                      <CookieTextAction onClick={openCookiePreferences}>Manage Cookies</CookieTextAction>
+                      <CookieTextAction onClick={openCookiePreferences}>manage cookies</CookieTextAction>
                       {" "}to change preferences anytime. View our{" "}
-                      <CookieTextAction onClick={() => router.push("/policy/cookies")}>Cookie Policy</CookieTextAction>
+                      <CookieTextAction onClick={() => router.push("/policy/cookies")}>cookie policy</CookieTextAction>
                       {" "}for more info.
                     </>
                   )}
@@ -231,7 +231,7 @@ function CookieDrawer() {
                       onClick={openCookiePreferences}
                       className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
-                      Manage Cookies
+                      Manage cookies
                     </button>
                     <button
                       type="button"

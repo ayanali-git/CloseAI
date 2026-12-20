@@ -180,7 +180,7 @@ export default function CareersPage() {
         <div className="relative w-full aspect-[10/9] sm:aspect-[20/9] rounded-sm overflow-hidden bg-black transition-all duration-300">
           <img
             src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80"
-            alt="CloseAI team collaborating in workspace"
+            alt="CloseAI collaborating in workspace"
             loading="lazy"
             className="w-full h-full object-cover object-center"
           />

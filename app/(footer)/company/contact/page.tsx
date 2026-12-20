@@ -32,11 +32,11 @@ export default function ContactPage() {
     const newErrors: FormErrors = {};
 
     if (!n.trim()) {
-      newErrors.name = "Full name is required";
+      newErrors.name = "Name is required";
     }
 
     if (!e.trim()) {
-      newErrors.email = "Email address is required";
+      newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())) {
       newErrors.email = "Please enter a valid email";
     }
@@ -113,7 +113,7 @@ export default function ContactPage() {
           Contact Us
         </h1>
         <p className="text-base sm:text-xl text-muted-foreground">
-          Get in touch with the closeAI team for support, press, and
+          Get in touch with the CloseAI for support, press, and
           partnerships.
         </p>
       </header>
