@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useBodyScrollLock, useMenuScroll } from "@/components/ui/bottom-sheet";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -71,8 +72,27 @@ export function openCookiePreferences() {
   window.dispatchEvent(new Event(manageCookiesEvent));
 }
 
+// Mount inside the portal so the page stays locked through Vaul's exit animation.
+function CookieDrawerScrollArea({ children }: { children: React.ReactNode }) {
+  useBodyScrollLock(true);
+  const { scrollRef, contentRef, isOverflowing } = useMenuScroll();
+
+  return (
+    <div
+      ref={scrollRef}
+      className={cn(
+        "w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overscroll-none",
+        isOverflowing ? "overflow-x-hidden overflow-y-auto touch-pan-y" : "overflow-clip touch-none"
+      )}
+    >
+      <div ref={contentRef}>{children}</div>
+    </div>
+  );
+}
+
 function CookieDrawer() {
   const router = useRouter();
+  const isHomePage = usePathname() === "/";
   const [open, setOpen] = useState(false);
   const { isGuest } = useModalTheme(undefined, open);
   const [draft, setDraft] = useState<CookiePreferences | null>(null);
@@ -80,10 +100,6 @@ function CookieDrawer() {
   const managing = draft !== null;
   const preferencesToAccept = pending ?? defaultCookiePreferences;
   const allEnabled = cookieOptions.every(([key]) => preferencesToAccept[key]);
-  const drawerSurface = cn(
-    "bg-white backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
-    isGuest ? "dark:bg-[#303030]/90" : "dark:bg-[#101010]/90"
-  );
   const titleRef = useRef<HTMLHeadingElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -130,7 +146,7 @@ function CookieDrawer() {
     <>
       <div aria-hidden="true" className="cookie-drawer-underlay hidden">
         <div>
-          <div className={cn("absolute inset-x-0 top-0 h-[100lvh]", drawerSurface)} />
+          <div className="absolute inset-x-0 top-0 h-[100lvh] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]" />
         </div>
       </div>
       <Drawer
@@ -154,12 +170,12 @@ function CookieDrawer() {
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
-            drawerSurface,
+            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
+            !isHomePage && (isGuest ? "xl:dark:bg-[#303030]/90" : "xl:dark:bg-[#101010]/90"),
             isGuest && "dark:border-white/10"
           )}
         >
-          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto overscroll-none touch-pan-y">
+          <CookieDrawerScrollArea>
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
                 <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
@@ -260,7 +276,7 @@ function CookieDrawer() {
                 ))}
               </div>
             )}
-          </div>
+          </CookieDrawerScrollArea>
         </DrawerContent>
       </Drawer>
     </>
@@ -744,11 +760,11 @@ export function Footer() {
           className="w-full border-b border-border/80"
         />
 
-        <div className="pt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-1 max-[360px]:gap-x-0.5 md:gap-x-4 text-base text-muted-foreground">
+        <div className="pt-8 grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 text-base text-muted-foreground">
           <div className="min-w-0 max-w-full justify-self-start">
-            <ThemeDropdownMenu className="w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4" />
+            <ThemeDropdownMenu className="w-auto min-w-0 max-w-full justify-center md:min-w-[7rem] max-md:[&>span]:truncate" />
           </div>
-          <div className="flex items-center justify-center gap-x-1 max-[420px]:gap-x-0 sm:gap-x-4 max-[360px]:[&_svg]:w-4 max-[360px]:[&_svg]:h-4">
+          <div className="flex items-center justify-center gap-x-4 max-md:order-first max-md:col-span-full">
             <a
               href="https://www.linkedin.com/in/ayanali-in"
               target="_blank"
@@ -807,7 +823,7 @@ export function Footer() {
 
           {/* Right: Language Switcher */}
           <div className="min-w-0 max-w-full justify-self-end">
-            <LangDropdownMenu className="w-auto max-w-full justify-center md:min-w-[7rem] max-md:min-w-0 max-md:gap-1 max-md:px-2.5 max-[390px]:px-2 max-[360px]:px-1.5 max-md:[&>span]:truncate max-md:[&>span]:text-sm max-md:[&>svg]:w-4 max-md:[&>svg]:h-4" />
+            <LangDropdownMenu className="w-auto min-w-0 max-w-full justify-center md:min-w-[7rem] max-md:[&>span]:truncate" />
           </div>
         </div>
       </div>

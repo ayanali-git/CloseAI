@@ -25,6 +25,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LogoutModal } from "@/components/modals/log-out-modal";
+import { useBodyScrollLock, useMenuScroll } from "@/components/ui/bottom-sheet";
 import { cn } from "@/lib/utils";
 import { openSettings } from "@/lib/settings-hash";
 import {
@@ -502,7 +503,6 @@ const useIsomorphicLayoutEffect =
 
 // Mirror the cookie banner's Vaul slide from the top, below the fixed toolbar.
 const drawerTransition = { duration: 0.5, ease: EASE_DRAWER };
-
 function HeaderDrawerBody({
   panelKey,
   bodyClassName,
@@ -559,8 +559,7 @@ function HeaderDrawerBody({
 
   const transition = reduceMotion ? { duration: 0 } : drawerTransition;
   const isLogin = panelKey === "login";
-  const collapsedHeight = isLogin ? 0 : 2;
-  const animatedHeight = useMotionValue(collapsedHeight);
+  const animatedHeight = useMotionValue(0);
   // The last 8px of the compact menu are padding. Hide its ring before
   // the easing curve leaves a hairline on screen after the text is gone.
   const frameOpacity = useTransform(animatedHeight, [8, 24], [0, 1]);
@@ -568,13 +567,13 @@ function HeaderDrawerBody({
   return (
     <motion.div
       data-search-full={isSearch && isFullHeight ? "" : undefined}
-      initial={{ height: collapsedHeight }}
-      animate={{ height: height ?? collapsedHeight }}
-      exit={{ height: collapsedHeight }}
+      initial={{ height: 0 }}
+      animate={{ height: height ?? 0 }}
+      exit={{ height: 0 }}
       style={isLogin ? { height: animatedHeight, opacity: frameOpacity } : undefined}
       transition={transition}
       onMouseEnter={onMouseEnter}
-      className={cn("relative overflow-hidden bg-background", bodyClassName)}
+      className={cn("relative shrink-0 overflow-hidden pointer-events-auto", bodyClassName)}
     >
       {/* Keep inner content sliding like a drawer on open/close without moving
           the bottom divider inside a subpixel GPU translateY layer, and keep
@@ -585,7 +584,7 @@ function HeaderDrawerBody({
         exit={{ y: "-100%" }}
         transition={transition}
       >
-        <div ref={contentRef} className="w-full overflow-x-clip pt-[2px]">
+        <div ref={contentRef} className={cn("w-full overflow-x-clip", isLogin && "pt-[2px]")}>
           {children}
         </div>
       </motion.div>
@@ -593,7 +592,7 @@ function HeaderDrawerBody({
       {showDivider && !isFullHeight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-background"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-30"
         >
           <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
             <div
@@ -633,6 +632,7 @@ function HeaderDrawer({
   children: React.ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   useIsomorphicLayoutEffect(() => {
     if (container.current) container.current.inert = !open;
   }, [open]);
@@ -640,10 +640,7 @@ function HeaderDrawer({
   return (
     <div
       ref={container}
-      className={
-        className ??
-        "absolute inset-x-0 top-[calc(var(--panel-top)-2px)] z-50 overflow-clip"
-      }
+      className={className ?? "relative z-50"}
     >
       <AnimatePresence onExitComplete={onExitComplete}>
         {open && (
@@ -658,6 +655,18 @@ function HeaderDrawer({
           >
             {children}
           </HeaderDrawerBody>
+        )}
+        {/* Dim only the exposed page so the panel can blur the content behind it. */}
+        {open && panelKey !== "login" && (
+          <motion.div
+            key="menu-dimmer"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-full h-[calc(100dvh-var(--panel-top)-100%)] bg-background/80"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduceMotion ? { duration: 0 } : drawerTransition}
+          />
         )}
       </AnimatePresence>
     </div>
@@ -708,7 +717,6 @@ function SearchResultSkeleton({ item }: { item: SiteSearchItem }) {
 
 function SearchMegaMenuPanel({
   rows,
-  isSearchOpen,
   searchQuery,
   setSearchQuery,
   submittedQuery,
@@ -720,7 +728,6 @@ function SearchMegaMenuPanel({
   searchInputRef,
 }: {
   rows: number;
-  isSearchOpen: boolean;
   searchQuery: string;
   setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
   submittedQuery: string;
@@ -736,11 +743,7 @@ function SearchMegaMenuPanel({
   const isCompactSearch = hasSubmittedSearch && !searchQuery;
   const EmptyStateText = isLoading ? SearchTextSkeleton : React.Fragment;
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [canScrollUp, setCanScrollUp] = useState(false);
-  const [canScrollDown, setCanScrollDown] = useState(false);
+  const { scrollRef, contentRef, isOverflowing, canScrollUp, canScrollDown } = useMenuScroll();
   const [nativeScrollbarWidth, setNativeScrollbarWidth] = useState(0);
 
   useIsomorphicLayoutEffect(() => {
@@ -753,32 +756,6 @@ function SearchMegaMenuPanel({
     document.body.removeChild(probe);
     setNativeScrollbarWidth(width);
   }, []);
-
-  useIsomorphicLayoutEffect(() => {
-    const scrollEl = scrollRef.current;
-    const contentEl = contentRef.current;
-    if (!isSearchOpen || !scrollEl || !contentEl) return;
-
-    const check = () => {
-      // Match PrivacyCenterModal's 1px tolerance for subpixel rounding.
-      const overflow =
-        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
-        scrollEl.clientHeight;
-      setIsOverflowing(overflow > 1);
-      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
-      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
-    };
-
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(scrollEl);
-    observer.observe(contentEl);
-    scrollEl.addEventListener("scroll", check, { passive: true });
-    return () => {
-      observer.disconnect();
-      scrollEl.removeEventListener("scroll", check);
-    };
-  }, [isSearchOpen, submittedQuery, searchQuery, searchResults.length, isLoading]);
 
   const triggerSearch = (rawQuery: string) => {
     if (!rawQuery.trim()) return;
@@ -802,9 +779,6 @@ function SearchMegaMenuPanel({
       <div
         ref={scrollRef}
         onScroll={(e) => {
-          if (e.currentTarget.scrollLeft !== 0) {
-            e.currentTarget.scrollLeft = 0;
-          }
           setShowSearchScrollTop(e.currentTarget.scrollTop > 120);
         }}
         className={cn(
@@ -1141,9 +1115,11 @@ function MobileNavSlide({
 }) {
   const reduceMotion = useReducedMotion();
   const isPresent = useIsPresent();
+  const { scrollRef, contentRef, isOverflowing } = useMenuScroll();
 
   return (
     <motion.div
+      ref={scrollRef}
       custom={direction}
       variants={mobileSlideVariants}
       initial={reduceMotion ? false : "enter"}
@@ -1153,11 +1129,15 @@ function MobileNavSlide({
         reduceMotion ? { duration: 0 } : { duration: 0.4, ease: EASE_DRAWER }
       }
       className={cn(
-        "w-full h-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y scrollbar-none flex flex-col",
+        "w-full h-full flex flex-col scrollbar-none overscroll-none",
+        isOverflowing ? "overflow-x-hidden overflow-y-auto touch-pan-y" : "overflow-clip touch-none",
         isPresent ? "relative z-10" : "absolute inset-0 z-0 pointer-events-none"
       )}
     >
-      <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 pb-[env(safe-area-inset-bottom)] grow shrink-0 flex flex-col">
+      <div
+        ref={contentRef}
+        className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 pb-[env(safe-area-inset-bottom)] grow shrink-0 flex flex-col"
+      >
         {children}
       </div>
     </motion.div>
@@ -1216,7 +1196,6 @@ export function MarketingHeader() {
   const [tryMenuOpen, setTryMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [focusedChevron, setFocusedChevron] = useState<MegaMenuCategory>(null);
-  const [scrollbarWidth, setScrollbarWidth] = useState(0);
   const searchInputRef = useRef<HTMLTextAreaElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -1272,7 +1251,6 @@ export function MarketingHeader() {
   const [mountedDrawer, setMountedDrawer] = useState<"search" | "menu" | null>(null);
   const isLocked = drawerOpen || mountedDrawer !== null;
   const searchBackdrop = drawerOpen ? isSearchOpen : mountedDrawer === "search";
-  const showHeaderBorder = scrolled;
 
   // Preserve scrollbar compensation until the last frame of the slide out.
   useIsomorphicLayoutEffect(() => {
@@ -1383,45 +1361,8 @@ export function MarketingHeader() {
     }, 200);
   };
 
-  useEffect(() => {
-    setMounted(true);
-    const sb = window.innerWidth - document.documentElement.clientWidth;
-    if (sb > 0) {
-      setScrollbarWidth(sb);
-    }
-  }, []);
-
-  // Lock background scroll when search, mobile nav, or mega menu is open.
-  // Runs synchronously before paint so the browser paints the exact compensation on frame 1.
-  useIsomorphicLayoutEffect(() => {
-    if (!isLocked) return;
-
-    const sbWidth =
-      window.innerWidth - document.documentElement.clientWidth ||
-      scrollbarWidth;
-    if (sbWidth > 0 && sbWidth !== scrollbarWidth) {
-      setScrollbarWidth(sbWidth);
-    }
-
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevBodyPaddingRight = document.body.style.paddingRight;
-
-    document.documentElement.style.overflow = "hidden";
-    // Keep the iOS toolbar guard sticky to the viewport, not a second scroll container.
-    if (!CSS.supports("-webkit-touch-callout", "none")) {
-      document.body.style.overflow = "hidden";
-    }
-    if (sbWidth > 0) {
-      document.body.style.paddingRight = `${sbWidth}px`;
-    }
-
-    return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow;
-      document.body.style.overflow = prevBodyOverflow;
-      document.body.style.paddingRight = prevBodyPaddingRight;
-    };
-  }, [isLocked, scrollbarWidth]);
+  useEffect(() => setMounted(true), []);
+  useBodyScrollLock(isLocked);
 
   // Handle escape key to close menu/search/logout modal/login dropdown
   useEffect(() => {
@@ -1439,7 +1380,7 @@ export function MarketingHeader() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Close mobile navigation drawer on resize to desktop & keep scrollbar width updated
+  // Close the menu from the previous layout when crossing the desktop breakpoint.
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1280) {
@@ -1450,16 +1391,10 @@ export function MarketingHeader() {
         setHoveredNav(null);
         setFocusedChevron(null);
       }
-      if (!isLocked) {
-        const sb = window.innerWidth - document.documentElement.clientWidth;
-        if (sb > 0) {
-          setScrollbarWidth(sb);
-        }
-      }
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [isLocked]);
+  }, []);
 
   const handleMouseEnter = (category: MegaMenuCategory) => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -1468,9 +1403,14 @@ export function MarketingHeader() {
     }
   };
 
+  const closeLoginMenu = () => {
+    setActiveMenu((menu) => (menu === "login" ? null : menu));
+  };
+
   const handleMouseLeave = () => {
     setHoveredNav(null);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    if (activeMenu === "login") return;
     timeoutRef.current = setTimeout(() => {
       setActiveMenu(null);
     }, 150);
@@ -1518,40 +1458,38 @@ export function MarketingHeader() {
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "absolute inset-0 z-40 xl:fixed xl:top-16 xl:bg-background/80",
-          searchBackdrop ? "marketing-search-backdrop bg-background/80" : "bg-background",
+          "absolute inset-0 z-40 overflow-clip xl:fixed xl:top-16",
           !isLocked && "hidden",
           drawerOpen ? "overscroll-none touch-none" : "pointer-events-none"
         )}
-        style={{
-          right: isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0,
-        }}
+        style={{ right: "var(--scrollbar-compensation, 0px)" }}
         onClick={() => {
           setActiveMenu(null);
           setMobileNavOpen(false);
           if (isSearchOpen) closeSearch();
         }}
-      />
+      >
+        <div aria-hidden="true" className="marketing-menu-underlay hidden">
+          <div className={cn("absolute inset-x-0 top-0 h-[100lvh] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]", searchBackdrop && "marketing-search-backdrop")} />
+        </div>
+      </motion.div>
 
       <header
         ref={headerRef}
-        className="fixed top-0 left-0 z-50 w-full overflow-visible bg-background select-none transition-colors duration-200 [--panel-top:3rem] sm:[--panel-top:4rem]"
-        style={{
-          right: `max(${
-            isLocked && scrollbarWidth > 0 ? `${scrollbarWidth}px` : "0px"
-          }, var(--scrollbar-compensation, 0px))`,
-          width:
-            isLocked && scrollbarWidth > 0
-              ? `calc(100% - ${scrollbarWidth}px)`
-              : `calc(100% - var(--scrollbar-compensation, 0px))`,
-        }}
+        className="fixed top-0 left-0 z-50 w-full overflow-visible select-none [--panel-top:3rem] sm:[--panel-top:4rem]"
+        style={{ width: "calc(100% - var(--scrollbar-compensation, 0px))" }}
         onMouseLeave={handleMouseLeave}
       >
+        {/* One blur layer spans the toolbar and animated menu at fractional zoom. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)] transition-colors duration-200"
+        />
         <div className="max-w-[1500px] mx-auto px-6 sm:px-8">
           <div
             className={cn(
               "h-12 sm:h-16 flex items-center justify-between relative overflow-visible border-b transition-colors duration-200",
-              showHeaderBorder ? "border-border/80" : "border-transparent"
+              scrolled && !isLocked ? "border-border/80" : "border-transparent"
             )}
           >
             {/* Left Brand Logo & Main Nav Items */}
@@ -1814,14 +1752,11 @@ export function MarketingHeader() {
                       <div
                         className={cn("relative flex items-center", isHomePage && "mr-3")}
                         onMouseEnter={() => handleMouseEnter("login")}
+                        onMouseLeave={(event) => {
+                          if (!event.currentTarget.querySelector(":focus-visible")) closeLoginMenu();
+                        }}
                         onBlur={(event) => {
-                          if (
-                            !event.currentTarget.contains(event.relatedTarget)
-                          ) {
-                            setActiveMenu((menu) =>
-                              menu === "login" ? null : menu
-                            );
-                          }
+                          if (!event.currentTarget.contains(event.relatedTarget)) closeLoginMenu();
                         }}
                       >
                         <button
@@ -1848,7 +1783,10 @@ export function MarketingHeader() {
                           open={activeMenu === "login"}
                           panelKey="login"
                           className="absolute top-full right-0 z-[51] w-[200px] pt-2"
-                          bodyClassName="rounded-sm bg-card/90 backdrop-blur-2xl ring-1 ring-inset ring-border/80 dark:ring-white/10"
+                          bodyClassName={cn(
+                            "rounded-sm ring-1 ring-inset ring-border/80 dark:ring-white/10 bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
+                            !isHomePage && "bg-card/90"
+                          )}
                           showDivider={false}
                           scrolled={scrolled}
                           isSearch={false}
@@ -1860,14 +1798,20 @@ export function MarketingHeader() {
                                 setActiveMenu(null);
                                 openLoginModal();
                               }}
-                              className="flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground cursor-pointer outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
+                              className={cn(
+                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-pointer",
+                                !isHomePage && "dark:hover:bg-[#404040] dark:focus:bg-[#404040]"
+                              )}
                             >
                               CloseAI chat
                             </button>
                             <button
                               type="button"
                               aria-disabled="true"
-                              className="flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground cursor-not-allowed opacity-60 outline-none transition-colors duration-75 hover:bg-secondary dark:hover:bg-[#404040] focus:bg-secondary dark:focus:bg-[#404040]"
+                              className={cn(
+                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-not-allowed opacity-60",
+                                !isHomePage && "dark:hover:bg-[#404040] dark:focus:bg-[#404040]"
+                              )}
                             >
                               <AnimatedComingSoonText
                                 label="API platform"
@@ -1959,7 +1903,6 @@ export function MarketingHeader() {
           {isSearchOpen && (
             <SearchMegaMenuPanel
               rows={1}
-              isSearchOpen={isSearchOpen}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               submittedQuery={submittedQuery}

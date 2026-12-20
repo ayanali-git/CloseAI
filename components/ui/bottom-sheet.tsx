@@ -5,7 +5,7 @@ import {
   motion,
   useReducedMotion,
 } from "framer-motion";
-import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SWIPE_SETTLE, useMobilePanelLayout, useSwipeDismiss } from "@/lib/touch";
 import { EASE_DRAWER } from "@/lib/ease";
@@ -43,7 +43,56 @@ export interface BottomSheetProps {
 let scrollLockCount = 0;
 let originalBodyOverflow = "";
 let originalHtmlOverflow = "";
+let originalOverscroll = "";
 let originalBodyPaddingRight = "";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+export function useBodyScrollLock(locked: boolean) {
+  useIsomorphicLayoutEffect(() => {
+    if (!locked) return;
+    lockBodyScroll();
+    return unlockBodyScroll;
+  }, [locked]);
+}
+
+export function useMenuScroll() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const scrollEl = scrollRef.current;
+    const contentEl = contentRef.current;
+    if (!scrollEl || !contentEl) return;
+
+    const check = () => {
+      if (scrollEl.scrollLeft !== 0) scrollEl.scrollLeft = 0;
+      // Ignore subpixel rounding when the panel fits.
+      const overflow =
+        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
+        scrollEl.clientHeight;
+      setIsOverflowing(overflow > 1);
+      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
+      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(scrollEl);
+    observer.observe(contentEl);
+    scrollEl.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener("scroll", check);
+    };
+  }, []);
+
+  return { scrollRef, contentRef, isOverflowing, canScrollUp, canScrollDown };
+}
 
 function lockBodyScroll() {
   if (scrollLockCount === 0) {
@@ -52,9 +101,14 @@ function lockBodyScroll() {
     originalHtmlOverflow = document.documentElement.style.overflow;
     originalBodyPaddingRight = document.body.style.paddingRight;
 
-    document.body.style.overflow = "hidden";
+    originalOverscroll = document.documentElement.style.overscrollBehavior;
     document.documentElement.style.overflow = "hidden";
-    document.body.classList.add("modal-open-no-scroll");
+    document.documentElement.style.overscrollBehavior = "none";
+    // Keep sticky marketing cards and Safari toolbar backgrounds anchored to the viewport.
+    if (!document.querySelector("[data-marketing-guest]")) {
+      document.body.style.overflow = "hidden";
+      document.body.classList.add("modal-open-no-scroll");
+    }
     if (sbWidth > 0) {
       document.body.style.paddingRight = `${sbWidth}px`;
       // Expose scrollbar width for fixed-position elements (e.g. header)
@@ -70,10 +124,9 @@ function lockBodyScroll() {
 function unlockBodyScroll() {
   scrollLockCount = Math.max(0, scrollLockCount - 1);
   if (scrollLockCount === 0) {
-    document.body.style.overflow =
-      originalBodyOverflow === "hidden" ? "" : originalBodyOverflow;
-    document.documentElement.style.overflow =
-      originalHtmlOverflow === "hidden" ? "" : originalHtmlOverflow;
+    document.body.style.overflow = originalBodyOverflow;
+    document.documentElement.style.overflow = originalHtmlOverflow;
+    document.documentElement.style.overscrollBehavior = originalOverscroll;
     document.body.classList.remove("modal-open-no-scroll");
     document.body.style.paddingRight = originalBodyPaddingRight;
     document.documentElement.style.removeProperty("--scrollbar-compensation");
@@ -146,15 +199,7 @@ export function BottomSheet({
 
   // Keep scroll locked for the full visual lifetime (including exit animation).
   // Also compensate for scrollbar width so the background content doesn't shift.
-  const shouldLockScroll = open || !exitComplete;
-
-  useEffect(() => {
-    if (!shouldLockScroll) return;
-    lockBodyScroll();
-    return () => {
-      unlockBodyScroll();
-    };
-  }, [shouldLockScroll]);
+  useBodyScrollLock(open || !exitComplete);
 
   useEffect(() => {
     if (!open) return;

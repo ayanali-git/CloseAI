@@ -785,12 +785,14 @@ html:not(.dark) .token.important {
     position: relative;
   }
 
-  /* Only full-height Search covers the document like mobile navigation. */
-  [data-marketing-guest]:has([data-search-full]) .marketing-search-backdrop {
-    background-color: hsl(var(--background));
-  }
-
   @supports (-webkit-touch-callout: none) {
+    /* Continue the page dimmer behind the toolbar while Search is below full height. */
+    [data-marketing-guest]:not(:has([data-search-full])) .marketing-search-backdrop {
+      background-color: hsl(var(--background) / 0.8);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
     /* Paint under Safari's toolbar in the document, outside the fixed portal.
        Keep the layer until Vaul finishes sliding the drawer out. */
     body:has([data-cookie-drawer]) .cookie-drawer-underlay {
@@ -802,6 +804,7 @@ html:not(.dark) .token.important {
       pointer-events: none;
     }
 
+    .marketing-menu-underlay,
     .cookie-drawer-underlay > div {
       display: block;
       pointer-events: none;
