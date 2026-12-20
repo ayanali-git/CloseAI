@@ -207,7 +207,7 @@ export default function ContactPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 transition-all cursor-pointer disabled:pointer-events-auto disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
+              className="w-full h-10 rounded-full bg-foreground text-background font-medium text-base hover:opacity-90 active:opacity-60 transition-colors cursor-pointer disabled:pointer-events-auto disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
             >
               <LoadingButtonLabel loading={isSubmitting}>Send message</LoadingButtonLabel>
             </Button>

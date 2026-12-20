@@ -196,7 +196,7 @@ export function ProfileImageModal({
             type="button"
             onClick={selectedFile ? handleSave : () => fileInputRef.current?.click()}
             disabled={loading}
-            className="w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 transition-all cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-10 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 active:opacity-60 transition-colors cursor-pointer select-none flex items-center justify-center disabled:opacity-60 disabled:hover:opacity-60 disabled:cursor-not-allowed"
           >
             <LoadingButtonLabel loading={loading}>{selectedFile ? "Update photo" : "Choose photo"}</LoadingButtonLabel>
           </button>

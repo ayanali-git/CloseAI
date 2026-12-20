@@ -876,7 +876,7 @@ function SearchMegaMenuPanel({
                   type="submit"
                   onMouseDown={(e) => e.preventDefault()}
                   className=
-                    "absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-all outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
+                    "absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
                   aria-label="Submit search"
                 >
                   <ArrowUp className="w-5 h-5 stroke-[3]" />

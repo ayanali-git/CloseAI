@@ -152,7 +152,7 @@ function FilePreview({
                   href={fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 h-10 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:opacity-60"
+                  className="px-4 h-10 rounded-full bg-foreground text-background text-xs font-semibold hover:opacity-90 active:opacity-60 transition-colors"
                 >
                   Open in new tab
                 </a>
