@@ -249,7 +249,7 @@ export default function LandingPage() {
               style={{ "--caption-padding": Math.max(0, -captionDifference) + "px" } as React.CSSProperties}
             >
               <Link
-                href={user ? "/c" : "/gc"}
+                href="/business/enterprise"
                 onMouseEnter={() => setHoveredSpotlight(0)}
                 onMouseLeave={() => setHoveredSpotlight(null)}
                 className={cn(
@@ -262,8 +262,8 @@ export default function LandingPage() {
                   className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black transition-all duration-300"
                 >
                   <Image
-                    src="/assets/images/skydive.png"
-                    alt="Meet Skydive"
+                    src="/assets/images/closeai-voyager.png"
+                    alt="Introducing CloseAI Voyager"
                     fill
                     className="object-cover"
                     priority
@@ -278,14 +278,14 @@ export default function LandingPage() {
                       hoveredSpotlight === null || hoveredSpotlight === 0 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
-                    Meet Skydive
+                    Introducing CloseAI Voyager
                   </h2>
                   <div className="flex items-center gap-2 text-sm xl:text-base text-muted-foreground">
                     <span className="font-medium text-foreground">
-                      Product
+                      Release
                     </span>
                     <span>·</span>
-                    <span>Dec 14, 2026</span>
+                    <span>Dec 21, 2026</span>
                   </div>
                 </div>
               </Link>
@@ -296,7 +296,45 @@ export default function LandingPage() {
               className="w-full md:w-[36%] lg:w-[38%] xl:w-[30%] flex flex-col gap-8 lg:gap-10 md:pb-[var(--caption-padding)]"
               style={{ "--caption-padding": Math.max(0, captionDifference) + "px" } as React.CSSProperties}
             >
+
               {/* Item 1 */}
+              <Link
+                href={user ? "/c" : "/gc"}
+                onMouseEnter={() => setHoveredSpotlight(3)}
+                onMouseLeave={() => setHoveredSpotlight(null)}
+                className={cn(
+                  "flex flex-col transition-all duration-200",
+                  hoveredSpotlight === null || hoveredSpotlight === 3 ? "opacity-100" : "opacity-60"
+                )}
+              >
+                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-[#fbfbfb] transition-all duration-300">
+                  <Image
+                    src="/assets/images/skydive.png"
+                    alt="Meet Skydive"
+                    fill
+                    className="object-cover object-left"
+                  />
+                </div>
+                <div ref={lastCaptionRef} className="mt-3 md:mt-4 flex flex-col gap-2.5 sm:gap-3">
+                  <h3
+                    className={cn(
+                      "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",
+                      hoveredSpotlight === null || hoveredSpotlight === 3 ? "text-foreground" : "text-muted-foreground"
+                    )}
+                  >
+                    Meet Skydive
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
+                    <span className="font-medium text-foreground shrink-0">
+                      Product
+                    </span>
+                    <span>·</span>
+                    <span className="whitespace-nowrap">Dec 14, 2026</span>
+                  </div>
+                </div>
+              </Link>
+
+              {/* Item 2 */}
                <Link
                 href="/research/overview"
                 onMouseEnter={() => setHoveredSpotlight(1)}
@@ -335,7 +373,7 @@ export default function LandingPage() {
                 </div>
               </Link>
 
-              {/* Item 2 */}
+              {/* Item 3 */}
               <Link
                 href={user ? "/c" : "/gc"}
                 onMouseEnter={() => setHoveredSpotlight(2)}
@@ -368,43 +406,6 @@ export default function LandingPage() {
                     </span>
                     <span>·</span>
                     <span className="whitespace-nowrap">Dec 11, 2026</span>
-                  </div>
-                </div>
-              </Link>
-
-              {/* Item 3 */}
-              <Link
-                href="/business/enterprise"
-                onMouseEnter={() => setHoveredSpotlight(3)}
-                onMouseLeave={() => setHoveredSpotlight(null)}
-                className={cn(
-                  "flex flex-col transition-all duration-200",
-                  hoveredSpotlight === null || hoveredSpotlight === 3 ? "opacity-100" : "opacity-60"
-                )}
-              >
-                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-[#fbfbfb] transition-all duration-300">
-                  <Image
-                    src="/assets/images/cyber-horizon.png"
-                    alt="Our latest Daybreak announcements"
-                    fill
-                    className="object-cover object-left"
-                  />
-                </div>
-                <div ref={lastCaptionRef} className="mt-3 md:mt-4 flex flex-col gap-2.5 sm:gap-3">
-                  <h3
-                    className={cn(
-                      "text-base sm:text-lg xl:text-xl font-medium leading-snug transition-colors",
-                      hoveredSpotlight === null || hoveredSpotlight === 3 ? "text-foreground" : "text-muted-foreground"
-                    )}
-                  >
-                    Our latest Daybreak announcements
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground shrink-0">
-                      Event
-                    </span>
-                    <span>·</span>
-                    <span className="whitespace-nowrap">Nov 12, 2026</span>
                   </div>
                 </div>
               </Link>
