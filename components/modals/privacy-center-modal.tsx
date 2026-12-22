@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
 import { X, type LucideIcon } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useMenuScroll } from "@/components/ui/bottom-sheet";
+import { useBodyScrollLock, useMenuScroll } from "@/components/ui/bottom-sheet";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { settingsHashFor, type SettingsSection } from "@/lib/settings-hash";
@@ -84,7 +84,7 @@ function PrivacyScrollArea({ children }: { children: ReactNode }) {
     <div
       ref={scrollRef}
       className={cn(
-        "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-6 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden",
+        "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-6",
         (canScrollUp || canScrollDown) && "scroll-fade-y",
         canScrollUp && "scroll-fade-top",
         canScrollDown && "scroll-fade-bottom"
@@ -107,13 +107,15 @@ export function PrivacyCenterModal({
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const { isGuest } = useModalTheme(undefined, open);
+  useBodyScrollLock(open);
   const Icon = topic.icon;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[100] bg-background/80 cursor-default" />
+        {/* Radix's Overlay would add a second scrollbar offset to the header's scroll lock. */}
+        <div aria-hidden="true" className="pointer-events-auto fixed inset-0 z-[100] bg-background/80 cursor-default" />
         <Dialog.Content
           ref={dialogRef}
           tabIndex={-1}

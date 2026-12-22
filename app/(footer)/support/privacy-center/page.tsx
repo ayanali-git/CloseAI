@@ -260,7 +260,7 @@ export default function PrivacyCenterPage() {
       icon: MessageCircle,
       description: isGuest
         ? "Guest chats stay out of your account history. Copy anything you want to keep before leaving a guest chat."
-        : "Start a temporary chat to keep conversation out of your history. To remove a saved chat, open its menu in the sidebar and choose Delete.",
+        : "Start a temporary chat to keep your conversation out of history. To remove a saved chat, open its menu in the sidebar and choose Delete.",
       actions: (
         <Link
           className="font-normal text-foreground hover:opacity-90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
