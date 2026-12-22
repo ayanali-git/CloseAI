@@ -48,7 +48,7 @@ const guides: PrivacyTopic[] = [
     icon: Sparkles,
     title: "Essentials",
     description: "Basics of using our web interface and features.",
-    artwork: "bg-[radial-gradient(ellipse_at_20%_15%,#ffffff55,transparent_50%),linear-gradient(90deg,#2d9bfd,#58bdf5_48%,#e3c383)]",
+    artwork: "bg-[radial-gradient(ellipse_at_20%_15%,#ffffff55,transparent_50%),linear-gradient(90deg,#128bf7,#7ec9e8_42%,#ee810d)]",
     resources: [
       { label: "Essentials in Help Center", href: "/support/help-center?category=getting-started" },
     ],
@@ -79,7 +79,7 @@ const guides: PrivacyTopic[] = [
     icon: LifeBuoy,
     title: "Support",
     description: "Solutions for common errors and technical issues.",
-    artwork: "bg-[radial-gradient(ellipse_at_20%_15%,#ffffff55,transparent_50%),linear-gradient(90deg,#128bf7,#7ec9e8_42%,#ee810d)]",
+    artwork: "bg-[radial-gradient(ellipse_at_20%_15%,#ffffff55,transparent_50%),linear-gradient(90deg,#2d9bfd,#58bdf5_48%,#e3c383)]",
     resources: [
       { label: "Support in Help Center", href: "/support/help-center?category=troubleshooting" },
     ],
@@ -110,7 +110,7 @@ const guides: PrivacyTopic[] = [
       icon: ShieldCheck,
       title: "Security",
       description: "Data protection, encryption standards and compliance.",
-      artwork: "bg-[radial-gradient(ellipse_at_80%_20%,#ffffff44,transparent_52%),linear-gradient(90deg,#0966b8,#00a5d6_55%,#b8e7ff)]",
+      artwork: "bg-[radial-gradient(ellipse_at_80%_20%,#ffffff44,transparent_52%),linear-gradient(90deg,#2f8fb8,#81c1a5_52%,#d5c56a)]",
       resources: [
         { label: "Security in Help Center", href: "/support/help-center?category=privacy" },
       ],
@@ -141,7 +141,7 @@ const guides: PrivacyTopic[] = [
     icon: Fingerprint,
     title: "Identities",
     description: "Brand marks, approved lockups and media permissions.",
-    artwork: "bg-[radial-gradient(ellipse_at_80%_20%,#ffffff44,transparent_52%),linear-gradient(90deg,#2f8fb8,#81c1a5_52%,#d5c56a)]",
+    artwork: "bg-[radial-gradient(ellipse_at_80%_20%,#ffffff44,transparent_52%),linear-gradient(90deg,#0966b8,#00a5d6_55%,#b8e7ff)]",
     resources: [
       { label: "Identities in Help Center", href: "/support/help-center?category=brand" },
     ],
@@ -260,7 +260,7 @@ export default function PrivacyCenterPage() {
       icon: MessageCircle,
       description: isGuest
         ? "Guest chats stay out of your account history. Copy anything you want to keep before leaving a guest chat."
-        : "Start a temporary chat to keep a conversation out of your history. To remove a saved chat, open its menu in the sidebar and choose Delete.",
+        : "Start a temporary chat to keep conversation out of your history. To remove a saved chat, open its menu in the sidebar and choose Delete.",
       actions: (
         <Link
           className="font-normal text-foreground hover:opacity-90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
@@ -283,7 +283,7 @@ export default function PrivacyCenterPage() {
               window.location.assign(isGuest ? "/gc?auth=login" : `/c${settingsHashFor("data")}`)
             }
           >
-            Open Data settings
+            Data settings
           </button>
           <Link
             className="font-normal text-foreground hover:opacity-90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"

@@ -1,17 +1,15 @@
 "use client";
 
-import { cloneElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type MouseEvent } from "react";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
 import { X, type LucideIcon } from "lucide-react";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
+import * as Dialog from "@radix-ui/react-dialog";
+import { useMenuScroll } from "@/components/ui/bottom-sheet";
 import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { settingsHashFor, type SettingsSection } from "@/lib/settings-hash";
 import { cn } from "@/lib/utils";
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 type PrivacyResource = { label: string } & (
   | { href: string }
@@ -79,118 +77,92 @@ export function PrivacyResources({
   );
 }
 
+function PrivacyScrollArea({ children }: { children: ReactNode }) {
+  const { scrollRef, contentRef, canScrollUp, canScrollDown } = useMenuScroll();
+
+  return (
+    <div
+      ref={scrollRef}
+      className={cn(
+        "min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain scroll-py-6 max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden",
+        (canScrollUp || canScrollDown) && "scroll-fade-y",
+        canScrollUp && "scroll-fade-top",
+        canScrollDown && "scroll-fade-bottom"
+      )}
+    >
+      <div ref={contentRef} className="px-5 pb-6 pt-5 sm:px-6">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function PrivacyCenterModal({
   topic,
   children,
 }: {
   topic: PrivacyTopic;
-  children: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }>;
+  children: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const { isGuest } = useModalTheme(undefined, open);
   const Icon = topic.icon;
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [canScrollUp, setCanScrollUp] = useState(false);
-  const [canScrollDown, setCanScrollDown] = useState(false);
-
-  useIsomorphicLayoutEffect(() => {
-    const scrollEl = scrollRef.current;
-    const contentEl = contentRef.current;
-    if (!open || !scrollEl || !contentEl) return;
-
-    const check = () => {
-      // Match Settings' 1px tolerance for subpixel rounding.
-      const overflow = contentEl.scrollHeight - scrollEl.clientHeight;
-      setIsOverflowing(overflow > 1);
-      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
-      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
-    };
-
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(scrollEl);
-    observer.observe(contentEl);
-    scrollEl.addEventListener("scroll", check, { passive: true });
-    return () => {
-      observer.disconnect();
-      scrollEl.removeEventListener("scroll", check);
-    };
-  }, [open]);
 
   return (
-    <>
-      {cloneElement(children, {
-        onClick: (event: MouseEvent<HTMLElement>) => {
-          children.props.onClick?.(event);
-          setOpen(true);
-        },
-      })}
-      <BottomSheet
-        open={open}
-        onOpenChange={setOpen}
-        snapPoints={["auto"]}
-        maxSnap={0.96}
-        forceModal
-        unpadded
-        contentClassName="flex flex-col"
-        className={cn(
-          "bg-white border border-border/80 dark:border-none",
-          isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]",
-          "max-w-[480px] max-h-[min(96dvh,calc(100dvh-2rem))] dark:border-solid dark:border-white/[0.15]"
-        )}
-      >
-        <div className="relative shrink-0 touch-none">
-          <div className={cn("relative grid aspect-[15/7] w-full max-h-[35dvh] place-items-center text-white", topic.artwork)}>
-            <svg aria-hidden="true" viewBox="0 0 480 224" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full" fill="none" stroke="currentColor">
-              <path
-                strokeOpacity=".16"
-                d="M16 0v224M61 0v224M106 0v224M151 0v224M196 0v224M241 0V67M241 157V224M286 0v224M331 0v224M376 0v224M421 0v224M466 0v224M0 22h480M0 67h480M0 112H196M286 112H480M0 157h480M0 202h480"
-              />
-              <path
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                d="M16 22h.1M61 22h.1M196 22h.1M241 22h.1M331 22h.1M16 67h.1M61 67h.1M196 67h.1M286 67h.1M376 67h.1M106 112h.1M151 112h.1M421 112h.1M466 112h.1M16 157h.1M151 157h.1M196 157h.1M286 157h.1M331 157h.1M421 157h.1M61 202h.1M376 202h.1M466 202h.1"
-              />
-            </svg>
-            <Icon aria-hidden="true" className="relative w-10 h-10" />
-          </div>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className={cn(
-              "absolute right-3 top-3 flex w-10 h-10 items-center justify-center text-foreground bg-transparent backdrop-blur-sm transition-colors cursor-pointer outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0",
-              "focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
-              isGuest
-                ? "rounded-full hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-                : "rounded-xl hover:bg-secondary dark:hover:bg-[#404040] focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]"
-            )}
-            style={{ outline: "none" }}
-            aria-label="Close"
-          >
-            <X className="w-5 h-5 shrink-0" />
-          </button>
-        </div>
-        <div
-          ref={scrollRef}
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger asChild>{children}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[100] bg-background/80 cursor-default" />
+        <Dialog.Content
+          ref={dialogRef}
+          tabIndex={-1}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            dialogRef.current?.focus({ preventScroll: true });
+          }}
           className={cn(
-            "min-h-0 scroll-py-6",
-            isOverflowing
-              ? "overflow-y-auto overscroll-contain"
-              : "overflow-hidden touch-none",
-            isOverflowing && "scroll-fade-y",
-            canScrollUp && "scroll-fade-top",
-            canScrollDown && "scroll-fade-bottom"
+            "fixed left-1/2 top-[50dvh] z-[100] flex w-[calc(100%-2rem)] max-w-[480px] max-h-[min(96dvh,calc(100dvh-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl outline-none",
+            "bg-white border border-border/80 dark:border-none",
+            isGuest ? "dark:bg-[#303030]" : "dark:bg-[#101010]"
           )}
         >
-          <div ref={contentRef} className="px-5 pb-6 pt-5 sm:px-6">
-            <h2 className="text-center text-xl sm:text-2xl font-bold tracking-tight text-foreground select-none">
+          <div className="relative shrink-0 touch-none">
+            <div className={cn("relative grid aspect-[15/7] w-full max-h-[35dvh] place-items-center text-white", topic.artwork)}>
+              <svg aria-hidden="true" viewBox="0 0 480 224" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 w-full h-full" fill="none" stroke="currentColor">
+                <path
+                  strokeOpacity=".16"
+                  d="M16 0v224M61 0v224M106 0v224M151 0v224M196 0v224M241 0V67M241 157V224M286 0v224M331 0v224M376 0v224M421 0v224M466 0v224M0 22h480M0 67h480M0 112H196M286 112H480M0 157h480M0 202h480"
+                />
+                <path
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  d="M16 22h.1M61 22h.1M196 22h.1M241 22h.1M331 22h.1M16 67h.1M61 67h.1M196 67h.1M286 67h.1M376 67h.1M106 112h.1M151 112h.1M421 112h.1M466 112h.1M16 157h.1M151 157h.1M196 157h.1M286 157h.1M331 157h.1M421 157h.1M61 202h.1M376 202h.1M466 202h.1"
+                />
+              </svg>
+              <Icon aria-hidden="true" className="relative w-10 h-10" />
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className={cn(
+                "absolute right-3 top-3 flex w-10 h-10 items-center justify-center text-foreground bg-transparent hover:bg-white/10 focus:bg-white/10 active:bg-white/10 backdrop-blur-sm transition-colors cursor-pointer outline-none focus:outline-none active:outline-none focus:ring-0 active:ring-0",
+                "focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
+                isGuest ? "rounded-full" : "rounded-xl"
+              )}
+              style={{ outline: "none" }}
+              aria-label="Close"
+            >
+              <X className="w-5 h-5 shrink-0" />
+            </button>
+          </div>
+          <PrivacyScrollArea>
+            <Dialog.Title className="text-center text-xl sm:text-2xl font-bold tracking-tight text-foreground select-none">
               {topic.title}
-            </h2>
-            <p className="mt-1.5 text-center text-base text-muted-foreground">
+            </Dialog.Title>
+            <Dialog.Description className="mt-1.5 text-center text-base text-muted-foreground">
               {topic.description}
-            </p>
+            </Dialog.Description>
             {topic.faqs?.map((faq) => (
               <div key={faq.question} className="mt-5">
                 <h3 className="text-sm font-semibold text-foreground select-none">{faq.question}</h3>
@@ -199,9 +171,9 @@ export function PrivacyCenterModal({
             ))}
             <h3 className="mt-6 text-sm font-semibold text-foreground select-none">Helpful resources</h3>
             <PrivacyResources resources={topic.resources} isGuest={isGuest} />
-          </div>
-        </div>
-      </BottomSheet>
-    </>
+          </PrivacyScrollArea>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

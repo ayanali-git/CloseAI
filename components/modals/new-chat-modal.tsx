@@ -62,7 +62,7 @@ export function NewChatModal({
             New Chat
           </h2>
           <p className="text-base text-muted-foreground mt-1.5 leading-relaxed px-2 sm:px-4">
-            Start a new chat? your current chat will be discarded.{" "}
+            Start a new chat? your current conversation will be discarded.{" "}
             <button
               type="button"
               onClick={handleLogin}
@@ -78,7 +78,7 @@ export function NewChatModal({
             >
               Sign up
             </button>{" "}
-            to save your current chat.
+            to save your current conversation.
           </p>
         </div>
 

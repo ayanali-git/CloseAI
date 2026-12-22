@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useBodyScrollLock, useMenuScroll } from "@/components/ui/bottom-sheet";
 import { cn } from "@/lib/utils";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -70,24 +69,6 @@ const manageCookiesEvent = "closeai-manage-cookies";
 
 export function openCookiePreferences() {
   window.dispatchEvent(new Event(manageCookiesEvent));
-}
-
-// Mount inside the portal so the page stays locked through Vaul's exit animation.
-function CookieDrawerScrollArea({ children }: { children: React.ReactNode }) {
-  useBodyScrollLock(true);
-  const { scrollRef, contentRef, isOverflowing } = useMenuScroll();
-
-  return (
-    <div
-      ref={scrollRef}
-      className={cn(
-        "w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overscroll-none",
-        isOverflowing ? "overflow-x-hidden overflow-y-auto touch-pan-y" : "overflow-clip touch-none"
-      )}
-    >
-      <div ref={contentRef}>{children}</div>
-    </div>
-  );
 }
 
 function CookieDrawer() {
@@ -170,12 +151,12 @@ function CookieDrawer() {
             triggerRef.current?.focus({ preventScroll: true });
           }}
           className={cn(
-            "z-40 mt-0 select-none overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
+            "z-40 mt-0 select-none !touch-pan-y overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
             !isHomePage && (isGuest ? "xl:dark:bg-[#303030]/90" : "xl:dark:bg-[#101010]/90"),
             isGuest && "dark:border-white/10"
           )}
         >
-          <CookieDrawerScrollArea>
+          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
               <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
                 <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
@@ -276,7 +257,7 @@ function CookieDrawer() {
                 ))}
               </div>
             )}
-          </CookieDrawerScrollArea>
+          </div>
         </DrawerContent>
       </Drawer>
     </>
