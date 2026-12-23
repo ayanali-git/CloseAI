@@ -15,7 +15,6 @@ import {
   Music,
   Loader,
   Sparkles,
-  Check,
   Paperclip,
   Square,
   Maximize2,
@@ -32,7 +31,9 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
+  MenuScrollArea,
 } from "@/components/ui/dropdown-menu";
+import ModelSelector, { DEFAULT_VARIANT, VARIANTS, supportsFast, type Speed } from "@/components/ui/model-selector";
 import { PlusMenuContent } from "./plus-menu-content";
 import { FilePreviewModal } from "@/components/modals/file-preview-modal";
 import { ImagePreview } from "@/components/modals/image-preview-modal";
@@ -49,61 +50,6 @@ import {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-function PlusMenuScrollArea({ children }: React.PropsWithChildren) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  const updateMask = useCallback(() => {
-    const viewport = viewportRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return;
-
-    const { scrollTop, scrollHeight, clientHeight } = viewport;
-    const overflow = scrollHeight - clientHeight;
-    viewport.toggleAttribute("data-scrollable", overflow > 1);
-    // Keep the fade aligned to the viewport while leaving the native scrollbar outside the mask.
-    content.classList.toggle("scroll-fade-y", overflow > 1);
-    content.classList.toggle("scroll-fade-top", scrollTop > 1);
-    content.classList.toggle("scroll-fade-bottom", overflow - scrollTop > 1);
-    const { style } = content;
-    style.maskPosition = style.webkitMaskPosition = `0 ${scrollTop}px`;
-    style.maskSize = style.webkitMaskSize = `100% ${clientHeight}px`;
-  }, []);
-
-  useIsomorphicLayoutEffect(() => {
-    const viewport = viewportRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return;
-
-    updateMask();
-    const observer = new ResizeObserver(updateMask);
-    observer.observe(viewport);
-    observer.observe(content);
-    return () => observer.disconnect();
-  }, [updateMask]);
-
-  return (
-    <div
-      ref={viewportRef}
-      data-plus-menu-scroll
-      className="min-h-0 overflow-x-hidden overflow-y-auto max-sm:data-[scrollable]:pr-1.5"
-      onScroll={updateMask}
-      onPointerCancelCapture={(event) => {
-        // Native touch scrolling cancels the row press. Clear its highlight together with its login label.
-        const viewport = event.currentTarget;
-        const focused = document.activeElement;
-        if (focused?.matches('[role^="menuitem"]') && viewport.contains(focused)) {
-          viewport.closest<HTMLElement>('[role="menu"]')?.focus({ preventScroll: true });
-        }
-      }}
-    >
-      <div ref={contentRef} style={{ maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 interface ChatInputProps {
   message: string;
   onMessageChange: (msg: string) => void;
@@ -118,8 +64,12 @@ interface ChatInputProps {
   children?: React.ReactNode;
   selectedModel?: string;
   onModelChange?: (model: string) => void;
+  variant?: number;
+  onVariantChange?: (index: number) => void;
   selectedTier?: number;
   onTierChange?: (tier: number) => void;
+  speed?: Speed;
+  onSpeedChange?: (speed: Speed) => void;
   thinkMode?: boolean;
   onThinkModeChange?: (enabled: boolean) => void;
   placeholder?: string;
@@ -251,6 +201,67 @@ function FilePreviewCard({
   );
 }
 
+export function useComposerModel() {
+  const [selection, setSelection] = useState("Default");
+  const [variant, setVariant] = useState(DEFAULT_VARIANT);
+  const [effort, setEffort] = useState(0);
+  const [speed, setSpeed] = useState<Speed>("Standard");
+  const [thinkMode, setThinking] = useState(false);
+  const automatic = selection === "Default";
+  const selectedModel = automatic ? VARIANTS[variant].model : selection;
+  const tier = automatic ? VARIANTS[variant].tier : effort;
+  const pendingModel = { model: selectedModel, selection, tier, speed };
+
+  function setThinkMode(enabled: boolean) {
+    setThinking(enabled);
+    if (enabled) setSpeed("Standard");
+  }
+
+  function restoreModel(data: typeof pendingModel) {
+    const next = data.selection ?? data.model;
+    const index = VARIANTS.findIndex((v) => v.model === data.model && v.tier === data.tier);
+    const restored = index < 0 ? DEFAULT_VARIANT : index;
+    setSelection(next);
+    setVariant(restored);
+    setEffort(data.tier ?? 0);
+    setSpeed(supportsFast(next, restored) ? data.speed ?? "Standard" : "Standard");
+  }
+
+  return {
+    selectedModel, pendingModel, restoreModel, thinkMode, setThinkMode,
+    composerProps: {
+      selectedModel: selection,
+      variant,
+      onVariantChange(index: number) {
+        setVariant(index);
+        if (!supportsFast("Default", index) && speed === "Fast") setSpeed("Standard");
+      },
+      onModelChange(next: string) {
+        setSelection(next);
+        if (next === "Gemini 3.8 flash") setSpeed("Standard");
+        if (next === "Default") {
+          setVariant(DEFAULT_VARIANT);
+          setSpeed("Standard");
+        } else if (automatic) {
+          setEffort(tier);
+        }
+      },
+      selectedTier: tier,
+      onTierChange(next: number) {
+        setEffort(next);
+      },
+      speed,
+      onSpeedChange(next: Speed) {
+        if (next === "Fast" && !supportsFast(selection, variant)) return;
+        setSpeed(next);
+        if (next === "Fast") setThinking(false);
+      },
+      thinkMode,
+      onThinkModeChange: setThinkMode,
+    },
+  };
+}
+
 export function ChatInput({
   message,
   onMessageChange,
@@ -265,8 +276,12 @@ export function ChatInput({
   children,
   selectedModel = "Gemini 3.8 flash",
   onModelChange,
+  variant = DEFAULT_VARIANT,
+  onVariantChange,
   selectedTier = 4,
   onTierChange,
+  speed = "Standard",
+  onSpeedChange,
   thinkMode = false,
   onThinkModeChange,
   placeholder = "Ask anything",
@@ -305,7 +320,6 @@ export function ChatInput({
   const [isPlusTooltipOpen, setIsPlusTooltipOpen] = useState(false);
   const plusHoverTimerRef = useRef<NodeJS.Timeout | null>(null);
   const recognitionRef = useRef<any>(null);
-  const [currentModel, setCurrentModel] = useState(selectedModel);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [dictationEnabled, setDictationEnabled] = useState(true);
   const pathname = usePathname();
@@ -337,18 +351,6 @@ export function ChatInput({
       setIsListening(false);
     }
   }, [dictationEnabled, isListening]);
-
-  useEffect(() => {
-    if (selectedModel) {
-      setCurrentModel(selectedModel);
-    }
-  }, [selectedModel]);
-
-  const handleSelectModel = (modelName: string) => {
-    setCurrentModel(modelName);
-    onModelChange?.(modelName);
-    toast.success(`Switched to ${modelName}`);
-  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: (acceptedFiles) => {
@@ -902,7 +904,7 @@ export function ChatInput({
           MozOsxFontSmoothing: "grayscale",
         }}
       >
-        <PlusMenuScrollArea>
+        <MenuScrollArea>
           <PlusMenuContent
             onAddFiles={() => {
               fileInputRef.current?.click();
@@ -912,12 +914,6 @@ export function ChatInput({
               photoInputRef.current?.click();
               setPlusMenuOpen(false);
             }}
-            selectedModel={currentModel}
-            onModelChange={(newModel) => {
-              handleSelectModel(newModel);
-            }}
-            selectedTier={selectedTier}
-            onTierChange={onTierChange}
             thinkMode={thinkMode}
             onToggleThink={handleThinkToggle}
             disableAttach={disableAttach}
@@ -935,26 +931,26 @@ export function ChatInput({
               onOpenAdvancedFeaturesModal?.(opts);
             }}
           />
-        </PlusMenuScrollArea>
+        </MenuScrollArea>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 
-  const renderThinkButton = (isMobile = false) => (
+  const renderThinkButton = (iconOnly = false) => (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           onClick={(e) => {
-            (e.currentTarget as HTMLElement)?.blur();
+            if (e.detail > 0) e.currentTarget.blur();
             handleThinkToggle();
           }}
-          onKeyDown={handlePillButtonKeyDown}
+          onKeyDown={isGuestMode ? handlePillButtonKeyDown : undefined}
           className={cn(
             "rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer select-none",
-            isMobile
+            iconOnly
               ? "w-10 h-10 sm:w-10 sm:h-10"
-              : "h-10 sm:h-10 px-2.5 sm:px-5 gap-2 text-[15px] sm:text-[15px] font-medium",
+              : "h-10 w-10 md:w-auto md:px-4 gap-2 text-[15px] font-medium",
             "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
             isGuest
               ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -962,21 +958,25 @@ export function ChatInput({
             thinkMode
               ? "think-active-pill"
               : "text-muted-foreground",
+            !isGuestMode && "hover:brightness-110",
             !thinkMode && (isGuest ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground" : "hover:bg-secondary hover:text-foreground")
           )}
           aria-label="Think mode"
+          aria-pressed={isGuestMode ? undefined : thinkMode}
         >
-          <Brain className="w-5 h-5 transition-colors" />
-          {!isMobile && <span className="hidden sm:inline">Think</span>}
+          <Brain aria-hidden="true" className="w-5 h-5 transition-colors" />
+          {!iconOnly && <span className="hidden md:inline">Think</span>}
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={5} className="text-base">
-        Think mode
+        {thinkMode && !isGuestMode ? "Turn off think mode" : "Turn on think mode"}
       </TooltipContent>
     </Tooltip>
   );
 
   const showExpandButton = isExpandedLayout && isBigContent;
+  // Keep room for the model label when Think and the long-draft controls are both visible.
+
 
   const renderActionDivider = (hideWithDictation = false) => (
     <div
@@ -984,7 +984,7 @@ export function ChatInput({
       className={cn(
         "h-5 w-px",
         isGuest ? "bg-border/80 dark:bg-white/10" : "bg-border/80",
-        "mx-1 shrink-0 select-none"
+        "shrink-0 select-none"
       )}
     />
   );
@@ -1025,7 +1025,7 @@ export function ChatInput({
   );
 
   const renderSmallScreenThinkGroup = () => (
-    <div className="flex sm:hidden items-center">
+    <div className="flex sm:hidden items-center gap-2">
       {renderActionDivider()}
       {renderThinkButton(true)}
     </div>
@@ -1070,15 +1070,28 @@ export function ChatInput({
 
   const renderRightActions = () => (
     <>
-      {/* Think mode Pill Button (Desktop only) */}
-      <div className="hidden sm:flex items-center">
-        {renderThinkButton(false)}
+      <ModelSelector
+        composerRef={pillRef}
+        onLoginRequired={isGuestMode ? () => {
+          (onOpenLoginModal ?? onOpenAdvancedFeaturesModal)?.({ description: "To continue with Select models" });
+        } : undefined}
+        model={selectedModel}
+        tier={selectedTier}
+        fast={speed === "Fast"}
+        variant={variant}
+        onVariantChange={(index) => onVariantChange?.(index)}
+        onTierChange={(tier) => onTierChange?.(tier)}
+        onModelChange={(model) => onModelChange?.(model)}
+        onFastChange={(fast) => onSpeedChange?.(fast ? "Fast" : "Standard")}
+      />
+      <div className="hidden sm:flex items-center gap-2">
+        {renderThinkButton(true)}
+        {dictationEnabled && renderActionDivider()}
       </div>
-
       {/* Expand (small screens) + Dictate / Mic */}
       {showExpandButton ? (
         <div className={cn("flex items-center", !dictationEnabled && "sm:hidden")}>
-          <div className="flex sm:hidden items-center">
+          <div className="flex sm:hidden max-[360px]:hidden items-center">
             {renderExpandButton()}
             {dictationEnabled ? renderActionDivider(true) : null}
           </div>
@@ -1167,7 +1180,7 @@ export function ChatInput({
           isExpandedLayout
             ? "pt-2.5 px-3 pb-2.5 sm:pt-3 sm:px-3 sm:pb-3"
             : isCompactGuest
-            ? "p-1 min-h-[50px] flex flex-col justify-center"
+            ? "px-3 py-2.5 sm:p-1 min-h-[50px] flex flex-col justify-center"
             : "pt-2.5 px-3 pb-2.5 sm:px-1 sm:py-1 sm:min-h-[50px] sm:flex sm:items-center",
           isDragActive && "ring-2 ring-primary border-primary"
         )}
@@ -1240,17 +1253,13 @@ export function ChatInput({
 
         <div className={cn(
           "w-full",
-          isCompactGuest ? "flex items-center gap-x-1 sm:gap-x-2" : "grid grid-cols-2",
+          "grid grid-cols-2 gap-x-2 max-sm:grid-cols-[auto_minmax(0,1fr)]",
           isExpandedLayout ? "gap-y-1" : "gap-y-1.5 sm:flex sm:items-center sm:gap-x-2"
         )}>
           <div className={cn(
             "flex items-center",
-            isCompactGuest
-              ? "min-w-0 flex-1 px-0 sm:order-2"
-              : cn(
-                  "col-span-2 row-start-1 w-full",
-                  isExpandedLayout ? "items-start pt-0.5 pb-1" : "px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
-                )
+            "col-span-2 row-start-1 w-full",
+            isExpandedLayout ? "items-start pt-0.5 pb-1" : "px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
           )}>
             <div
               className={cn(
@@ -1281,7 +1290,7 @@ export function ChatInput({
               />
             </div>
             {showExpandButton && (
-              <div className="hidden sm:flex shrink-0 items-center justify-center pl-1 pr-0.5 sm:pr-1">
+              <div className="hidden sm:flex max-[360px]:flex shrink-0 items-center justify-center pl-1 pr-0.5 sm:pr-1">
                 {renderExpandButton()}
               </div>
             )}
@@ -1289,7 +1298,7 @@ export function ChatInput({
           <div
             ref={leftActionsRef}
             className={cn(
-              "col-start-1 row-start-2 flex items-center justify-self-start",
+              "col-start-1 row-start-2 flex items-center justify-self-start gap-2",
               !isExpandedLayout && "pl-0.5 sm:order-1 sm:shrink-0 sm:pl-1",
               isCompactGuest && "order-first shrink-0"
             )}
@@ -1299,7 +1308,7 @@ export function ChatInput({
           </div>
           <div
             ref={rightActionsRef}
-            className="col-start-2 row-start-2 flex shrink-0 items-center justify-self-end gap-2 pr-0.5 sm:order-3 sm:pr-1"
+            className="col-start-2 row-start-2 flex max-sm:max-w-full shrink-0 items-center justify-self-end gap-2 pr-0.5 sm:order-3 sm:pr-1"
           >
             {renderRightActions()}
           </div>

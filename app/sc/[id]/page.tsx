@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MessageList } from "@/components/chat/message-list";
 import { getTargetElement, scrollToTocTarget } from "@/components/chat/toc-navigator";
 import { LoginModal } from "@/components/modals/log-in-modal";
-import { ChatInput } from "@/components/chat/chat-input";
+import { ChatInput, useComposerModel } from "@/components/chat/chat-input";
 import { useAuth } from "@/hooks/use-auth";
 import { isSettingsHash } from "@/lib/settings-hash";
 import { getCookiePreference } from "@/lib/user-preferences";
@@ -137,9 +137,7 @@ export default function PublicSharedChatPage() {
   const [inputValue, setInputValue] = useState("");
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [thinkMode, setThinkMode] = useState(false);
-  const [selectedModel, setSelectedModel] = useState("Gemini 3.8 flash");
-  const [selectedModelTier, setSelectedModelTier] = useState(4);
+  const { pendingModel, thinkMode, composerProps, setThinkMode } = useComposerModel();
 
   const hasInitialHashRef = useRef(
     typeof window !== "undefined" &&
@@ -329,7 +327,7 @@ export default function PublicSharedChatPage() {
             `guest_auto_send_${guestChatId}`,
             JSON.stringify({
               prompt: trimmed,
-              model: selectedModel,
+              ...pendingModel,
               think: thinkMode,
               files: fileData,
             })
@@ -341,7 +339,7 @@ export default function PublicSharedChatPage() {
             `auto_send_${chatId}`,
             JSON.stringify({
               prompt: trimmed,
-              model: selectedModel,
+              ...pendingModel,
               think: thinkMode,
               files: fileData,
             })
@@ -652,12 +650,7 @@ export default function PublicSharedChatPage() {
               isTyping={false}
               isUploading={isUploading}
               showDisclaimer={false}
-              selectedModel={selectedModel}
-              onModelChange={setSelectedModel}
-              selectedTier={selectedModelTier}
-              onTierChange={setSelectedModelTier}
-              thinkMode={thinkMode}
-              onThinkModeChange={setThinkMode}
+              {...composerProps}
               isGuest={isGuest}
               onOpenLoginModal={handleOpenLogin}
               onOpenWebSearchModal={() => handleOpenLogin({ description: "To continue with Web search" })}

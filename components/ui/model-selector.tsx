@@ -1,1219 +1,489 @@
-// @ts-nocheck
-import * as React from "react";
+"use client";
 
-class CloseAIModelSelector extends HTMLElement {
-  static observedAttributes = ['value', 'model-name', 'placement'];
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as Menu from "@radix-ui/react-menu";
+import * as Popover from "@radix-ui/react-popover";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { OverflowMarquee } from "@/components/ui/animated";
+import { DESKTOP_MENU_GAP, MenuScrollArea } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Check, ChevronLeft, ChevronRight, RotateCcw, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-  #tiers = [
-    { key: 'Light',      valuetext: 'Light — fastest' },
-    { key: 'Medium',     valuetext: 'Medium — balanced' },
-    { key: 'High',       valuetext: 'High — smarter' },
-    { key: 'Extra High', valuetext: 'Extra High — much smarter' },
-    { key: 'Ultra',      valuetext: 'Ultra — smartest, consumes usage limits faster' },
-  ];
-  #index = 4;          // committed stop index (0–4), default Ultra
-  #dragPos = null;     // continuous 0–1 position while dragging, else null
-  #open = false;
-  #view = 'menu';      // 'menu' | 'advanced'
-  #dragging = false;
-  #activePointer = null;
-  #dragGeom = null;    // cached track geometry for the active gesture
-  #hoveringSlider = false;
-  #bound = false;
-  #particles = [];
-  #raf = 0;
-  #sparkLast = 0;
-  #sparkBox = null;
-  #confettiParts = [];
-  #confettiRaf = 0;
-  #confettiLast = 0;
-  #confettiBox = null;
-  #lastBurst = 0;
-  #burstFiredThisGesture = false;
-  #snapSettleCb = null;
-  #resizeObserver = null;
-  #themeObserver = null;
-  #closeTimer = 0;
-  #snapTimer = 0;
-  #reducedMotion = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-  #onDocPointerDown = (e) => {
-    if (!e.composedPath().includes(this)) this.#close();
-  };
-  #onMotionPrefChange = () => {
-    // restart (or statically repaint) the sparkle loop under the new preference
-    if (this.#open && this.#view === 'advanced') this.#startSparkles();
-    if (this.#reducedMotion.matches) this.#stopConfetti(); // kill any in-flight burst
-  };
+const efforts = ["Light", "Medium", "High", "Extra High"];
+export type Speed = "Standard" | "Fast";
 
-  constructor() {
-    super();
-    this.attachShadow({ mode: 'open' });
-    this.shadowRoot.innerHTML = `
-    <style>
-      :host {
-        --blue: #0371DD;
-        --violet: #A278FB;
-        --ultra-text: #7C3AED;
-        --ink: #1A1D21;
-        --ink-2: #8E9299;
-        --ink-3: #C0C0C2;
-        --track: #E1E1E4;
-        --pill-bg: #F1F2F3;
-        --pill-bg-hover: #E8E9EB;
-        --card: #FFFFFF;
-        --hairline: #ECECEE;
-        --r-card: 16px;
-        --r-row: 10px;
-        --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
-        --ease-swap: cubic-bezier(0.2, 0, 0, 1);
-        /* gently overdamped spring: single ~4% overshoot, no secondary oscillation */
-        --spring: linear(0, 0.062 3.4%, 0.24 7.5%, 0.51 12.5%, 0.76 17.9%, 0.905 22.4%,
-          0.997 27.2%, 1.038 32.4%, 1.05 37.4%, 1.044 42.7%, 1.028 49.2%,
-          1.012 56.9%, 1.003 65.7%, 0.999 76%, 1);
-        display: inline-block;
-        position: relative;
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-        -webkit-font-smoothing: antialiased;
-        font-variant-numeric: tabular-nums;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      :host(.dark),
-      :host-context(.dark) {
-        --ink: #ececec;
-        --ink-2: #8e8e93;
-        --ink-3: #545458;
-        --track: #303030;
-        --pill-bg: #212121;
-        --pill-bg-hover: #1f1f1f;
-        --card: #1e1e1e;
-        --hairline: #2e2e2e;
-      }
-      :host(.dark) .popover {
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 8px 32px rgba(0, 0, 0, 0.6);
-      }
-      :host(.dark) .pill {
-        border: 1px solid rgba(255, 255, 255, 0.08);
-      }
-      :host(.dark) .back-btn:hover {
-        background: #2a2a2a;
-        color: var(--ink);
-      }
-      :host(.dark) .adv-chip:hover {
-        background: #2a2a2a;
-        color: #ececec;
-      }
-      :host(.dark) .knob {
-        background: #ececec;
-      }
-      * { box-sizing: border-box; }
-      button {
-        font: inherit;
-        border: 0;
-        background: none;
-        padding: 0;
-        cursor: pointer;
-        color: inherit;
-        -webkit-tap-highlight-color: transparent;
-      }
-      svg { display: block; }
-      .visually-hidden {
-        position: absolute;
-        width: 1px; height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
+export const DEFAULT_MODEL = "Gemini 3.8 flash";
+const astra = "GPT-6.3 Astra";
+const sol = "GPT-6.2 Sol";
+const terra = "GPT-6.1 Terra";
+const CURRENT_MODELS = ["Default", astra, "GPT-6.2 Astra", DEFAULT_MODEL];
+const OLDER_MODELS = [sol, terra, "GPT-6 Astra"];
 
-      /* ============ trigger pill — the whole visible component ============ */
-      .pill {
-        width: 240px;
-        max-width: calc(100vw - 80px);
-        height: 36px;
-        border-radius: 999px;
-        background: var(--pill-bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        padding: 0 34px 0 14px;
-        transition: background-color 140ms var(--ease-out), scale 140ms var(--ease-out);
-      }
-      .pill:hover { background: var(--pill-bg-hover); }
-      .pill:active { scale: 0.98; }
-      .pill:focus-visible {
-        outline: 2px solid var(--blue);
-        outline-offset: 2px;
-      }
-      .pill .bolt { color: var(--ink); margin-right: 6px; flex: none; }
-      .pill .label {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--ink);
-        letter-spacing: -0.01em;
-        white-space: nowrap;
-      }
-      .pill .tier {
-        font-weight: 400;
-        color: var(--ink-2);
-        margin-left: 5px;
-        display: inline-block;
-        transition: color 220ms var(--ease-out);
-      }
-      .pill .tier.is-ultra { color: var(--ultra-text); }
-      .pill .chev {
-        position: absolute;
-        right: 13px;
-        top: 50%;
-        translate: 0 -50%;
-        color: var(--ink-2);
-        transition: rotate 200ms var(--ease-out);
-      }
-      .pill[aria-expanded="true"] .chev { rotate: 180deg; }
+export const VARIANTS = [
+  { model: DEFAULT_MODEL, tier: 0 },
+  { model: terra, tier: 0 },
+  { model: sol, tier: 0 },
+  { model: "GPT-6.2 Astra", tier: 0 },
+  { model: astra, tier: 0 },
+];
+export const DEFAULT_VARIANT = VARIANTS.findIndex(({ model }) => model === DEFAULT_MODEL);
 
-      /* ============ Popover ============ */
-      .popover {
-        position: absolute;
-        bottom: calc(100% + 8px);
-        left: 0;
-        width: 100%;
-        background: var(--card);
-        border-radius: var(--r-card);
-        box-shadow: 0 0 0 0.5px rgba(26, 29, 33, 0.05), 0 2px 6px rgba(26, 29, 33, 0.06), 0 12px 32px rgba(26, 29, 33, 0.13);
-        transform-origin: 50% calc(100% + 16px);
-        overflow: hidden;
-        z-index: 50;
-        display: none;
-        opacity: 0;
-        scale: 0.96;
-        translate: 0 4px;
-        transition:
-          opacity 150ms cubic-bezier(0.4, 0, 1, 1),
-          scale 150ms cubic-bezier(0.4, 0, 1, 1),
-          translate 150ms cubic-bezier(0.4, 0, 1, 1),
-          height 260ms var(--ease-out);
-      }
-      :host([placement="bottom"]) .popover {
-        bottom: auto;
-        top: calc(100% + 8px);
-        transform-origin: 50% -8px;
-        translate: 0 -4px;
-      }
-      :host([placement="bottom"]) .popover.is-open {
-        translate: 0 0;
-      }
-      .popover.is-open {
-        opacity: 1;
-        scale: 1;
-        translate: 0 0;
-        transition:
-          opacity 220ms var(--ease-out),
-          scale 220ms var(--ease-out),
-          translate 220ms var(--ease-out),
-          height 260ms var(--ease-out);
-      }
+export function supportsFast(selection: string, variant: number) {
+  if (selection === DEFAULT_MODEL) return false;
+  return selection !== "Default" || VARIANTS[variant]?.model === astra;
+}
 
-      .view {
-        width: 100%;
-        transition: opacity 180ms var(--ease-swap), translate 180ms var(--ease-swap), filter 180ms var(--ease-swap);
-      }
-      .view.is-hidden {
-        position: absolute;
-        inset: 0 0 auto 0;
-        opacity: 0;
-        pointer-events: none;
-        filter: blur(4px);
-      }
-      .view-menu.is-hidden { translate: -10px 0; }
-      .view-advanced.is-hidden { translate: 10px 0; }
+const position = { align: "center", sideOffset: 5, collisionPadding: 8 } as const;
+// Starting phase and vertical position, in percent of the filled track.
+const specks = [
+  [6, 24], [11, 65], [20, 53], [25, 77], [29, 32], [34, 51],
+  [40, 23], [52, 67], [59, 38], [66, 62], [70, 81], [82, 25], [94, 57],
+];
 
-      /* ---- menu view ---- */
-      .view-menu { padding: 8px 8px 6px; }
-      .row {
-        width: 100%;
-        height: 36px;
-        border-radius: var(--r-row);
-        display: flex;
-        align-items: center;
-        padding: 0 10px 0 12px;
-        gap: 8px;
-        text-align: left;
-        cursor: pointer;
-        transition: background-color 120ms var(--ease-out);
-      }
-      .row:hover { background: var(--pill-bg); }
-      :host(.dark) .row:hover { background: #2a2a2a; }
-      .adv-chip:focus-visible, .back-btn:focus-visible {
-        outline: 2px solid var(--blue);
-        outline-offset: 2px;
-      }
-      .row .k { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; flex: 1; }
-      .row .v { font-size: 14px; color: var(--ink-2); }
-      .row .c { color: var(--ink-3); flex: none; }
-      .menu-stagger .row {
-        animation: row-in 260ms var(--ease-out) backwards;
-      }
-      .menu-stagger .row:nth-child(2) { animation-delay: 30ms; }
-      .menu-stagger .row:nth-child(3) { animation-delay: 60ms; }
-      .menu-stagger .adv-chip-wrap { animation: row-in 260ms var(--ease-out) 90ms backwards; }
-      @keyframes row-in {
-        from { opacity: 0; translate: 0 5px; }
-        to   { opacity: 1; translate: 0 0; }
-      }
-      .divider {
-        height: 1px;
-        background: var(--hairline);
-        margin: 5px 3px;
-      }
-      .adv-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        height: 32px;
-        padding: 0 12px;
-        border-radius: var(--r-row);
-        font-size: 14px;
-        color: var(--ink-2);
-        transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
-      }
-      .adv-chip:hover { background: var(--pill-bg); color: #5F6368; }
-      .adv-chip:active { background: var(--pill-bg-hover); }
-      .adv-chip svg { translate: 0 1px; }
+// The global Tooltip root suppresses all tooltips inside dialogs, including popovers.
+function ControlTip({ label, detail, children }: {
+  label: string;
+  detail?: string;
+  children: React.ReactElement;
+}) {
+  return (
+    <TooltipPrimitive.Root delayDuration={150} disableHoverableContent>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipContent
+        side="top"
+        sideOffset={8}
+        className="pointer-events-none rounded-2xl text-[13px] font-semibold leading-[18px]"
+      >
+        {label}
+        {detail && <span className="block text-xs font-medium text-muted-foreground">{detail}</span>}
+      </TooltipContent>
+    </TooltipPrimitive.Root>
+  );
+}
 
-      /* ---- advanced view ---- */
-      .view-advanced { padding: 13px 16px 15px; }
-      .adv-header {
-        position: relative;
-        height: 22px;
-        margin-bottom: 13px;
-      }
-      .hdr-layer {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        opacity: 0;
-        translate: 0 3px;
-        filter: blur(3px);
-        pointer-events: none;
-        transition: opacity 200ms var(--ease-swap), translate 200ms var(--ease-swap), filter 200ms var(--ease-swap);
-      }
-      .hdr-layer.is-active {
-        opacity: 1;
-        translate: 0 0;
-        filter: blur(0);
-        pointer-events: auto;
-      }
-      .hdr-adv { justify-content: space-between; }
-      .back-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-size: 14px;
-        color: var(--ink-2);
-        border-radius: 7px;
-        min-height: 32px;
-        padding: 0 8px;
-        margin-left: -8px;
-        transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out);
-      }
-      .back-btn:hover { color: var(--ink); background: #F5F5F7; }
-      .back-btn .c { color: var(--ink-3); transition: translate 160ms var(--ease-out); }
-      .back-btn:hover .c { translate: 2px 0; }
-      .hdr-adv .bolt-badge { color: var(--blue); margin-right: 1px; }
-      .hdr-labels { justify-content: space-between; }
-      .hdr-labels span { font-size: 14px; color: var(--ink-2); }
-      .hdr-warning { justify-content: center; }
-      .hdr-warning span {
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        background: linear-gradient(90deg, #7C3AED, #9333EA);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
 
-      /* ---- slider ---- */
-      .slider {
-        position: relative;
-        height: 38px;
-        touch-action: none;
-        cursor: grab;
-        outline: none;
-      }
-      .slider.is-dragging { cursor: grabbing; }
-      .slider:focus-visible::after {
-        content: "";
-        position: absolute;
-        inset: -4px;
-        border-radius: 999px;
-        border: 2px solid var(--blue);
-        pointer-events: none;
-      }
-      .track {
-        position: absolute;
-        left: 0; right: 0;
-        top: 50%;
-        translate: 0 -50%;
-        height: 28px;
-        border-radius: 999px;
-        background: var(--track);
-        overflow: hidden;
-      }
-      .ticks {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-      }
-      .tick {
-        position: absolute;
-        top: 50%;
-        width: 5px;
-        height: 5px;
-        border-radius: 999px;
-        background: var(--ink-3);
-        translate: -50% -50%;
-      }
-      .fill {
-        position: absolute;
-        left: 0; top: 0; bottom: 0;
-        border-radius: 999px;
-        background: var(--blue);
-        overflow: hidden;
-        width: 50%;
-      }
-      .fill::after {
-        /* ultra gradient layer, crossfaded over the solid blue */
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, #2E61D4 0%, #A57BFD 65%, #8B73F3 100%);
-        opacity: 0;
-        transition: opacity 300ms var(--ease-out);
-      }
-      .slider.is-ultra .fill::after { opacity: 1; }
-      .sparkles {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 1;
-      }
-      /* celebration burst when reaching Ultra — overlays the slider, never intercepts input */
-      .confetti {
-        position: absolute;
-        left: -32px;
-        top: -40px;
-        pointer-events: none;
-        z-index: 3;
-      }
-      .knob {
-        position: absolute;
-        top: 50%;
-        width: 34px;
-        height: 34px;
-        border-radius: 999px;
-        background: #fff;
-        translate: -50% -50%;
-        left: 50%;
-        box-shadow:
-          0 0 0 0.5px rgba(26, 29, 33, 0.03),
-          0 1px 2px rgba(26, 29, 33, 0.10),
-          0 2px 6px rgba(26, 29, 33, 0.14);
-        transition: scale 140ms var(--ease-out);
-      }
-      /* deeper drag shadow lives on a pseudo-element and crossfades via opacity —
-         animating box-shadow itself repaints every frame while dragging */
-      .knob::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: 999px;
-        box-shadow:
-          0 2px 3px rgba(26, 29, 33, 0.10),
-          0 4px 10px rgba(26, 29, 33, 0.14);
-        opacity: 0;
-        transition: opacity 140ms var(--ease-out);
-      }
-      .slider.is-snapping .fill { transition: width 380ms var(--spring); }
-      .slider.is-snapping .knob { transition: left 380ms var(--spring), scale 140ms var(--ease-out); }
-      .slider.is-dragging .knob { scale: 1.04; }
-      .slider.is-dragging .knob::after { opacity: 1; }
+interface ModelSelectorProps {
+  composerRef: React.RefObject<HTMLDivElement>;
+  onLoginRequired?: () => void;
+  model: string;
+  tier: number;
+  fast: boolean;
+  variant: number;
+  onVariantChange: (index: number) => void;
+  onTierChange: (tier: number) => void;
+  onModelChange: (model: string) => void;
+  onFastChange: (fast: boolean) => void;
+}
 
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
-      }
-    </style>
+export default function ModelSelector({
+  composerRef, onLoginRequired, model, tier, variant, fast, onModelChange, onFastChange, onVariantChange, onTierChange,
+}: ModelSelectorProps) {
+  const [view, setView] = useState<"closed" | "controls" | "list" | "older">("closed");
+  const [olderOpen, setOlderOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  const [inlineOlder, setInlineOlder] = useState(true);
+  const [labelActive, setLabelActive] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Radix observes the actual anchor, including changes to the message area's width.
+  const anchor = narrow ? composerRef : trigger;
+  const modelButton = useRef<HTMLButtonElement>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const [directDrag, setDirectDrag] = useState(false);
+  const gesture = useRef<{ id: number; start: number; width: number; offset: number; x: number } | null>(null);
+  const automatic = model === "Default";
+  const simple = model === DEFAULT_MODEL;
+  const action = automatic || simple || onLoginRequired ? "Select model" : "Select effort";
+  const stops = automatic ? VARIANTS : efforts;
+  const last = stops.length - 1;
+  const selected = automatic ? variant : Math.min(tier, last);
+  const positionIndex = drag ?? selected;
+  const index = Math.round(positionIndex);
+  const current = automatic ? VARIANTS[index].model : model;
+  const name = current.replace(/^GPT-/, "");
+  const effort = efforts[automatic ? VARIANTS[index].tier : index];
+  const modelLabel = useMemo(
+    () => <>{name}{current !== DEFAULT_MODEL && <> <span className="opacity-65">{effort}</span></>}</>,
+    [name, effort, current]
+  );
+  const showFast = supportsFast(model, index);
+  const activeFast = fast && showFast;
+  const center = `calc(14px + (100% - 28px) * ${positionIndex / last})`;
 
-    <button class="pill" aria-haspopup="dialog" aria-expanded="false">
-      <svg class="bolt" width="13" height="13" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093Z"/>
-      </svg>
-      <span class="label"><span class="model-name">Gemini 3.8 flash</span><span class="tier">Medium</span></span>
-      <svg class="chev" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-        <path d="M2.5 4.25 6 7.75l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </button>
-
-    <div class="popover" role="dialog" aria-label="Model settings">
-      <div class="view view-menu">
-        <div class="row" data-row="model">
-          <span class="k">Model</span><span class="v model-v">Gemini 3.8 flash</span>
-          <svg class="c" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M4.25 2.5 7.75 6l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="row" data-row="effort">
-          <span class="k">Effort</span><span class="v effort-v">Medium</span>
-          <svg class="c" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M4.25 2.5 7.75 6l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="row" data-row="speed">
-          <span class="k">Speed</span><span class="v">Fast</span>
-          <svg class="c" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M4.25 2.5 7.75 6l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="divider" role="separator"></div>
-        <div class="adv-chip-wrap">
-          <button class="adv-chip">
-            Advanced
-            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path d="M2.5 7.75 6 4.25l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="view view-advanced is-hidden">
-        <div class="adv-header">
-          <div class="hdr-layer hdr-adv is-active">
-            <button class="back-btn">
-              Advanced
-              <svg class="c" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M4.25 2.5 7.75 6l-3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-            <svg class="bolt-badge" width="15" height="15" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093Z"/>
-            </svg>
-          </div>
-          <div class="hdr-layer hdr-labels">
-            <span>Faster</span><span>Smarter</span>
-          </div>
-          <div class="hdr-layer hdr-warning">
-            <span>Consumes usage limits faster</span>
-          </div>
-        </div>
-
-        <div class="slider" role="slider" tabindex="0"
-             aria-orientation="horizontal"
-             aria-label="Model intelligence"
-             aria-describedby="slider-desc"
-             aria-valuemin="0" aria-valuemax="4">
-          <span class="visually-hidden" id="slider-desc">Left for faster responses, right for smarter responses.</span>
-          <div class="track">
-            <div class="ticks"></div>
-            <div class="fill">
-              <canvas class="sparkles" aria-hidden="true"></canvas>
-            </div>
-          </div>
-          <div class="knob"></div>
-          <canvas class="confetti" aria-hidden="true"></canvas>
-        </div>
-      </div>
-    </div>
-    `;
+  function commit(next: number) {
+    const value = Math.min(last, Math.max(0, Math.round(next)));
+    if (automatic) onVariantChange(value);
+    else onTierChange(value);
   }
 
-  /* ======================= lifecycle ======================= */
+  function dragPosition(x: number) {
+    const { start, offset, width } = gesture.current!;
+    return Math.max(0, Math.min(last, (x - start - offset) * last / width));
+  }
 
-  connectedCallback() {
-    const $ = (s) => this.shadowRoot.querySelector(s);
-    this.$pill = $('.pill');
-    this.$tier = $('.tier');
-    this.$modelName = $('.model-name');
-    this.$popover = $('.popover');
-    this.$menu = $('.view-menu');
-    this.$advanced = $('.view-advanced');
-    this.$advChip = $('.adv-chip');
-    this.$backBtn = $('.back-btn');
-    this.$hdrAdv = $('.hdr-adv');
-    this.$hdrLabels = $('.hdr-labels');
-    this.$hdrWarning = $('.hdr-warning');
-    this.$slider = $('.slider');
-    this.$track = $('.track');
-    this.$ticks = $('.ticks');
-    this.$fill = $('.fill');
-    this.$knob = $('.knob');
-    this.$canvas = $('.sparkles');
-    this.$confetti = $('.confetti');
-    this.$effortV = $('.effort-v');
+  const open = view !== "closed";
+  const listing = view === "list" || view === "older";
 
-    if (this.hasAttribute('value')) {
-      this.#index = this.#clampIndex(parseInt(this.getAttribute('value'), 10));
+  useEffect(() => {
+    if (view !== "controls") {
+      gesture.current = null;
+      setDrag(null);
+      setDirectDrag(false);
     }
-    if (this.hasAttribute('model-name')) {
-      const name = this.getAttribute('model-name');
-      this.$modelName.textContent = name;
-      this.shadowRoot.querySelector('.model-v').textContent = name;
-    }
+  }, [view]);
 
-    if (!this.#bound) {
-      this.#bound = true;
-      this.#buildTicks();
-      this.#bind();
-    }
-    const updateTheme = () => {
-      const isDark = typeof document !== 'undefined' &&
-        (document.documentElement.classList.contains('dark') ||
-         window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-      this.classList.toggle('dark', Boolean(isDark));
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const resize = () => {
+      setNarrow(media.matches);
+      const pill = composerRef.current?.getBoundingClientRect();
+      const button = trigger.current?.getBoundingClientRect();
+      if (pill && button) {
+        const center = (button.left + button.right) / 2;
+        const rightSpace = pill.right - center - 140;
+        setInlineOlder(media.matches || rightSpace < 305);
+      }
     };
-    updateTheme();
-    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-      this.#themeObserver = new MutationObserver(updateTheme);
-      this.#themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    }
-    this.#reducedMotion.addEventListener?.('change', this.#onMotionPrefChange);
-    this.#renderState({ animateTier: false });
-
-    this.#resizeObserver = new ResizeObserver(() => {
-      this.#layoutSlider();
-      this.#sizeCanvas();
-      if (this.#dragging) {
-        this.#dragGeom = { rect: this.$track.getBoundingClientRect(), ...this.#metrics() };
-      }
-      if (this.#open && this.#view === 'advanced') this.#startSparkles(); // repaint (static under reduced motion)
-    });
-    this.#resizeObserver.observe(this.$track);
-  }
-
-  disconnectedCallback() {
-    this.#themeObserver?.disconnect();
-    this.#themeObserver = null;
-    this.#resizeObserver?.disconnect();
-    this.#resizeObserver = null;
-    this.#reducedMotion.removeEventListener?.('change', this.#onMotionPrefChange);
-    document.removeEventListener('pointerdown', this.#onDocPointerDown, true);
-    cancelAnimationFrame(this.#raf);
-    this.#raf = 0;
-    this.#stopConfetti();
-    this.#snapSettleCb = null;
-    clearTimeout(this.#closeTimer);
-    clearTimeout(this.#snapTimer);
-    // reset to a closed, quiescent state so a later reconnect starts clean
-    this.#open = false;
-    this.#dragging = false;
-    this.#activePointer = null;
-    this.#dragGeom = null;
-    this.#dragPos = null;
-    this.#hoveringSlider = false;
-    this.$pill?.setAttribute('aria-expanded', 'false');
-    this.$popover?.classList.remove('is-open');
-    if (this.$popover) this.$popover.style.display = 'none';
-    this.$slider?.classList.remove('is-dragging', 'is-snapping');
-  }
-
-  attributeChangedCallback(name, _old, val) {
-    if (!this.$pill) return;
-    if (name === 'value') {
-      const i = this.#clampIndex(parseInt(val, 10));
-      if (i !== this.#index) {
-        this.#index = i;
-        // celebrate when the knob LANDS, not while it is still springing there
-        this.#snapSettleCb = i === 4 ? () => { if (this.#index === 4) this.#fireConfetti(); } : null;
-        this.#renderState({ snap: true });
-        if (i === 4 && this.#reducedMotion.matches) this.#snapSettleCb = null; // no snap runs; confetti is skipped under reduced motion anyway
+    resize();
+    const observer = new ResizeObserver(resize);
+    if (composerRef.current) observer.observe(composerRef.current);
+    if (trigger.current) observer.observe(trigger.current);
+    media.addEventListener("change", resize);
+    function shortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "m") {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (onLoginRequired) onLoginRequired();
+        else setView((v) => v === "closed" ? model === DEFAULT_MODEL ? "list" : "controls" : "closed");
       }
     }
-    if (name === 'model-name') {
-      this.$modelName.textContent = val;
-      this.shadowRoot.querySelector('.model-v').textContent = val;
-    }
-  }
-
-  get value() { return this.#index; }
-  set value(v) { this.setAttribute('value', String(this.#clampIndex(v))); }
-  get tier() { return this.#tiers[this.#index].key; }
-
-  #clampIndex(v) { return Math.min(4, Math.max(0, Number.isFinite(v) ? Math.round(v) : 1)); }
-
-  /* ======================= events ======================= */
-
-  #bind() {
-    this.$pill.addEventListener('click', () => this.#open ? this.#close() : this.#openPopover());
-    this.$advChip.addEventListener('click', () => this.#switchView('advanced'));
-    this.$backBtn.addEventListener('click', () => this.#switchView('menu'));
-
-    const effortRow = this.shadowRoot.querySelector('[data-row="effort"]');
-    if (effortRow) {
-      effortRow.addEventListener('click', () => this.#switchView('advanced'));
-    }
-    const modelRow = this.shadowRoot.querySelector('[data-row="model"]');
-    if (modelRow) {
-      const models = ['GPT-6.3 Astra', 'GPT-6.2 Astra', 'GPT-6.2 Sol', 'GPT-6.1 Terra', 'GPT-6 Astra'];
-      modelRow.addEventListener('click', () => {
-        const cur = this.getAttribute('model-name') || 'Gemini 3.8 flash';
-        const next = models[(models.indexOf(cur) + 1) % models.length];
-        this.setAttribute('model-name', next);
-        this.#emit();
-      });
-    }
-    const speedRow = this.shadowRoot.querySelector('[data-row="speed"]');
-    if (speedRow) {
-      speedRow.addEventListener('click', () => {
-        const v = speedRow.querySelector('.v');
-        if (v) {
-          v.textContent = v.textContent === 'Fast' ? 'Standard' : 'Fast';
-        }
-      });
-    }
-
-    this.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.#open) {
-        e.stopPropagation();
-        this.#close();
-        this.$pill.focus();
-      }
-    });
-
-    // slider hover → header label crossfade
-    this.$slider.addEventListener('pointerenter', () => { this.#hoveringSlider = true; this.#syncHeader(); });
-    this.$slider.addEventListener('pointerleave', () => { this.#hoveringSlider = false; this.#syncHeader(); });
-
-    // drag / click on slider (single active pointer; ignore extra touches)
-    this.$slider.addEventListener('pointerdown', (e) => {
-      if (this.#activePointer !== null) return;
-      this.#activePointer = e.pointerId;
-      e.preventDefault();
-      this.$slider.focus({ preventScroll: true }); // preventDefault suppresses default focus
-      try { this.$slider.setPointerCapture(e.pointerId); } catch {}
-      this.#dragging = true;
-      this.#burstFiredThisGesture = false;
-      // cache geometry once per gesture — no per-move layout reads
-      this.#dragGeom = { rect: this.$track.getBoundingClientRect(), ...this.#metrics() };
-      this.$slider.classList.add('is-dragging');
-      this.#stopSnap();
-      this.#dragTo(e);
-    });
-    this.$slider.addEventListener('pointermove', (e) => {
-      if (this.#dragging && e.pointerId === this.#activePointer) this.#dragTo(e);
-    });
-    const release = (e) => {
-      if (!this.#dragging || e.pointerId !== this.#activePointer) return;
-      this.#dragging = false;
-      this.#activePointer = null;
-      this.#dragGeom = null;
-      this.$slider.classList.remove('is-dragging');
-      const pos = this.#dragPos ?? this.#index / 4;
-      this.#dragPos = null;
-      const target = Math.round(pos * 4);
-      // reference order is settle-then-pop: celebrate when the knob lands at
-      // Ultra after release, once per gesture — not on the mid-drag crossing
-      const celebrate = target === 4 && !this.#burstFiredThisGesture;
-      if (celebrate) this.#burstFiredThisGesture = true;
-      // released right on the stop → no transition will fire; pop immediately
-      const farFromStop = Math.abs(pos * 4 - target) * (this.#metrics().span / 4) > 2;
-      if (celebrate && farFromStop) {
-        this.#snapSettleCb = () => { if (this.#index === 4) this.#fireConfetti(); };
-      }
-      this.#commit(target, { snap: true });
-      if (celebrate && !farFromStop) this.#fireConfetti();
+    document.addEventListener("keydown", shortcut);
+    return () => {
+      media.removeEventListener("change", resize);
+      observer.disconnect();
+      document.removeEventListener("keydown", shortcut);
     };
-    this.$slider.addEventListener('pointerup', release);
-    this.$slider.addEventListener('pointercancel', release);
+  }, [onLoginRequired, composerRef, model]);
 
-    // keyboard on slider
-    this.$slider.addEventListener('keydown', (e) => {
-      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-      if (step !== undefined) {
-        e.preventDefault();
-        this.#commit(this.#index + step, { snap: false }); // keyboard = instant, no animation
-      } else if (e.key === 'Home') { e.preventDefault(); this.#commit(0, { snap: false }); }
-      else if (e.key === 'End')   { e.preventDefault(); this.#commit(4, { snap: false }); }
-    });
-
-    // menu arrow-key navigation (convenience on plain buttons)
-    this.$menu.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      e.preventDefault();
-      const items = [...this.$menu.querySelectorAll('button')];
-      const i = items.indexOf(this.shadowRoot.activeElement);
-      const next = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
-      next.focus();
-    });
-  }
-
-  /* ======================= popover open/close ======================= */
-
-  #openPopover() {
-    this.#open = true;
-    this.#view = 'menu';
-    this.$pill.setAttribute('aria-expanded', 'true');
-    const pop = this.$popover;
-    // anchor to the trigger pill's box
-    pop.style.left = (this.$pill.getBoundingClientRect().left - this.getBoundingClientRect().left) + 'px';
-    pop.style.width = this.$pill.offsetWidth + 'px';
-    pop.style.display = 'block';
-    pop.style.height = 'auto';
-    this.#showView('menu', { instant: true });
-    this.$menu.classList.add('menu-stagger');
-    // lock measured height so later view morphs can animate from a px value
-    const h = this.$menu.offsetHeight;
-    pop.style.height = h + 'px';
-    requestAnimationFrame(() => pop.classList.add('is-open'));
-    document.addEventListener('pointerdown', this.#onDocPointerDown, true);
-    this.#layoutSlider();
-    this.#sizeCanvas();
-    // sparkle loop starts when the advanced view is shown, not while the menu hides it
-    this.$advChip.focus({ preventScroll: true });
-  }
-
-  #close() {
-    if (!this.#open) return;
-    this.#open = false;
-    this.$pill.setAttribute('aria-expanded', 'false');
-    // if focus is inside the popover, hand it back to the trigger before hiding
-    const active = this.shadowRoot.activeElement;
-    if (active && this.$popover.contains(active)) this.$pill.focus();
-    const pop = this.$popover;
-    pop.classList.remove('is-open');
-    this.$menu.classList.remove('menu-stagger');
-    document.removeEventListener('pointerdown', this.#onDocPointerDown, true);
-    cancelAnimationFrame(this.#raf);
-    this.#raf = 0;
-    this.#stopConfetti();
-    const hide = () => {
-      pop.removeEventListener('transitionend', onEnd);
-      clearTimeout(this.#closeTimer);
-      if (!this.#open) pop.style.display = 'none';
-    };
-    const onEnd = (e) => {
-      if (e.target !== pop || e.propertyName !== 'opacity') return;
-      hide();
-    };
-    pop.addEventListener('transitionend', onEnd);
-    this.#closeTimer = setTimeout(hide, 240); // fallback if transitionend never fires
-  }
-
-  #switchView(view) {
-    if (this.#view === view) return;
-    this.#view = view;
-    this.$menu.classList.remove('menu-stagger');
-    const incoming = view === 'menu' ? this.$menu : this.$advanced;
-    this.#showView(view);
-    // height morph: from current px to incoming natural height
-    const pop = this.$popover;
-    pop.style.height = pop.offsetHeight + 'px';
+  function switchList(next: "list" | "older") {
+    setView(next);
     requestAnimationFrame(() => {
-      pop.style.height = incoming.offsetHeight + 'px';
+      const target = next === "older" ? '[role="menuitemradio"]' : '[role="menuitem"]';
+      menu.current?.querySelector<HTMLElement>(target)?.focus();
     });
-    if (view === 'advanced') {
-      this.#layoutSlider();
-      this.#sizeCanvas();
-      this.#startSparkles(); // starts the loop, or repaints the static reduced-motion frame
-      this.$slider.focus({ preventScroll: true });
-    } else {
-      cancelAnimationFrame(this.#raf); // canvas is hidden behind the menu view
-      this.#raf = 0;
-      this.$advChip.focus({ preventScroll: true });
-    }
-    this.#syncHeader();
   }
 
-  #showView(view, { instant = false } = {}) {
-    const on = view === 'menu' ? this.$menu : this.$advanced;
-    const off = view === 'menu' ? this.$advanced : this.$menu;
-    if (instant) {
-      for (const v of [on, off]) v.style.transitionDuration = '0ms';
-      requestAnimationFrame(() => {
-        for (const v of [on, off]) v.style.transitionDuration = '';
-      });
-    }
-    on.classList.remove('is-hidden');
-    off.classList.add('is-hidden');
-    off.setAttribute('inert', '');
-    on.removeAttribute('inert');
-  }
+  const choices = (options: string[]) => (
+    <Menu.RadioGroup value={model} onValueChange={(next) => { onModelChange(next); setView(next === DEFAULT_MODEL ? "closed" : "controls"); }}>
+      {options.map((name) => (
+        <Menu.RadioItem key={name} value={name} className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]" onSelect={(event) => { event.preventDefault(); if (name === DEFAULT_MODEL) { if (model === name) onModelChange(name); setView("closed"); } }}>
+          {name}
+          <Menu.ItemIndicator className="ml-auto"><Check className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" size={15} /></Menu.ItemIndicator>
+        </Menu.RadioItem>
+      ))}
+    </Menu.RadioGroup>
+  );
 
-  /* ======================= slider ======================= */
+  const divider = <Menu.Separator className="mx-2 my-2 h-px bg-neutral-500/20" />;
+  const olderLabel = (
+    <>
+      Older models
+      <ChevronRight size={15} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground ml-auto" />
+    </>
+  );
 
-  #buildTicks() {
-    for (let i = 0; i < 5; i++) {
-      const dot = document.createElement('div');
-      dot.className = 'tick';
-      this.$ticks.appendChild(dot);
-    }
-  }
-
-  #metrics() {
-    const w = this.$track.clientWidth;
-    const K = 34;                 // knob diameter
-    const min = K / 2;
-    const max = w - K / 2;
-    return { w, K, min, max, span: max - min };
-  }
-
-  #layoutSlider() {
-    const { min, span } = this.#metrics();
-    if (span <= 0) return;
-    const dots = this.$ticks.children;
-    for (let i = 0; i < dots.length; i++) {
-      dots[i].style.left = (min + (i / 4) * span) + 'px';
-    }
-    this.#positionKnob(this.#dragPos ?? this.#index / 4);
-  }
-
-  #positionKnob(pos) {
-    const { min, span, K } = this.#metrics();
-    if (span <= 0) return;
-    const cx = min + pos * span;
-    this.$knob.style.left = cx + 'px';
-    this.$fill.style.width = (cx + K / 2) + 'px';
-  }
-
-  // interrupt an in-flight snap without teleporting: freeze the knob/fill at
-  // their current animated position, then drop the transition class
-  #stopSnap() {
-    if (this.$slider.classList.contains('is-snapping')) {
-      this.$knob.style.left = getComputedStyle(this.$knob).left;
-      this.$fill.style.width = getComputedStyle(this.$fill).width;
-      this.$slider.classList.remove('is-snapping');
-    }
-    this.#snapSettleCb = null; // an interrupted snap forfeits its celebration
-    clearTimeout(this.#snapTimer);
-  }
-
-  #dragTo(e) {
-    // a snap started mid-drag (e.g. external value set) would make every move
-    // retarget a spring transition — the knob would chase the finger; kill it
-    if (this.$slider.classList.contains('is-snapping')) this.#stopSnap();
-    const { rect, w, K } = this.#dragGeom ?? { rect: this.$track.getBoundingClientRect(), ...this.#metrics() };
-    if (!rect.width || w <= K) return;
-    // fraction along the track is scale-invariant (popover may be mid scale-transition)
-    const frac = (e.clientX - rect.left) / rect.width;
-    const pos = Math.min(1, Math.max(0, (frac * w - K / 2) / (w - K)));
-    this.#dragPos = pos;
-    this.#positionKnob(pos);
-    // live preview: nearest stop drives labels/theme while dragging
-    const nearest = Math.round(pos * 4);
-    if (nearest !== this.#index) {
-      this.#index = nearest;
-      this.#renderState({ position: false });
-      this.#emit();
-    }
-  }
-
-  #beginSnap() {
-    const settle = this.#snapSettleCb;
-    this.#snapSettleCb = null;
-    if (this.#reducedMotion.matches) return;
-    if (this.#dragging) return; // never animate under an active finger
-    this.$slider.classList.add('is-snapping');
-    const clear = () => {
-      this.$slider.classList.remove('is-snapping');
-      this.$knob.removeEventListener('transitionend', onEnd);
-      clearTimeout(this.#snapTimer);
-      settle?.();
-    };
-    const onEnd = (e) => { if (e.propertyName === 'left') clear(); };
-    this.$knob.addEventListener('transitionend', onEnd);
-    clearTimeout(this.#snapTimer);
-    this.#snapTimer = setTimeout(clear, 460); // fallback if transitionend never fires
-  }
-
-  #commit(i, { snap }) {
-    i = this.#clampIndex(i);
-    const changed = i !== this.#index;
-    this.#index = i;
-    if (snap) this.#beginSnap();
-    this.#renderState();
-    if (changed) this.#emit();
-    if (changed && i === 4 && !snap) this.#fireConfetti(); // keyboard path: knob is already at the stop
-  }
-
-  #renderState({ position = true, animateTier = true, snap = false } = {}) {
-    const t = this.#tiers[this.#index];
-    const isUltra = this.#index === 4;
-
-    if (position) {
-      if (snap) this.#beginSnap();
-      this.#positionKnob(this.#index / 4);
-    }
-    this.$slider.classList.toggle('is-ultra', isUltra);
-    this.$slider.setAttribute('aria-valuenow', String(this.#index));
-    this.$slider.setAttribute('aria-valuetext', t.valuetext);
-
-    // pill tier label crossfade
-    if (this.$tier.textContent !== t.key) {
-      this.#swapText(this.$tier, t.key, animateTier);
-    }
-    this.$tier.classList.toggle('is-ultra', isUltra);
-    this.$effortV.textContent = t.key;
-
-    this.#syncHeader();
-  }
-
-  #swapText(el, text, animate) {
-    // correctness never rides on the animation system: set text synchronously,
-    // then play a purely-cosmetic enter animation (no fill, auto-reverts)
-    el.textContent = text;
-    if (!animate || this.#reducedMotion.matches || !el.animate) return;
-    el.getAnimations().forEach(a => a.cancel());
-    el.animate(
-      [{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 130, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
-    );
-  }
-
-  #syncHeader() {
-    const isUltra = this.#index === 4;
-    const showLabels = !isUltra && (this.#hoveringSlider || this.#dragging);
-    const states = [
-      [this.$hdrWarning, isUltra],
-      [this.$hdrLabels, showLabels],
-      [this.$hdrAdv, !isUltra && !showLabels],
-    ];
-    for (const [layer, active] of states) {
-      layer.classList.toggle('is-active', active);
-      layer.setAttribute('aria-hidden', String(!active));
-      if (active) layer.removeAttribute('inert');
-      else layer.setAttribute('inert', '');
-    }
-  }
-
-  #emit() {
-    this.dispatchEvent(new CustomEvent('change', {
-      bubbles: true,
-      detail: { index: this.#index, tier: this.tier, model: this.$modelName.textContent },
-    }));
-  }
-
-  /* ======================= confetti burst (Ultra) ======================= */
-
-  #fireConfetti() {
-    if (this.#reducedMotion.matches || !this.#open || this.#view !== 'advanced') return;
-    const now = performance.now();
-    if (now - this.#lastBurst < 350) return; // rapid re-entries shouldn't spam
-    this.#lastBurst = now;
-
-    // size the overlay lazily, once per burst (slider + margins for flight room)
-    const MX = 32, MY = 40;
-    const sw = this.$slider.offsetWidth, sh = this.$slider.offsetHeight;
-    if (!sw) return;
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    const w = sw + MX * 2, h = sh + MY * 2;
-    if (!this.#confettiBox || this.#confettiBox.w !== w || this.#confettiBox.h !== h || this.#confettiBox.dpr !== dpr) {
-      this.$confetti.width = w * dpr;
-      this.$confetti.height = h * dpr;
-      this.$confetti.style.width = w + 'px';
-      this.$confetti.style.height = h + 'px';
-      this.#confettiBox = { w, h, dpr };
-    }
-
-    // computed style = the knob's live on-screen position (style.left is only
-    // the transition target while a snap spring is in flight)
-    const cx = (parseFloat(getComputedStyle(this.$knob).left) || sw / 2) + MX;
-    const cy = sh / 2 + MY;
-    // reference look (34.mp4 f_128-f_135): a ring of chunky, evenly-sized
-    // lavender beads pops from the knob's rim and dissolves within ~0.2s,
-    // fading from the very first frame — no gravity, no rects
-    const COLORS = ['#C9B0F0', '#BFA5F2', '#D4C3F7', '#B79EF5'];
-    const R = 17; // knob radius — dots spawn on the rim, not at the center
-    const N = 14;
-    for (let i = 0; i < N; i++) {
-      const ang = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-      const sp = 105 + Math.random() * 45;
-      this.#confettiParts.push({
-        x: cx + Math.cos(ang) * R,
-        y: cy + Math.sin(ang) * R,
-        vx: Math.cos(ang) * sp,
-        vy: Math.sin(ang) * sp - 25,
-        size: 4.5 + Math.random() * 1,
-        life: 0,
-        ttl: 0.2 + Math.random() * 0.08,
-        color: COLORS[i % COLORS.length],
-      });
-    }
-    if (!this.#confettiRaf) {
-      this.#confettiLast = now;
-      this.#confettiRaf = requestAnimationFrame(this.#confettiTick);
-    }
-    // settle-time micro-pulse on the knob; skipped mid-drag (finger owns the knob)
-    if (!this.#dragging && this.$knob.animate) {
-      this.$knob.animate(
-        [{ scale: '1' }, { scale: '1.05' }, { scale: '1' }],
-        { duration: 180, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
-      );
-    }
-  }
-
-  #confettiTick = (t) => {
-    // dt-based with a clamp: uneven frame pacing must never teleport particles
-    const dt = Math.min(0.032, Math.max(0, (t - this.#confettiLast) / 1000));
-    this.#confettiLast = t;
-    const box = this.#confettiBox;
-    const ctx = this.$confetti.getContext('2d');
-    if (!box) { this.#confettiRaf = 0; return; }
-    ctx.setTransform(box.dpr, 0, 0, box.dpr, 0, 0);
-    ctx.clearRect(0, 0, box.w, box.h);
-
-    this.#confettiParts = this.#confettiParts.filter((p) => {
-      p.life += dt;
-      if (p.life >= p.ttl) return false;
-      const damp = Math.exp(-6 * dt); // frame-rate-independent decay: pop, then hang
-      p.vx *= damp;
-      p.vy = p.vy * damp - 20 * dt;   // slight upward lift, no gravity
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      const k = p.life / p.ttl;
-      ctx.globalAlpha = Math.pow(1 - k, 1.5); // dissolving from the first frame, ease-out
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size / 2, 0, Math.PI * 2);
-      ctx.fill();
-      return true;
-    });
-    ctx.globalAlpha = 1;
-
-    if (this.#confettiParts.length) {
-      this.#confettiRaf = requestAnimationFrame(this.#confettiTick);
-    } else {
-      this.#confettiRaf = 0;
-      ctx.clearRect(0, 0, box.w, box.h);
-    }
-  };
-
-  #stopConfetti() {
-    cancelAnimationFrame(this.#confettiRaf);
-    this.#confettiRaf = 0;
-    this.#confettiParts = [];
-    if (this.#confettiBox) {
-      const ctx = this.$confetti.getContext('2d');
-      ctx.setTransform(this.#confettiBox.dpr, 0, 0, this.#confettiBox.dpr, 0, 0);
-      ctx.clearRect(0, 0, this.#confettiBox.w, this.#confettiBox.h);
-    }
-  }
-
-  /* ======================= sparkles (Canvas 2D) ======================= */
-
-  #sizeCanvas() {
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    const w = this.$track.clientWidth;
-    const h = this.$track.clientHeight;
-    if (!w || !h) return;
-    const b = this.#sparkBox;
-    if (b && b.w === w && b.h === h && b.dpr === dpr) return; // no-op: keep bitmap & particles
-    this.$canvas.width = w * dpr;
-    this.$canvas.height = h * dpr;
-    this.$canvas.style.width = w + 'px';
-    this.$canvas.style.height = h + 'px';
-    this.#sparkBox = { w, h, dpr };
-    this.#seedParticles(w, h);
-  }
-
-  #seedParticles(w, h) {
-    // seed across the FULL track so particles already exist where the fill expands to.
-    // reference behavior (34.mp4): a sparse field of soft dots streams leftward at a
-    // constant fast pace — an energy flow through the bar — pure horizontal motion
-    // plus an in-place twinkle. speeds scaled to this track's proportions.
-    const count = Math.max(6, Math.round(w / 24));
-    this.#particles = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: 4 + Math.random() * (h - 8),
-      r: 0.8 + Math.random() * 0.9,
-      phase: Math.random() * Math.PI * 2,
-      twinkle: 2.5 + Math.random() * 4.5,     // several visible pops per bar transit
-      flow: 85 + Math.random() * 50,          // leftward stream speed, px/s
-    }));
-  }
-
-  #startSparkles() {
-    cancelAnimationFrame(this.#raf);
-    this.#raf = 0;
-    if (this.#reducedMotion.matches) {
-      this.#drawSparkles(performance.now(), true);
-      return;
-    }
-    this.#sparkLast = performance.now();
-    const loop = (t) => {
-      this.#drawSparkles(t);
-      this.#raf = requestAnimationFrame(loop);
-    };
-    this.#raf = requestAnimationFrame(loop);
-  }
-
-  #drawSparkles(t, staticFrame = false) {
-    if (!this.#sparkBox) return;
-    const ctx = this.$canvas.getContext('2d');
-    const { w, h, dpr } = this.#sparkBox; // sizing-time dpr, matches the backing store
-    // dt-based with a clamp: uneven frame pacing must never teleport the stream
-    const dt = staticFrame ? 0 : Math.min(0.032, Math.max(0, (t - this.#sparkLast) / 1000));
-    this.#sparkLast = t;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#fff';
-    const sec = t / 1000;
-    for (const p of this.#particles) {
-      // constant leftward stream; wrap around to the right edge
-      p.x -= p.flow * dt;
-      if (p.x < -3) p.x += w + 6;
-      // squared sine: mostly invisible with brief bright "pops"; static frame
-      // uses each particle's phase for varied (not uniform) brightness
-      const s = 0.5 + 0.5 * Math.sin(staticFrame ? p.phase * 3 : sec * p.twinkle + p.phase);
-      ctx.globalAlpha = 0.06 + 0.74 * s * s;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
+  return (
+    <Menu.Root modal={false} open={listing} onOpenChange={(next) => !next && setView("closed")}>
+      <Menu.Anchor virtualRef={anchor} />
+      <Popover.Root
+        open={view === "controls"}
+        onOpenChange={(next) => {
+          if (next && onLoginRequired) onLoginRequired();
+          else setView(next ? simple ? "list" : "controls" : "closed");
+        }}
+      >
+        <Popover.Anchor virtualRef={anchor} />
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Popover.Trigger asChild>
+              <button
+                ref={trigger}
+                type="button"
+                aria-label={onLoginRequired ? `Select model, ${current}, log in required` : `${action}, ${current}${current === DEFAULT_MODEL ? "" : `, ${effort}`}${fast ? ", faster mode" : ""}`}
+                aria-keyshortcuts="Control+Shift+M Meta+Shift+M"
+                aria-expanded={open}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setLabelActive(true);
+                }}
+                onPointerDown={() => setLabelActive(true)}
+                onPointerUp={(event) => {
+                  if (event.pointerType !== "mouse") setLabelActive(false);
+                }}
+                onPointerLeave={() => setLabelActive(false)}
+                onPointerCancel={() => setLabelActive(false)}
+                className={cn(
+                  "h-10 min-w-0 max-w-[min(42vw,210px)] rounded-full flex items-center justify-center gap-1 px-3 text-[15px] transition-colors cursor-pointer",
+                  "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                  "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
+                  open ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+                  onLoginRequired && "dark:hover:bg-[#404040]"
+                )}
+              >
+                {!open && fast && <Zap size={13} fill="currentColor" className="shrink-0" />}
+                <OverflowMarquee active={!open && labelActive} text={open ? action : onLoginRequired ? name : modelLabel} />
+              </button>
+            </Popover.Trigger>
+          </TooltipTrigger>
+          {!open && (
+            <TooltipContent side="top" sideOffset={5} className="text-base">
+              {action}
+            </TooltipContent>
+          )}
+        </Tooltip>
+        <Popover.Portal>
+          <Popover.Content
+            {...position}
+            aria-label="Model controls"
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              modelButton.current?.focus({ preventScroll: true });
+            }}
+            onCloseAutoFocus={(event) => { if (listing) event.preventDefault(); }}
+            className={cn("z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none px-[11px] pb-[9px]", narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px]")}
+          >
+            <div className={cn("relative flex items-center justify-center", automatic || simple ? "h-[45px]" : "h-14")}>
+              {showFast && (
+                <ControlTip label="Fast">
+                  <button
+                    type="button"
+                    aria-label="Fast"
+                    aria-pressed={activeFast}
+                    onClick={() => onFastChange(!fast)}
+                    className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", "-left-2", activeFast && "text-blue-600 dark:text-[#94c3ef]")}
+                  >
+                    <Zap size={14} fill="currentColor" strokeWidth={2.5} />
+                  </button>
+                </ControlTip>
+              )}
+              <button
+                ref={modelButton}
+                type="button"
+                aria-haspopup="menu"
+                className={cn("group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]", "absolute top-1 max-w-[calc(100%-44px)] gap-1 px-2", !automatic && "absolute top-1 h-10 flex-col justify-center gap-0")}
+                onClick={() => setView("list")}
+              >
+                {automatic || simple ? (
+                  <>
+                    <span className="truncate font-semibold">{name}</span>
+                    {current !== DEFAULT_MODEL && <span className="shrink-0 opacity-50">{effort}</span>}
+                    <ChevronRight size={14} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" />
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">{effort}</span>
+                    <span className="flex items-center text-xs"><span className="opacity-60">{name}</span><ChevronRight size={13} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /></span>
+                  </>
+                )}
+              </button>
+              {!automatic && (
+                <ControlTip label="Reset">
+                  <button
+                    type="button"
+                    aria-label="Reset"
+                    className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", "-right-2")}
+                    onClick={() => {
+                      onModelChange("Default");
+                      modelButton.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                </ControlTip>
+              )}
+            </div>
+            {!simple && <div
+              role="slider"
+              tabIndex={0}
+              aria-label={automatic ? "Model" : "Effort"}
+              aria-valuemin={0}
+              aria-valuemax={last}
+              aria-valuenow={index}
+              aria-valuetext={automatic ? current === DEFAULT_MODEL ? current : `${current} ${effort}` : effort}
+              aria-description={automatic ? undefined : "Effort preference only. The current API does not support distinct reasoning levels."}
+              className={cn("group relative flex h-7 w-full touch-none select-none items-center outline-none", drag !== null ? "cursor-grabbing" : "cursor-pointer")}
+              onKeyDown={(event) => {
+                const keys: Record<string, number> = {
+                  ArrowRight: index + 1, ArrowUp: index + 1, ArrowLeft: index - 1, ArrowDown: index - 1,
+                  Home: 0, End: last,
+                };
+                if (Object.hasOwn(keys, event.key)) {
+                  event.preventDefault();
+                  if (!gesture.current) commit(keys[event.key]);
+                }
+              }}
+              onPointerDown={(event) => {
+                if (event.button !== 0 || gesture.current) return;
+                const node = event.currentTarget;
+                node.focus({ preventScroll: true });
+                node.setPointerCapture(event.pointerId);
+                const bounds = node.getBoundingClientRect();
+                const start = bounds.left + 14;
+                const width = Math.max(1, bounds.width - 28);
+                const delta = event.clientX - (start + selected * width / last);
+                const onThumb = Math.abs(delta) <= 14;
+                gesture.current = { id: event.pointerId, start, width, offset: onThumb ? delta : 0, x: event.clientX };
+                setDirectDrag(onThumb);
+                setDrag(dragPosition(event.clientX));
+              }}
+              onPointerMove={(event) => {
+                if (gesture.current?.id === event.pointerId) {
+                  if (Math.abs(event.clientX - gesture.current.x) > 3) setDirectDrag(true);
+                  setDrag(dragPosition(event.clientX));
+                }
+              }}
+              onPointerUp={(event) => {
+                if (gesture.current?.id !== event.pointerId) return;
+                commit(dragPosition(event.clientX));
+                gesture.current = null;
+                setDrag(null);
+                setDirectDrag(false);
+              }}
+              onLostPointerCapture={() => {
+                gesture.current = null;
+                setDrag(null);
+                setDirectDrag(false);
+              }}
+            >
+              <span className="relative isolate h-6 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-[#393939]">
+                <span
+                  className={cn(
+                    "pointer-events-none absolute h-full overflow-hidden bg-[#3485d9]",
+                    !directDrag && "motion-safe:transition-[width] duration-200"
+                  )}
+                  style={{ width: center }}
+                >
+                  <span aria-hidden className={cn("absolute inset-0 motion-safe:transition-opacity duration-200", !activeFast && "opacity-0")}>
+                    {specks.map(([phase, y], i) => {
+                      const duration = 2.3 + (i % 5) * 0.28;
+                      return (
+                        <span
+                          key={i}
+                          className="absolute left-0 w-full motion-safe:animate-[model-sparkle_linear_infinite]"
+                          style={{
+                            top: `${y}%`,
+                            animationDelay: `-${duration * phase / 100}s`,
+                            animationDuration: `${duration}s`,
+                            animationPlayState: activeFast ? "running" : "paused",
+                          }}
+                        >
+                          <span className="block h-0.5 w-0.5 rounded-full bg-white/70" />
+                        </span>
+                      );
+                    })}
+                  </span>
+                </span>
+                {stops.map((_, i) => {
+                  const filled = i < positionIndex;
+                  const orbit = activeFast && filled;
+                  return (
+                    <span
+                      key={i}
+                      aria-hidden
+                      className="group/stop absolute inset-y-0 grid w-6 -translate-x-1/2 place-items-center"
+                      style={{ left: `calc(14px + (100% - 28px) * ${i / last})` }}
+                    >
+                      {/* Each stop rotates around its own center, staggered along the track. */}
+                      <span
+                        className="motion-safe:animate-[model-orbit_1.6s_linear_infinite]"
+                        style={{
+                          animationPlayState: orbit ? "running" : "paused",
+                          animationDelay: `-${i * 0.7}s`,
+                        }}
+                      >
+                        <span className={cn(
+                          "block h-1 w-1 rounded-full",
+                          !directDrag && "motion-safe:transition-[transform,background-color] duration-200",
+                          orbit
+                            ? "bg-white/90 motion-safe:translate-y-[6.5px] scale-[0.65]"
+                            : "group-hover/stop:scale-[1.75]",
+                          !orbit && (filled ? "bg-white/40" : "bg-neutral-500/60")
+                        )} />
+                      </span>
+                    </span>
+                  );
+                })}
+              </span>
+              <span
+                style={{ left: center }}
+                className={cn(
+                  "absolute h-7 w-7 -translate-x-1/2 rounded-full bg-white group-focus-visible:ring-2 group-focus-visible:ring-blue-400",
+                  directDrag ? "cursor-grabbing" : "cursor-grab motion-safe:transition-[left] duration-200"
+                )}
+              />
+            </div>}
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+      <Menu.Portal>
+        <Menu.Content
+          ref={menu}
+          {...position}
+          aria-label="Select model"
+          className={cn(
+            "z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none",
+            narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px] max-w-[var(--radix-popper-available-width)]",
+            "max-h-[var(--radix-popper-available-height)] flex flex-col overflow-hidden p-1.5"
+          )}
+          onEscapeKeyDown={(event) => {
+            event.preventDefault();
+            if (view === "older") switchList("list");
+            else setView("controls");
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (view === "closed") trigger.current?.focus();
+          }}
+        >
+          <MenuScrollArea>
+            {view === "older" ? (
+              <>
+                <Menu.Item className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]" onSelect={(event) => { event.preventDefault(); switchList("list"); }}>
+                  <ChevronLeft size={15} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /> Older models
+                </Menu.Item>
+                {divider}
+                {choices(OLDER_MODELS)}
+              </>
+            ) : (
+              <>
+                <Menu.Label className="px-2 py-1 text-muted-foreground select-none">Select model</Menu.Label>
+                {choices(CURRENT_MODELS)}
+                {divider}
+                {inlineOlder ? (
+                  <Menu.Item className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]" onSelect={(event) => { event.preventDefault(); switchList("older"); }}>
+                    {olderLabel}
+                  </Menu.Item>
+                ) : (
+                  <Menu.Sub open={olderOpen} onOpenChange={setOlderOpen}>
+                    <Menu.SubTrigger className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]">{olderLabel}</Menu.SubTrigger>
+                    <Menu.Portal>
+                      {/* Include the parent's 7px inset and lift the first row by the child's 5px inset. */}
+                      <Menu.SubContent
+                        sideOffset={7 + DESKTOP_MENU_GAP}
+                        alignOffset={-4}
+                        collisionPadding={8}
+                        className="z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none w-[280px] max-w-[var(--radix-popper-available-width)] p-1.5"
+                      >
+                        {choices(OLDER_MODELS)}
+                      </Menu.SubContent>
+                    </Menu.Portal>
+                  </Menu.Sub>
+                )}
+              </>
+            )}
+          </MenuScrollArea>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
 }
-
-if (typeof customElements !== 'undefined' && !customElements.get('closeai-model-selector')) {
-  customElements.define('closeai-model-selector', CloseAIModelSelector);
-}
-
-export type CloseAIModelSelectorProps = {
-  modelName?: string;
-  value?: number;
-  className?: string;
-  placement?: "top" | "bottom";
-  onChange?: (detail: { index: number; tier: string; model: string }) => void;
-};
-
-const CloseAIModelSelectorComponent = React.forwardRef<
-  HTMLElement,
-  CloseAIModelSelectorProps
->(function CloseAIModelSelectorComponent(
-  { modelName = "Gemini 3.8 flash", value = 4, placement = "bottom", className, onChange },
-  forwardedRef,
-) {
-  const innerRef = React.useRef<HTMLElement>(null);
-  const ref = (forwardedRef as React.RefObject<HTMLElement>) || innerRef;
-
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || !onChange) return;
-    const handler = (e: any) => {
-      onChange(e.detail);
-    };
-    el.addEventListener("change", handler);
-    return () => el.removeEventListener("change", handler);
-  }, [ref, onChange]);
-
-  return React.createElement("closeai-model-selector", {
-    ref,
-    className,
-    "model-name": modelName,
-    value: String(value),
-    placement,
-  });
-});
-
-export { CloseAIModelSelector };
-export default CloseAIModelSelectorComponent;

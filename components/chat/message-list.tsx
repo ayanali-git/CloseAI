@@ -54,6 +54,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  DESKTOP_MENU_GAP,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -377,7 +378,7 @@ const CodeBlock = React.memo(
                 )}
               </button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={4} className="text-base">
+            <TooltipContent side="bottom" sideOffset={5} className="text-base">
               {copied ? "Copied" : "Copy"}
             </TooltipContent>
           </Tooltip>
@@ -1120,7 +1121,7 @@ export function MessageList({
                         </TooltipTrigger>
                         <TooltipContent
                           side="bottom"
-                          sideOffset={4}
+                          sideOffset={5}
                           className="text-base"
                         >
                           Copy message
@@ -1146,7 +1147,7 @@ export function MessageList({
                             </TooltipTrigger>
                             <TooltipContent
                               side="bottom"
-                              sideOffset={4}
+                              sideOffset={5}
                               className="text-base"
                             >
                               Edit message
@@ -1185,7 +1186,7 @@ export function MessageList({
                               </TooltipTrigger>
                               <TooltipContent
                                 side="bottom"
-                                sideOffset={4}
+                                sideOffset={5}
                                 className="text-base"
                               >
                                 Share message
@@ -1214,7 +1215,7 @@ export function MessageList({
                                     </TooltipTrigger>
                                     <TooltipContent
                                       side="bottom"
-                                      sideOffset={4}
+                                      sideOffset={5}
                                       className="text-base"
                                     >
                                       Edit message
@@ -1244,7 +1245,7 @@ export function MessageList({
                                   </TooltipTrigger>
                                   <TooltipContent
                                     side="bottom"
-                                    sideOffset={4}
+                                    sideOffset={5}
                                     className="text-base"
                                   >
                                     Delete message
@@ -1336,7 +1337,7 @@ export function MessageList({
                       </TooltipTrigger>
                       <TooltipContent
                         side="bottom"
-                        sideOffset={4}
+                        sideOffset={5}
                         className="text-base"
                       >
                         Copy response
@@ -1372,7 +1373,7 @@ export function MessageList({
                         </TooltipTrigger>
                         <TooltipContent
                           side="bottom"
-                          sideOffset={4}
+                          sideOffset={5}
                           className="text-base"
                         >
                           {speakingMessageId === msgId
@@ -1413,7 +1414,7 @@ export function MessageList({
                             </TooltipTrigger>
                             <TooltipContent
                               side="bottom"
-                              sideOffset={4}
+                              sideOffset={5}
                               className="text-base"
                             >
                               Share response
@@ -1470,7 +1471,7 @@ export function MessageList({
                               </TooltipTrigger>
                               <TooltipContent
                                 side="bottom"
-                                sideOffset={4}
+                                sideOffset={5}
                                 className="text-base"
                               >
                                 {feedbackLabel}
@@ -1479,7 +1480,7 @@ export function MessageList({
                             <DropdownMenuContent
                               side="top"
                               align="start"
-                              sideOffset={4}
+                              sideOffset={5}
                               avoidCollisions={true}
                               collisionPadding={12}
                               isGuest={isGuestMode}
@@ -1500,7 +1501,7 @@ export function MessageList({
                                     key={type}
                                     disabled={isFeedbackLoading}
                                     onClick={() => handleFeedback(msgId, type)}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] transition-colors outline-none disabled:opacity-60 disabled:cursor-not-allowed"
                                   >
                                     {isItemLoading ? (
                                       <Loader className="w-4 h-4 animate-spin text-foreground shrink-0" />
@@ -1554,7 +1555,7 @@ export function MessageList({
                               </TooltipTrigger>
                               <TooltipContent
                                 side="bottom"
-                                sideOffset={4}
+                                sideOffset={5}
                                 className="text-base"
                               >
                                 More
@@ -1563,7 +1564,7 @@ export function MessageList({
                             <DropdownMenuContent
                               side="top"
                               align="start"
-                              sideOffset={4}
+                              sideOffset={5}
                               avoidCollisions={true}
                               collisionPadding={12}
                               isGuest={isGuestMode}
@@ -1585,7 +1586,7 @@ export function MessageList({
                                       e.stopPropagation();
                                       setDropdownSubView("main");
                                     }}
-                                    className="flex items-center gap-2 px-2.5 py-1.5 text-base font-medium text-foreground hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040]/80 rounded-xl cursor-pointer w-full text-left transition-colors outline-none"
+                                    className="flex items-center gap-2 px-2.5 py-1.5 text-base font-medium text-foreground hover:bg-secondary dark:hover:bg-[#202020] active:bg-secondary dark:active:bg-[#202020] rounded-xl cursor-pointer w-full text-left transition-colors outline-none"
                                   >
                                     <ChevronLeft className="w-4 h-4 stroke-[2]" />
                                     <span>Try again</span>
@@ -1651,7 +1652,7 @@ export function MessageList({
                                       onRegenerate?.(msg, index);
                                       setDropdownSubView("main");
                                     }}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] transition-colors outline-none"
                                   >
                                     <RefreshCw className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <span>Try again</span>
@@ -1661,7 +1662,7 @@ export function MessageList({
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     onClick={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#202020]"
                                   >
                                     <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <AnimatedComingSoonText
@@ -1683,7 +1684,7 @@ export function MessageList({
                                     onClick={() =>
                                       handleReadAloud(msgId, msg.content)
                                     }
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] transition-colors outline-none"
                                   >
                                     {speakingMessageId === msgId ? (
                                       <>
@@ -1710,7 +1711,7 @@ export function MessageList({
                                           e.stopPropagation();
                                           setDropdownSubView("try-again");
                                         }}
-                                        className="w-full flex items-center justify-between px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none text-left"
+                                        className="w-full flex items-center justify-between px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] transition-colors outline-none text-left"
                                       >
                                         <div className="flex items-center gap-2">
                                           <RefreshCw className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
@@ -1720,14 +1721,14 @@ export function MessageList({
                                       </button>
                                     ) : (
                                       <DropdownMenuSub>
-                                        <DropdownMenuSubTrigger className="flex items-center justify-between w-full px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] data-[state=open]:bg-secondary dark:data-[state=open]:bg-[#404040] transition-colors outline-none">
+                                        <DropdownMenuSubTrigger className="flex items-center justify-between w-full px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] data-[state=open]:bg-secondary dark:data-[state=open]:bg-[#202020] transition-colors outline-none">
                                           <div className="flex items-center gap-2">
                                             <RefreshCw className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                             <span>Try again</span>
                                           </div>
                                         </DropdownMenuSubTrigger>
                                         <DropdownMenuSubContent
-                                          sideOffset={4}
+                                          sideOffset={DESKTOP_MENU_GAP + 7}
                                           alignOffset={-94}
                                           avoidCollisions={true}
                                           collisionPadding={12}
@@ -1808,7 +1809,7 @@ export function MessageList({
                                             onClick={() =>
                                               onRegenerate(msg, index)
                                             }
-                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#404040] transition-colors outline-none"
+                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl cursor-pointer text-foreground hover:bg-secondary dark:hover:bg-[#202020] transition-colors outline-none"
                                           >
                                             <RefreshCw className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                             <span>Try again</span>
@@ -1818,7 +1819,7 @@ export function MessageList({
                                           <DropdownMenuItem
                                             onSelect={(e) => e.preventDefault()}
                                             onClick={(e) => e.preventDefault()}
-                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                            className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#202020]"
                                           >
                                             <Globe className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                             <AnimatedComingSoonText
@@ -1834,7 +1835,7 @@ export function MessageList({
                                   <DropdownMenuItem
                                     onSelect={(e) => e.preventDefault()}
                                     onClick={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#404040]"
+                                    className="flex items-center gap-2 px-3 py-2 text-base rounded-xl transition-colors outline-none whitespace-nowrap text-left cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary dark:hover:bg-[#202020]"
                                   >
                                     <BookOpen className="w-4 h-4 text-muted-foreground group-hover:text-foreground shrink-0" />
                                     <AnimatedComingSoonText
@@ -1909,7 +1910,7 @@ export function MessageList({
                   </TooltipTrigger>
                   <TooltipContent
                     side="bottom"
-                    sideOffset={4}
+                    sideOffset={5}
                     className="text-base"
                   >
                     Copy message

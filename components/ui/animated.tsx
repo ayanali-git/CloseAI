@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function OverflowMarquee({ text, className, textClassName, active, alignEnd, onMeasure }: {
-  text: string;
+  text: React.ReactNode;
   className?: string;
   textClassName?: string;
   active?: boolean;

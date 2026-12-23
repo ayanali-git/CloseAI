@@ -9,7 +9,7 @@ import { chatService } from "@/lib/chat-service";
 import { Sidebar } from "@/components/chat/sidebar";
 import { WelcomeScreen } from "@/components/chat/welcome-screen";
 import { ChatWorkPill } from "@/components/chat/chat-work";
-import { ChatInput } from "@/components/chat/chat-input";
+import { ChatInput, useComposerModel } from "@/components/chat/chat-input";
 import { Loader, PanelRight, ChevronDown, Check } from "lucide-react";
 import {
   Tooltip,
@@ -60,9 +60,7 @@ function NewChatContent() {
   const [isTyping, setIsTyping] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isAutoCreating, setIsAutoCreating] = useState(false);
-  const [selectedModel, setSelectedModel] = useState("Gemini 3.8 flash");
-  const [selectedModelTier, setSelectedModelTier] = useState(4);
-  const [thinkMode, setThinkMode] = useState(false);
+  const { pendingModel, thinkMode, composerProps } = useComposerModel();
   const autoCreateTriggeredRef = useRef(false);
 
   const [isTemporary, setIsTemporary] = useState(() =>
@@ -184,7 +182,7 @@ function NewChatContent() {
           `auto_send_${newChat.id}`,
           JSON.stringify({
             prompt: promptText,
-            model: selectedModel,
+            ...pendingModel,
             think: thinkMode,
             isTemporary,
           })
@@ -279,7 +277,7 @@ function NewChatContent() {
           `auto_send_${newChat.id}`,
           JSON.stringify({
             prompt: messageText,
-            model: selectedModel,
+            ...pendingModel,
             think: thinkMode,
             files: fileData,
             isTemporary,
@@ -558,12 +556,7 @@ function NewChatContent() {
                   onFilesChange={setUploadedFiles}
                   isTyping={isTyping}
                   isUploading={isUploading}
-                  selectedModel={selectedModel}
-                  onModelChange={setSelectedModel}
-                  selectedTier={selectedModelTier}
-                  onTierChange={setSelectedModelTier}
-                  thinkMode={thinkMode}
-                  onThinkModeChange={setThinkMode}
+                  {...composerProps}
                   centered={false}
                   showDisclaimer={false}
                   isTemporary={isTemporary}

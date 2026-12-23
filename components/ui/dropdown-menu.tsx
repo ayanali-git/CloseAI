@@ -7,6 +7,66 @@ import { Check, ChevronRight, Circle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 
+export const DESKTOP_MENU_GAP = 4;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+export function MenuScrollArea({ children }: React.PropsWithChildren) {
+  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+
+  const updateMask = React.useCallback(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+
+    const { scrollTop, scrollHeight, clientHeight } = viewport;
+    const overflow = scrollHeight - clientHeight;
+    viewport.toggleAttribute("data-scrollable", overflow > 1);
+    // Keep the fade aligned to the viewport while leaving the native scrollbar outside the mask.
+    content.classList.toggle("scroll-fade-y", overflow > 1);
+    content.classList.toggle("scroll-fade-top", scrollTop > 1);
+    content.classList.toggle("scroll-fade-bottom", overflow - scrollTop > 1);
+    const { style } = content;
+    style.maskPosition = style.webkitMaskPosition = `0 ${scrollTop}px`;
+    style.maskSize = style.webkitMaskSize = `100% ${clientHeight}px`;
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+
+    updateMask();
+    const observer = new ResizeObserver(updateMask);
+    observer.observe(viewport);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [updateMask]);
+
+  return (
+    <div
+      ref={viewportRef}
+      data-menu-scroll
+      className="min-h-0 overflow-x-hidden overflow-y-auto max-sm:data-[scrollable]:pr-1.5"
+      onScroll={updateMask}
+      onPointerCancelCapture={(event) => {
+        // Native touch scrolling cancels the row press. Clear its highlight together with its login label.
+        const viewport = event.currentTarget;
+        const focused = document.activeElement;
+        if (focused?.matches('[role^="menuitem"]') && viewport.contains(focused)) {
+          viewport.closest<HTMLElement>('[role="menu"]')?.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <div ref={contentRef} style={{ maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;

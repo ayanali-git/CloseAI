@@ -8,7 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { chatService, Chat, Message } from "@/lib/chat-service";
 import { Sidebar } from "@/components/chat/sidebar";
 import { MessageList } from "@/components/chat/message-list";
-import { ChatInput } from "@/components/chat/chat-input";
+import { ChatInput, useComposerModel } from "@/components/chat/chat-input";
 import {
   TocNavigator,
   getTargetElement,
@@ -127,8 +127,7 @@ export default function ActiveChatPage() {
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
-  const [selectedModel, setSelectedModel] = useState("Gemini 3.8 flash");
-  const [selectedModelTier, setSelectedModelTier] = useState(4);
+  const { selectedModel, restoreModel, thinkMode, setThinkMode, composerProps } = useComposerModel();
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -155,7 +154,6 @@ export default function ActiveChatPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
-  const [thinkMode, setThinkMode] = useState(false);
   const [isFilesDrawerOpen, setIsFilesDrawerOpen] = useState(false);
   const [activePreviewFile, setActivePreviewFile] = useState<any | null>(null);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
@@ -580,7 +578,7 @@ export default function ActiveChatPage() {
             addTemporaryChat(chatId);
           }
           if (autoData?.model) {
-            setSelectedModel(autoData.model);
+            restoreModel(autoData);
           }
           if (autoData?.think) {
             setThinkMode(true);
@@ -688,7 +686,7 @@ export default function ActiveChatPage() {
           const autoData = JSON.parse(autoDataStr);
           if (autoData?.prompt || (autoData?.files && autoData.files.length > 0)) {
             if (autoData?.model) {
-              setSelectedModel(autoData.model);
+              restoreModel(autoData);
             }
             if (autoData?.think) {
               setThinkMode(true);
@@ -1693,12 +1691,7 @@ export default function ActiveChatPage() {
                 isTyping={isTyping}
                 isUploading={isUploading}
                 showDisclaimer={false}
-                selectedModel={selectedModel}
-                onModelChange={setSelectedModel}
-                selectedTier={selectedModelTier}
-                onTierChange={setSelectedModelTier}
-                thinkMode={thinkMode}
-                onThinkModeChange={setThinkMode}
+                {...composerProps}
                 isGuest={isGuest}
                 isTemporary={isTemporary}
               >

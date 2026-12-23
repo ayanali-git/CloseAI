@@ -59,6 +59,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
+  DESKTOP_MENU_GAP,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -100,6 +101,10 @@ import { openSettings, isSettingsHash, SettingsSection } from "@/lib/settings-ha
 import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { SWIPE_SETTLE, useSwipeDismiss } from "@/lib/touch";
 import { motion, useReducedMotion } from "framer-motion";
+
+// Radix measures from the trigger, while the visible gap starts at the panel edge.
+const ACCOUNT_SUBMENU_OFFSET = DESKTOP_MENU_GAP + 1 + 8 + 2; // border, p-2 and inner p-0.5
+const railMenuOffset = (buttonWidth: number) => (60 - buttonWidth) / 2 + DESKTOP_MENU_GAP;
 
 const SUPPORT_LINKS = [
   { href: "/support/help-center", target: "_blank", rel: "noopener noreferrer", label: "Help Center", icon: HelpCircle },
@@ -305,7 +310,7 @@ const SidebarChatItem = React.memo(
 
             <DropdownMenuContent
               align="end"
-              sideOffset={5}
+              sideOffset={10}
               collisionPadding={8}
               hideWhenDetached
               style={{ width: dockWidth || undefined }}
@@ -1138,7 +1143,7 @@ export function Sidebar({
               </div>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
-              sideOffset={5}
+              sideOffset={ACCOUNT_SUBMENU_OFFSET}
               alignOffset={-73}
               className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80"
             >
@@ -1252,7 +1257,7 @@ export function Sidebar({
               <span>Help Center</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
-              sideOffset={5}
+              sideOffset={ACCOUNT_SUBMENU_OFFSET}
               alignOffset={-200}
               className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80"
             >
@@ -1671,7 +1676,7 @@ export function Sidebar({
                   </TooltipTrigger>
                   <TooltipContent
                     side="right"
-                    sideOffset={5}
+                    sideOffset={10}
                     className="text-base"
                   >
                     Open sidebar
@@ -1700,7 +1705,7 @@ export function Sidebar({
                   </TooltipTrigger>
                   <TooltipContent
                     side="right"
-                    sideOffset={5}
+                    sideOffset={10}
                     className="text-base"
                   >
                     New chat
@@ -1724,7 +1729,7 @@ export function Sidebar({
                   </TooltipTrigger>
                   <TooltipContent
                     side="right"
-                    sideOffset={5}
+                    sideOffset={10}
                     className="text-base"
                   >
                     Search anything
@@ -1746,7 +1751,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Pinned chats
@@ -1766,7 +1771,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Archived chats
@@ -1787,7 +1792,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Create images
@@ -1808,7 +1813,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Web search
@@ -1835,7 +1840,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Create images
@@ -1937,7 +1942,7 @@ export function Sidebar({
                     </TooltipTrigger>
                     <TooltipContent
                       side="right"
-                      sideOffset={5}
+                      sideOffset={10}
                       className="text-base"
                     >
                       Download app
@@ -1974,9 +1979,10 @@ export function Sidebar({
                           </button>
                         </DropdownMenuTrigger>
                       </TooltipTrigger>
+                      {/* The centered 48px account button extends 4px past the 40px rail buttons. */}
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10 - 4}
                         className="text-base"
                       >
                         {displayName}
@@ -1985,7 +1991,7 @@ export function Sidebar({
                     <DropdownMenuContent
                       side="right"
                       align="end"
-                      sideOffset={5}
+                      sideOffset={railMenuOffset(48)}
                       className="w-64 max-w-[calc(100vw-24px)] rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                     >
                       {renderAccountMenuItems()}
@@ -2010,7 +2016,7 @@ export function Sidebar({
                     </TooltipTrigger>
                     <TooltipContent
                       side="right"
-                      sideOffset={5}
+                      sideOffset={10}
                       className="text-base"
                     >
                       Plans
@@ -2042,7 +2048,7 @@ export function Sidebar({
                       </TooltipTrigger>
                       <TooltipContent
                         side="right"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="text-base"
                       >
                         Help Center
@@ -2051,7 +2057,7 @@ export function Sidebar({
                     <DropdownMenuContent
                       side="right"
                       align="end"
-                      sideOffset={12}
+                      sideOffset={railMenuOffset(40)}
                       onCloseAutoFocus={(e) => {
                         e.preventDefault();
                       }}
@@ -2080,7 +2086,7 @@ export function Sidebar({
                     </TooltipTrigger>
                     <TooltipContent
                       side="right"
-                      sideOffset={5}
+                      sideOffset={10}
                       className="text-base"
                     >
                       Settings
@@ -2126,7 +2132,7 @@ export function Sidebar({
                   </PopoverTrigger>
                   <PopoverContent
                     align="start"
-                    sideOffset={5}
+                    sideOffset={10}
                     collisionPadding={9}
                     onOpenAutoFocus={(e) => e.preventDefault()}
                     className="w-[350px] max-w-[var(--radix-popover-content-available-width)] max-h-[var(--radix-popover-content-available-height)] p-0 rounded-[25px] sm:rounded-3xl bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 overflow-x-hidden overflow-y-auto text-left z-[9999] transition-none animate-none duration-0 !transition-none !animate-none outline-none focus:outline-none focus:ring-0"
@@ -2182,7 +2188,7 @@ export function Sidebar({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="start"
-                    sideOffset={5}
+                    sideOffset={10}
                     collisionPadding={8}
                     style={{ width: dockWidth || undefined }}
                     className="max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 select-none transition-none animate-none"
@@ -2236,7 +2242,7 @@ export function Sidebar({
                   </TooltipTrigger>
                   <TooltipContent
                     side="bottom"
-                    sideOffset={5}
+                    sideOffset={10}
                     className="text-base"
                   >
                     Search anything
@@ -2287,7 +2293,7 @@ export function Sidebar({
                   </TooltipTrigger>
                   <TooltipContent
                     side="bottom"
-                    sideOffset={5}
+                    sideOffset={10}
                     className="text-base"
                   >
                     Close sidebar
@@ -2705,7 +2711,7 @@ export function Sidebar({
                       <DropdownMenuContent
                         side="top"
                         align="start"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                       >
                         {renderAccountMenuItems()}
@@ -2767,7 +2773,7 @@ export function Sidebar({
                     <DropdownMenuContent
                       side="top"
                       align="end"
-                      sideOffset={5}
+                      sideOffset={10}
                       style={{ width: dockWidth ? `${dockWidth}px` : "auto" }}
                       className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80 outline-none focus:outline-none ring-0"
                     >
@@ -2833,7 +2839,7 @@ export function Sidebar({
                       <DropdownMenuContent
                         side="top"
                         align="start"
-                        sideOffset={5}
+                        sideOffset={10}
                         className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)] rounded-[25px] sm:rounded-3xl p-1.5 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 select-none outline-none focus:outline-none ring-0 space-y-0.5"
                       >
                         {renderHelpMenuItems()}
@@ -2936,7 +2942,7 @@ export function Sidebar({
                     <DropdownMenuContent
                       side="top"
                       align="end"
-                      sideOffset={5}
+                      sideOffset={10}
                       style={{ width: dockWidth ? `${dockWidth}px` : "auto" }}
                       className="w-64 max-w-[calc(100vw-24px)] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 outline-none focus:outline-none ring-0"
                     >

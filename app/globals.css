@@ -1139,3 +1139,15 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
 .profile-name-accent {
   color: hsl(var(--plan-plus-icon));
 }
+
+@keyframes model-sparkle {
+  0% { transform: translateX(100%); opacity: 0; }
+  20% { opacity: 0.9; }
+  55% { opacity: 0.4; }
+  85% { opacity: 1; }
+  100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes model-orbit {
+  to { transform: rotate(-1turn); }
+}
