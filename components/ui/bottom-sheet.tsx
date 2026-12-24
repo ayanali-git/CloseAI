@@ -104,7 +104,7 @@ function lockBodyScroll() {
     originalOverscroll = document.documentElement.style.overscrollBehavior;
     document.documentElement.style.overflow = "hidden";
     document.documentElement.style.overscrollBehavior = "none";
-    // Keep sticky marketing cards anchored to the viewport.
+    // Keep sticky marketing cards and Safari toolbar backgrounds anchored to the viewport.
     if (!document.querySelector("[data-marketing-guest]")) {
       document.body.style.overflow = "hidden";
       document.body.classList.add("modal-open-no-scroll");
@@ -367,12 +367,6 @@ export function BottomSheet({
               </div>
             </motion.div>
           </div>
-          {isMobileScreen && (
-            <div
-              aria-hidden="true"
-              className="bottom-sheet-safari-edge hidden pointer-events-none fixed inset-x-0 bottom-0 z-[101] h-[3px] bg-background"
-            />
-          )}
         </Fragment>
       ) : null}
     </AnimatePresence>,
