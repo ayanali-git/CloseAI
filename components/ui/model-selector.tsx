@@ -101,7 +101,8 @@ export default function ModelSelector({
   const positionIndex = drag ?? selected;
   const index = Math.round(positionIndex);
   const current = automatic ? VARIANTS[index].model : model;
-  const name = current.replace(/^GPT-/, "");
+  const isInstant = automatic && current === DEFAULT_MODEL;
+  const name = isInstant ? "Instant" : current.replace(/^GPT-/, "");
   const effort = efforts[automatic ? VARIANTS[index].tier : index];
   const modelLabel = useMemo(
     () => <>{name}{current !== DEFAULT_MODEL && <> <span className="opacity-65">{effort}</span></>}</>,
@@ -150,21 +151,11 @@ export default function ModelSelector({
     if (composerRef.current) observer.observe(composerRef.current);
     if (trigger.current) observer.observe(trigger.current);
     media.addEventListener("change", resize);
-    function shortcut(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "m") {
-        event.preventDefault();
-        if (event.repeat) return;
-        if (onLoginRequired) onLoginRequired();
-        else setView((v) => v === "closed" ? model === DEFAULT_MODEL ? "list" : "controls" : "closed");
-      }
-    }
-    document.addEventListener("keydown", shortcut);
     return () => {
       media.removeEventListener("change", resize);
       observer.disconnect();
-      document.removeEventListener("keydown", shortcut);
     };
-  }, [onLoginRequired, composerRef, model]);
+  }, [composerRef]);
 
   function switchList(next: "list" | "older") {
     setView(next);
@@ -210,8 +201,7 @@ export default function ModelSelector({
               <button
                 ref={trigger}
                 type="button"
-                aria-label={onLoginRequired ? `Select model, ${current}, log in required` : `${action}, ${current}${current === DEFAULT_MODEL ? "" : `, ${effort}`}${fast ? ", faster mode" : ""}`}
-                aria-keyshortcuts="Control+Shift+M Meta+Shift+M"
+                aria-label={onLoginRequired ? `Select model, ${name}, log in required` : `${action}, ${name}${current === DEFAULT_MODEL ? "" : `, ${effort}`}${fast ? ", faster mode" : ""}`}
                 aria-expanded={open}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== "touch") setLabelActive(true);
@@ -281,8 +271,7 @@ export default function ModelSelector({
                   </>
                 ) : (
                   <>
-                    <span className="font-semibold">{effort}</span>
-                    <span className="flex items-center text-base"><span className="opacity-60">{name}</span><ChevronRight size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /></span>
+                    <span className="flex items-center text-base"><span className="text-muted-foreground">{name}</span><span className="ml-1 font-semibold">{effort}</span><ChevronRight size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /></span>
                   </>
                 )}
               </button>
@@ -309,7 +298,7 @@ export default function ModelSelector({
               aria-valuemin={0}
               aria-valuemax={last}
               aria-valuenow={index}
-              aria-valuetext={automatic ? current === DEFAULT_MODEL ? current : `${current} ${effort}` : effort}
+              aria-valuetext={automatic ? isInstant ? name : `${name} ${effort}` : effort}
               aria-description={automatic ? undefined : "Effort preference only. The current API does not support distinct reasoning levels."}
               className={cn("group relative flex h-7 w-full touch-none select-none items-center outline-none", drag !== null ? "cursor-grabbing" : "cursor-pointer")}
               onKeyDown={(event) => {
