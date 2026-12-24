@@ -607,8 +607,8 @@ export function ChatInput({
     const buttonRect = plusButtonRef.current.getBoundingClientRect();
     const viewportTop = window.visualViewport?.offsetTop ?? 0;
     const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-    const gap = 10;
-    const topBoundary = Math.max(viewportTop, headerBottom) + gap;
+    const gap = 5;
+    const topBoundary = Math.max(viewportTop, headerBottom) + 8;
     // A tall draft can leave less than one padded menu row above the composer.
     const minMenuHeight = 56;
     const anchorTop = pillRect.top - gap - topBoundary >= minMenuHeight
@@ -892,7 +892,7 @@ export function ChatInput({
         }}
         side="top"
         align="start"
-        sideOffset={plusMenuLayout?.sideOffset ?? 8}
+        sideOffset={plusMenuLayout?.sideOffset ?? 5}
         alignOffset={plusMenuLayout?.alignOffset ?? 0}
         avoidCollisions={false}
         collisionPadding={8}

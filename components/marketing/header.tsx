@@ -1863,7 +1863,7 @@ export function MarketingHeader() {
                         type="button"
                         onMouseEnter={() => handleMouseEnter(null)}
                         onClick={handleLogin}
-                        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60"
+                        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60 transition-colors"
                       >
                         <span>Sign up for free</span>
                       </button>

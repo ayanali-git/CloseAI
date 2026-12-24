@@ -53,10 +53,10 @@ function ControlTip({ label, detail, children }: {
       <TooltipContent
         side="top"
         sideOffset={8}
-        className="pointer-events-none rounded-2xl text-[13px] font-semibold leading-[18px]"
+        className="pointer-events-none rounded-[25px] sm:rounded-3xl text-[13px] font-semibold leading-[18px]"
       >
         {label}
-        {detail && <span className="block text-xs font-medium text-muted-foreground">{detail}</span>}
+        {detail && <span className="block text-base font-medium text-muted-foreground">{detail}</span>}
       </TooltipContent>
     </TooltipPrimitive.Root>
   );
@@ -179,7 +179,7 @@ export default function ModelSelector({
       {options.map((name) => (
         <Menu.RadioItem key={name} value={name} className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]" onSelect={(event) => { event.preventDefault(); if (name === DEFAULT_MODEL) { if (model === name) onModelChange(name); setView("closed"); } }}>
           {name}
-          <Menu.ItemIndicator className="ml-auto"><Check className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" size={15} /></Menu.ItemIndicator>
+          <Menu.ItemIndicator className="ml-auto"><Check className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" size={20} /></Menu.ItemIndicator>
         </Menu.RadioItem>
       ))}
     </Menu.RadioGroup>
@@ -189,7 +189,7 @@ export default function ModelSelector({
   const olderLabel = (
     <>
       Older models
-      <ChevronRight size={15} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground ml-auto" />
+      <ChevronRight size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground ml-auto" />
     </>
   );
 
@@ -230,7 +230,7 @@ export default function ModelSelector({
                   onLoginRequired && "dark:hover:bg-[#404040]"
                 )}
               >
-                {!open && fast && <Zap size={13} fill="currentColor" className="shrink-0" />}
+                {!open && fast && <Zap size={20} fill="currentColor" className="shrink-0" />}
                 <OverflowMarquee active={!open && labelActive} text={open ? action : onLoginRequired ? name : modelLabel} />
               </button>
             </Popover.Trigger>
@@ -250,7 +250,7 @@ export default function ModelSelector({
               modelButton.current?.focus({ preventScroll: true });
             }}
             onCloseAutoFocus={(event) => { if (listing) event.preventDefault(); }}
-            className={cn("z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none px-[11px] pb-[9px]", narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px]")}
+            className={cn("z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none px-[11px] pb-[9px]", narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px]")}
           >
             <div className={cn("relative flex items-center justify-center", automatic || simple ? "h-[45px]" : "h-14")}>
               {showFast && (
@@ -262,7 +262,7 @@ export default function ModelSelector({
                     onClick={() => onFastChange(!fast)}
                     className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", "-left-2", activeFast && "text-blue-600 dark:text-[#94c3ef]")}
                   >
-                    <Zap size={14} fill="currentColor" strokeWidth={2.5} />
+                    <Zap size={20} fill="currentColor" strokeWidth={2.5} />
                   </button>
                 </ControlTip>
               )}
@@ -277,12 +277,12 @@ export default function ModelSelector({
                   <>
                     <span className="truncate font-semibold">{name}</span>
                     {current !== DEFAULT_MODEL && <span className="shrink-0 opacity-50">{effort}</span>}
-                    <ChevronRight size={14} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" />
+                    <ChevronRight size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" />
                   </>
                 ) : (
                   <>
                     <span className="font-semibold">{effort}</span>
-                    <span className="flex items-center text-xs"><span className="opacity-60">{name}</span><ChevronRight size={13} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /></span>
+                    <span className="flex items-center text-base"><span className="opacity-60">{name}</span><ChevronRight size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /></span>
                   </>
                 )}
               </button>
@@ -297,7 +297,7 @@ export default function ModelSelector({
                       modelButton.current?.focus({ preventScroll: true });
                     }}
                   >
-                    <RotateCcw size={15} />
+                    <RotateCcw size={20} />
                   </button>
                 </ControlTip>
               )}
@@ -358,10 +358,10 @@ export default function ModelSelector({
               <span className="relative isolate h-6 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-[#393939]">
                 <span
                   className={cn(
-                    "pointer-events-none absolute h-full overflow-hidden bg-[#3485d9]",
-                    !directDrag && "motion-safe:transition-[width] duration-200"
+                    "pointer-events-none absolute inset-0 bg-[#3485d9]",
+                    !directDrag && "motion-safe:transition-[clip-path] duration-200"
                   )}
-                  style={{ width: center }}
+                  style={{ clipPath: `inset(0 calc(14px + (100% - 28px) * ${1 - positionIndex / last}) 0 0)` }}
                 >
                   <span aria-hidden className={cn("absolute inset-0 motion-safe:transition-opacity duration-200", !activeFast && "opacity-0")}>
                     {specks.map(([phase, y], i) => {
@@ -418,7 +418,9 @@ export default function ModelSelector({
                 style={{ left: center }}
                 className={cn(
                   "absolute h-7 w-7 -translate-x-1/2 rounded-full bg-white group-focus-visible:ring-2 group-focus-visible:ring-blue-400",
-                  directDrag ? "cursor-grabbing" : "cursor-grab motion-safe:transition-[left] duration-200"
+                  directDrag
+                    ? "cursor-grabbing scale-[1.15] motion-safe:transition-transform duration-200"
+                    : "cursor-grab [@media(hover:hover)]:hover:scale-[1.15] active:scale-[1.15] motion-safe:transition-[left,transform] duration-200"
                 )}
               />
             </div>}
@@ -431,7 +433,7 @@ export default function ModelSelector({
           {...position}
           aria-label="Select model"
           className={cn(
-            "z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none",
+            "z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none",
             narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px] max-w-[var(--radix-popper-available-width)]",
             "max-h-[var(--radix-popper-available-height)] flex flex-col overflow-hidden p-1.5"
           )}
@@ -449,7 +451,7 @@ export default function ModelSelector({
             {view === "older" ? (
               <>
                 <Menu.Item className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]" onSelect={(event) => { event.preventDefault(); switchList("list"); }}>
-                  <ChevronLeft size={15} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /> Older models
+                  <ChevronLeft size={20} className="shrink-0 text-muted-foreground group-hover/model-row:text-foreground group-focus-visible/model-row:text-foreground group-data-[highlighted]/model-row:text-foreground group-data-[state=open]/model-row:text-foreground" /> Older models
                 </Menu.Item>
                 {divider}
                 {choices(OLDER_MODELS)}
@@ -472,7 +474,7 @@ export default function ModelSelector({
                         sideOffset={7 + DESKTOP_MENU_GAP}
                         alignOffset={-4}
                         collisionPadding={8}
-                        className="z-[100] rounded-2xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-sm outline-none w-[280px] max-w-[var(--radix-popper-available-width)] p-1.5"
+                        className="z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none w-[280px] max-w-[var(--radix-popper-available-width)] p-1.5"
                       >
                         {choices(OLDER_MODELS)}
                       </Menu.SubContent>
