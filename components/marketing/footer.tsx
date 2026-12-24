@@ -124,143 +124,135 @@ function CookieDrawer() {
   }
 
   return (
-    <>
-      <div aria-hidden="true" className="cookie-drawer-underlay hidden">
-        <div>
-          <div className="absolute inset-x-0 top-0 h-[100lvh] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]" />
-        </div>
-      </div>
-      <Drawer
-        direction="bottom"
-        open={open}
-        modal={false}
-        shouldScaleBackground={false}
-        noBodyStyles
-        handleOnly
-        repositionInputs={false}
-        onOpenChange={(next) => { if (!next && draft) cancel(); }}
+    <Drawer
+      direction="bottom"
+      open={open}
+      modal={false}
+      shouldScaleBackground={false}
+      noBodyStyles
+      handleOnly
+      repositionInputs={false}
+      onOpenChange={(next) => { if (!next && draft) cancel(); }}
+    >
+      <DrawerContent
+        data-vaul-no-drag=""
+        showOverlay={false}
+        showHandle={false}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          setPending(null);
+          triggerRef.current?.focus({ preventScroll: true });
+        }}
+        className={cn(
+          "z-40 mt-0 select-none !touch-pan-y overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
+          !isHomePage && (isGuest ? "xl:dark:bg-[#303030]/90" : "xl:dark:bg-[#101010]/90"),
+          isGuest && "dark:border-white/10"
+        )}
       >
-        <DrawerContent
-          data-cookie-drawer=""
-          data-vaul-no-drag=""
-          showOverlay={false}
-          showHandle={false}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            setPending(null);
-            triggerRef.current?.focus({ preventScroll: true });
-          }}
-          className={cn(
-            "z-40 mt-0 select-none !touch-pan-y overflow-clip rounded-t-sm max-xl:rounded-none border-0 border-t border-border/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground outline-none after:!hidden sm:pt-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
-            !isHomePage && (isGuest ? "xl:dark:bg-[#303030]/90" : "xl:dark:bg-[#101010]/90"),
-            isGuest && "dark:border-white/10"
-          )}
-        >
-          <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
-              <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
-                <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
-                  {draft ? "Manage Cookies" : "We use cookies"}
-                </DrawerTitle>
-                <DrawerDescription className="overflow-visible text-sm leading-7 text-foreground/70">
-                  {draft ? (
-                    "Essential cookies keep you signed in and secure. They’re always on. Choose which other cookies to allow in this browser."
-                  ) : (
-                    <>
-                      We use cookies to help this site function, understand service usage, and support marketing efforts. Visit{" "}
-                      <CookieTextAction onClick={openCookiePreferences}>manage cookies</CookieTextAction>
-                      {" "}to change preferences anytime. View our{" "}
-                      <CookieTextAction onClick={() => router.push("/policy/cookies")}>cookie policy</CookieTextAction>
-                      {" "}for more info.
-                    </>
-                  )}
-                </DrawerDescription>
-              </DrawerHeader>
-              <DrawerFooter
-                key={managing ? "preferences" : "consent"}
-                className="mt-0 shrink-0 flex-col items-center gap-3 p-0 sm:flex-row sm:justify-end"
-              >
+        <div className="w-full max-w-[1500px] mx-auto px-6 sm:px-8 max-h-[calc(90dvh-3rem)] overflow-x-hidden overflow-y-auto">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+            <DrawerHeader className="min-w-0 gap-1 p-0 text-left lg:flex-1">
+              <DrawerTitle ref={titleRef} tabIndex={-1} className="text-base font-medium leading-7 tracking-tight outline-none">
+                {draft ? "Manage Cookies" : "We use cookies"}
+              </DrawerTitle>
+              <DrawerDescription className="overflow-visible text-sm leading-7 text-foreground/70">
                 {draft ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={cancel}
-                      className={cn(
-                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
-                        isGuest
-                          ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
-                          : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
-                      )}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => savePreferences(draft)}
-                      className={cn(
-                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
-                        isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
-                      )}
-                    >
-                      Save preferences
-                    </button>
-                  </>
+                  "Essential cookies keep you signed in and secure. They’re always on. Choose which other cookies to allow in this browser."
                 ) : (
                   <>
-                    <button
-                      type="button"
-                      onClick={openCookiePreferences}
-                      className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                    >
-                      Manage cookies
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => save(cookiePreferences(false))}
-                      className={cn(
-                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
-                        isGuest
-                          ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
-                          : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
-                      )}
-                    >
-                      Reject non-essential
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => save(preferencesToAccept)}
-                      className={cn(
-                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
-                        isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
-                      )}
-                    >
-                      {allEnabled ? "Accept all" : "Accept"}
-                    </button>
+                    We use cookies to help this site function, understand service usage, and support marketing efforts. Visit{" "}
+                    <CookieTextAction onClick={openCookiePreferences}>manage cookies</CookieTextAction>
+                    {" "}to change preferences anytime. View our{" "}
+                    <CookieTextAction onClick={() => router.push("/policy/cookies")}>cookie policy</CookieTextAction>
+                    {" "}for more info.
                   </>
                 )}
-              </DrawerFooter>
-            </div>
-            {draft && (
-              <div className="mt-3 divide-y divide-foreground/10">
-                {cookieOptions.map(([key, label, description]) => (
-                  <label key={key} className="flex cursor-pointer items-center justify-between gap-4 py-2 text-sm">
-                    <span>
-                      <span className="block font-medium">{label}</span>
-                      <span className="text-foreground/70">{description}</span>
-                    </span>
-                    <Switch
-                      aria-label={label}
-                      checked={draft[key]}
-                      onCheckedChange={(value) => setDraft({ ...draft, [key]: value })}
-                    />
-                  </label>
-                ))}
-              </div>
-            )}
+              </DrawerDescription>
+            </DrawerHeader>
+            <DrawerFooter
+              key={managing ? "preferences" : "consent"}
+              className="mt-0 shrink-0 flex-col items-center gap-3 p-0 sm:flex-row sm:justify-end"
+            >
+              {draft ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={cancel}
+                    className={cn(
+                      "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                      isGuest
+                        ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
+                        : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
+                    )}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => savePreferences(draft)}
+                    className={cn(
+                      "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                      isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
+                    )}
+                  >
+                    Save preferences
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={openCookiePreferences}
+                    className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                  >
+                    Manage cookies
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => save(cookiePreferences(false))}
+                    className={cn(
+                      "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                      isGuest
+                        ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
+                        : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
+                    )}
+                  >
+                    Reject non-essential
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => save(preferencesToAccept)}
+                    className={cn(
+                      "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                      isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
+                    )}
+                  >
+                    {allEnabled ? "Accept all" : "Accept"}
+                  </button>
+                </>
+              )}
+            </DrawerFooter>
           </div>
-        </DrawerContent>
-      </Drawer>
-    </>
+          {draft && (
+            <div className="mt-3 divide-y divide-foreground/10">
+              {cookieOptions.map(([key, label, description]) => (
+                <label key={key} className="flex cursor-pointer items-center justify-between gap-4 py-2 text-sm">
+                  <span>
+                    <span className="block font-medium">{label}</span>
+                    <span className="text-foreground/70">{description}</span>
+                  </span>
+                  <Switch
+                    aria-label={label}
+                    checked={draft[key]}
+                    onCheckedChange={(value) => setDraft({ ...draft, [key]: value })}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 }
 

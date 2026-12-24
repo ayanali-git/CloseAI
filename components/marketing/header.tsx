@@ -566,7 +566,6 @@ function HeaderDrawerBody({
 
   return (
     <motion.div
-      data-search-full={isSearch && isFullHeight ? "" : undefined}
       initial={{ height: 0 }}
       animate={{ height: height ?? 0 }}
       exit={{ height: 0 }}
@@ -1254,7 +1253,6 @@ export function MarketingHeader() {
     (activeMenu !== null && activeMenu !== "login");
   const [mountedDrawer, setMountedDrawer] = useState<"search" | "menu" | null>(null);
   const isLocked = drawerOpen || mountedDrawer !== null;
-  const searchBackdrop = drawerOpen ? isSearchOpen : mountedDrawer === "search";
 
   // Preserve scrollbar compensation until the last frame of the slide out.
   useIsomorphicLayoutEffect(() => {
@@ -1464,13 +1462,12 @@ export function MarketingHeader() {
 
   return (
     <>
-      {/* On mobile, cover the document behind Safari’s floating toolbar too. */}
       <motion.div
         initial={false}
         animate={{ opacity: drawerOpen ? 1 : 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : drawerTransition}
         className={cn(
-          "absolute inset-0 z-40 overflow-clip xl:fixed xl:top-16",
+          "fixed inset-0 z-40 bg-background/80 xl:top-16",
           !isLocked && "hidden",
           drawerOpen ? "overscroll-none touch-none" : "pointer-events-none"
         )}
@@ -1480,11 +1477,7 @@ export function MarketingHeader() {
           setMobileNavOpen(false);
           if (isSearchOpen) closeSearch();
         }}
-      >
-        <div aria-hidden="true" className="marketing-menu-underlay hidden">
-          <div className={cn("absolute inset-x-0 top-0 h-[100lvh] bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]", searchBackdrop && "marketing-search-backdrop")} />
-        </div>
-      </motion.div>
+      />
 
       <header
         ref={headerRef}

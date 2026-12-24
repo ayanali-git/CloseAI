@@ -780,50 +780,10 @@ html:not(.dark) .token.important {
 }
 
 @media (max-width: 1279.98px) {
-  /* Anchor the mobile menu backdrop to the full marketing page. */
-  [data-marketing-guest] {
-    position: relative;
-  }
-
   @supports (-webkit-touch-callout: none) {
-    /* Continue the page dimmer behind the toolbar while Search is below full height. */
-    [data-marketing-guest]:not(:has([data-search-full])) .marketing-search-backdrop {
-      background-color: hsl(var(--background) / 0.8);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-
-    /* Paint under Safari's toolbar in the document, outside the fixed portal.
-       Keep the layer until Vaul finishes sliding the drawer out. */
-    body:has([data-cookie-drawer]) .cookie-drawer-underlay {
+    /* Keep iOS Safari's floating bottom pill matched to the page background while a BottomSheet is open. */
+    .bottom-sheet-safari-edge {
       display: block;
-      position: absolute;
-      inset: 0;
-      overflow: clip;
-      z-index: 39;
-      pointer-events: none;
-    }
-
-    .marketing-menu-underlay,
-    .cookie-drawer-underlay > div {
-      display: block;
-      pointer-events: none;
-      position: sticky;
-      /* Start exactly at the drawer edge to avoid doubling the translucent tint. */
-      top: 100dvh;
-      height: 0;
-    }
-
-    /* Clear Safari's toolbar tint when the drawer closes. */
-    [data-marketing-guest]::after {
-      content: "";
-      position: sticky;
-      bottom: -2px;
-      z-index: 51;
-      flex: 0 0 6px;
-      margin-top: -6px;
-      pointer-events: none;
-      background: transparent;
     }
   }
 }
