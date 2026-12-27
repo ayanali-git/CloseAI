@@ -58,7 +58,7 @@ function CookieTextAction({
     <button
       type="button"
       onClick={onClick}
-      className="relative inline-flex items-center align-baseline whitespace-nowrap m-0 border-0 bg-transparent p-0 font-[inherit] text-[length:inherit] leading-none text-foreground hover:text-foreground/90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none cursor-pointer focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:-inset-y-[3px] focus-visible:after:inset-x-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
+      className="relative inline-flex items-center align-baseline whitespace-nowrap m-0 border-0 bg-transparent p-0 font-[inherit] text-[length:inherit] leading-none text-foreground hover:opacity-90 transition-all rounded-full outline-none focus:outline-none focus-visible:outline-none cursor-pointer focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:-inset-y-[3px] focus-visible:after:inset-x-0 focus-visible:after:rounded-full focus-visible:after:ring-1 focus-visible:after:ring-foreground"
     >
       {children}
     </button>
