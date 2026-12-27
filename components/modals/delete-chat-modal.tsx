@@ -49,7 +49,7 @@ export function ChatPreview({ text, starred, archived, files }: ChatPreviewProps
 
         <div
           className={cn(
-            "max-w-[85%] sm:max-w-[75%] flex items-start justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-[25px] sm:rounded-3xl text-[15px] sm:text-[15.5px] leading-relaxed select-text transition-colors break-words whitespace-pre-wrap",
+            "max-w-[85%] sm:max-w-[75%] flex items-start justify-between gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-[25px] sm:rounded-3xl text-base sm:text-[15.5px] leading-relaxed select-text transition-colors break-words whitespace-pre-wrap",
             "bg-bubble text-bubble-foreground"
           )}
         >

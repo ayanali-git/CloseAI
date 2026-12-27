@@ -278,7 +278,7 @@ const TooltipContent = React.forwardRef<
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'z-[9999] overflow-hidden rounded-full bg-secondary border px-3 py-1 text-[15px] font-normal text-secondary-foreground select-none',
+          'z-[9999] overflow-hidden rounded-full bg-secondary border px-3 py-1 text-base font-normal text-secondary-foreground select-none',
           isGuest ? 'dark:bg-[#303030] border-border/80 dark:border-white/10' : 'dark:bg-[#101010] border-border/80',
           className
         )}

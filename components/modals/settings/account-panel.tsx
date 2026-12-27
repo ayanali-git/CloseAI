@@ -31,15 +31,15 @@ export function AccountPanel() {
   return (
     <div>
       <SettingsRow label="Email">
-        <span className="text-[15px] text-muted-foreground">
+        <span className="text-base text-muted-foreground">
           {user?.email || "—"}
         </span>
       </SettingsRow>
       <SettingsRow label="Plan">
-        <span className="text-[15px] text-muted-foreground">{planLabel}</span>
+        <span className="text-base text-muted-foreground">{planLabel}</span>
       </SettingsRow>
       <SettingsRow label="Member since">
-        <span className="text-[15px] text-muted-foreground">{created}</span>
+        <span className="text-base text-muted-foreground">{created}</span>
       </SettingsRow>
       <SettingsRow
         label="Add account"
@@ -48,7 +48,7 @@ export function AccountPanel() {
         <button
           type="button"
           onClick={() => setLoginOpen(true)}
-          className="group inline-flex items-center gap-1 text-[15px] text-foreground hover:bg-secondary outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] rounded-xl px-3 py-2 cursor-pointer transition-colors"
+          className="group inline-flex items-center gap-1 text-base text-foreground hover:bg-secondary outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010] rounded-xl px-3 py-2 cursor-pointer transition-colors"
         >
           Add
           <AnimatedPlusMinus size={20} open={loginOpen} className="text-muted-foreground group-hover:text-foreground" />

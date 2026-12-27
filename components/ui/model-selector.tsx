@@ -213,7 +213,7 @@ export default function ModelSelector({
                 onPointerLeave={() => setLabelActive(false)}
                 onPointerCancel={() => setLabelActive(false)}
                 className={cn(
-                  "h-10 min-w-0 max-w-[min(42vw,210px)] rounded-full flex items-center justify-center gap-1 px-3 text-[15px] transition-colors cursor-pointer",
+                  "h-10 min-w-0 max-w-[min(42vw,210px)] rounded-full flex items-center justify-center gap-1 px-3 text-base transition-colors cursor-pointer",
                   "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                   "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
                   open ? "bg-secondary text-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground",

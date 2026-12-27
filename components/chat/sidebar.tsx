@@ -278,7 +278,7 @@ const SidebarChatItem = React.memo(
           }}
           className="group min-w-0 flex-1 cursor-pointer rounded-xl py-2.5 text-left after:absolute after:inset-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2"
         >
-          <OverflowMarquee text={chat.title || "Chat"} className="pr-1 text-[15px] leading-snug" />
+          <OverflowMarquee text={chat.title || "Chat"} className="pr-1 text-base leading-snug" />
         </button>
 
         <div
@@ -318,7 +318,7 @@ const SidebarChatItem = React.memo(
             >
               <DropdownMenuItem
                 onSelect={() => onToggleStarRef.current(chat.id, !chat.starred)}
-                className="gap-2 text-[15px]"
+                className="gap-2 text-base"
               >
                 <PinIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
                 {chat.starred ? "Unpin" : "Pin"}
@@ -326,20 +326,20 @@ const SidebarChatItem = React.memo(
               {onToggleArchive && (
                 <DropdownMenuItem
                   onSelect={() => onToggleArchiveRef.current?.(chat.id, !chat.archived)}
-                  className="gap-2 text-[15px]"
+                  className="gap-2 text-base"
                 >
                   <ArchiveIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
                   {chat.archived ? "Unarchive" : "Archive"}
                 </DropdownMenuItem>
               )}
-              <DropdownMenuItem onSelect={handleShare} className="gap-2 text-[15px]">
+              <DropdownMenuItem onSelect={handleShare} className="gap-2 text-base">
                 <Upload className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
                 Share
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={() => setChatToDeleteRef.current(chat)}
-                className="gap-2 text-[15px] text-red-500 hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10"
+                className="gap-2 text-base text-red-500 hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10"
               >
                 <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
                 Delete
@@ -897,7 +897,7 @@ export function Sidebar({
         <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
           Search the web
         </h4>
-        <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
+        <p className="text-base text-muted-foreground mt-1.5 leading-relaxed">
           Log in to search the web, synthesize multiple sources, plus get up-to-date
           answers and more.
         </p>
@@ -1058,7 +1058,7 @@ export function Sidebar({
             <div className="flex items-center gap-2 min-w-0 flex-1">
               <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
                 <AvatarImage src={avatarUrl} />
-                <AvatarFallback className="text-[15px] font-semibold bg-secondary text-foreground">
+                <AvatarFallback className="text-base font-semibold bg-secondary text-foreground">
                   {displayName.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -1151,7 +1151,7 @@ export function Sidebar({
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <Avatar className="w-8 h-8 rounded-full border border-border shrink-0">
                     <AvatarImage src={avatarUrl} />
-                    <AvatarFallback className="text-[15px] font-semibold bg-secondary text-foreground">
+                    <AvatarFallback className="text-base font-semibold bg-secondary text-foreground">
                       {displayName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -2142,7 +2142,7 @@ export function Sidebar({
                       <h4 className="text-[15.5px] font-semibold text-foreground dark:text-white tracking-tight leading-snug">
                         Try advanced features for free
                       </h4>
-                      <p className="text-[15px] text-muted-foreground mt-1.5 leading-relaxed">
+                      <p className="text-base text-muted-foreground mt-1.5 leading-relaxed">
                         Log in to get efficient responses, use advanced thinking capabilities, upload files, and more.
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -2447,14 +2447,14 @@ export function Sidebar({
                       <div className="text-[15.5px] font-semibold text-foreground text-left leading-snug">
                         Get efficient responses to you
                       </div>
-                      <div className="text-[15px] text-muted-foreground leading-snug text-left">
+                      <div className="text-base text-muted-foreground leading-snug text-left">
                         Log in to get efficient responses, plus thinking
                         capabilities, upload files and more.
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenLoginModal()}
-                        className="w-full mt-3 h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none"
+                        className="w-full mt-3 h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none"
                       >
                         Log in
                       </button>
@@ -2512,7 +2512,7 @@ export function Sidebar({
                       <button
                         type="button"
                         onClick={() => toggleSection("Pinned")}
-                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-[15px] font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
                         <span>Pinned</span>
                         <AnimatedChevron
@@ -2543,7 +2543,7 @@ export function Sidebar({
                       <button
                         type="button"
                         onClick={() => toggleSection("Archived")}
-                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-[15px] font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
                         <span>Archived</span>
                         <AnimatedChevron
@@ -2574,7 +2574,7 @@ export function Sidebar({
                       <button
                         type="button"
                         onClick={() => toggleSection("Recents")}
-                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-[15px] font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                        className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
                         <span>Recents</span>
                         <AnimatedChevron
@@ -2737,7 +2737,7 @@ export function Sidebar({
                         onClick={() => {
                           handleNewChatAction();
                         }}
-                        className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
+                        className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-base flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
                         <span>New</span>
@@ -2874,14 +2874,14 @@ export function Sidebar({
                       <div className="text-[15.5px] font-semibold text-foreground text-left leading-snug">
                         Get efficient responses to you
                       </div>
-                      <div className="text-[15px] text-muted-foreground leading-snug text-left">
+                      <div className="text-base text-muted-foreground leading-snug text-left">
                         Log in to get efficient responses, plus thinking
                         capabilities, upload files and more.
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenLoginModal()}
-                        className="w-full mt-3 h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-[15px] font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                        className="w-full mt-3 h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 text-base font-medium transition-colors cursor-pointer flex items-center justify-center text-center leading-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       >
                         Log in
                       </button>
@@ -2906,7 +2906,7 @@ export function Sidebar({
                         onClick={() => {
                           handleNewChatAction();
                         }}
-                        className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-[15px] flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
+                        className="h-10 px-4 rounded-full bg-send-btn text-send-btn-foreground font-medium text-base flex items-center gap-2 hover:opacity-90 active:opacity-60 transition-all cursor-pointer outline-none focus:outline-none select-none"
                       >
                         <SquarePen className="w-5 h-5 shrink-0" />
                         <span>New</span>

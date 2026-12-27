@@ -89,7 +89,7 @@ function SharedHeaderTitleMarquee({
       <OverflowMarquee
         text={title}
         className="pr-1"
-        textClassName="text-base sm:text-[15px] font-medium text-foreground"
+        textClassName="text-base sm:text-base font-medium text-foreground"
         onMeasure={cacheTitleWidth}
       />
     </span>

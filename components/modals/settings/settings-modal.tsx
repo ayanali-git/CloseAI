@@ -325,7 +325,7 @@ export function SettingsModal({
                     aria-label="Search settings"
                     // 16px on small screens so iOS Safari doesn't zoom the page on focus
                     className=
-                      "w-full h-10 rounded-full bg-transparent border border-border/80 dark:border-white/10 pl-10 pr-4 text-base min-[1280px]:text-[15px] placeholder:text-foreground outline-none focus:outline-none transition-colors"
+                      "w-full h-10 rounded-full bg-transparent border border-border/80 dark:border-white/10 pl-10 pr-4 text-base min-[1280px]:text-base placeholder:text-foreground outline-none focus:outline-none transition-colors"
                   />
                 </div>
               ) : null}
@@ -351,7 +351,7 @@ export function SettingsModal({
                     onClick={() => window.open(`/u/@${encodeURIComponent(username)}`, "_blank", "noopener,noreferrer")}
                     aria-label={`Open ${displayName}'s profile in a new tab`}
                     className={cn(
-                      "group flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-left text-[15px] text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground min-[1280px]:py-2",
+                      "group flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-3 text-left text-base text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground min-[1280px]:py-2",
                       isGuest ? "dark:hover:bg-[#404040] dark:active:bg-[#404040]" : "dark:hover:bg-[#202020] dark:active:bg-[#202020]"
                     )}
                   >
@@ -378,7 +378,7 @@ export function SettingsModal({
                     // has slid out of view, not here.
                     onClick={() => openSettings(item.id)}
                     className={cn(
-                      "group relative w-full flex items-center gap-2 rounded-xl px-3 text-[15px] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+                      "group relative w-full flex items-center gap-2 rounded-xl px-3 text-base text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                       isGuest
                         ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
                         : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
@@ -505,7 +505,7 @@ export function SettingsRow({
   return (
     <div className="flex items-center justify-between gap-4 py-3 border-b border-border/80 dark:border-white/10 last:border-b-0">
       <div className="min-w-0 pr-3">
-        <p className="text-[15px] text-foreground leading-snug">{label}</p>
+        <p className="text-base text-foreground leading-snug">{label}</p>
         {description ? (
           <p className="text-sm text-muted-foreground mt-0.5 leading-snug">
             {description}

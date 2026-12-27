@@ -284,7 +284,7 @@ export function SharePromptModal({
 
               {/* Prompt Text — identical bubble styling (bg / rounding / padding / max-w) to message-list */}
               {promptText && (
-                <div className="relative bg-bubble text-bubble-foreground text-[15px] sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words">
+                <div className="relative bg-bubble text-bubble-foreground text-base sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words">
                   {promptText}
                 </div>
               )}

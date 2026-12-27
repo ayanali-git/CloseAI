@@ -91,7 +91,7 @@ export default function ResearchOverviewPage() {
               className="p-6 rounded-2xl border border-border/80 dark:border-none bg-card transition-all flex flex-col justify-between"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[15px] font-semibold tracking-wider uppercase bg-secondary px-2.5 py-1 rounded-full text-foreground">
+                <span className="text-base font-semibold tracking-wider uppercase bg-secondary px-2.5 py-1 rounded-full text-foreground">
                   {paper.tag}
                 </span>
                 <span className="text-base text-muted-foreground">{paper.date}</span>

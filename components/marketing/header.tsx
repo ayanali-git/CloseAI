@@ -59,7 +59,7 @@ interface SiteSearchItem {
 const SUGGESTED_SEARCHES = [
   "Research",
   "Safety",
-  "CloseAI Chat",
+  "CloseAI chat",
   "API Platform",
 ];
 
@@ -184,7 +184,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
   {
     id: "prod-closeai-chat",
     category: "Products",
-    title: "CloseAI Chat",
+    title: "CloseAI chat",
     description:
       "Interactive AI assistant for conversation, coding, analysis, content creation, and creative problem solving.",
     url: "/c",
@@ -232,7 +232,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     category: "Product",
     title: "Introducing Images 2.6",
     description:
-      "High-fidelity visual generation, coherent typography rendering, and natural iterative image editing built into CloseAI Chat.",
+      "High-fidelity visual generation, coherent typography rendering, and natural iterative image editing built into CloseAI chat.",
     url: "/product/features",
     date: "Nov 4, 2026",
     image: "/assets/images/images-2.6.png",
@@ -994,7 +994,7 @@ function SearchMegaMenuPanel({
                     </div>
                   ) : (
                     <div>
-                      <div className="max-w-xl space-y-4 text-sm sm:text-[15px] leading-relaxed text-foreground">
+                      <div className="max-w-xl space-y-4 text-sm sm:text-base leading-relaxed text-foreground">
                         <p>
                           <EmptyStateText>
                             It looks like your question goes beyond what we can
@@ -1162,7 +1162,7 @@ function SearchQuickActions({
       <Link
         href="/company/contact"
         onClick={onNavigate}
-        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
         Contact Us
       </Link>
@@ -1523,7 +1523,7 @@ export function MarketingHeader() {
                   "flex items-center rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
                   isSearchOpen
                     ? "w-10 h-10 justify-center -ml-1.5"
-                    : "gap-2 -ml-1.5 px-1.5 py-1"
+                    : "gap-1 -ml-1.5 px-1.5 py-1"
                 )}
               >
                 {isSearchOpen ? (
@@ -1695,7 +1695,7 @@ export function MarketingHeader() {
                       router.push("/foundation");
                     }}
                     className={cn(
-                      "text-[15px] transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
+                      "text-base transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground",
                       !currentActiveNav || currentActiveNav === "foundation"
                         ? "text-foreground"
                         : "text-muted-foreground"
@@ -1759,14 +1759,14 @@ export function MarketingHeader() {
                       <button
                         type="button"
                         onClick={() => setLogoutModalOpen(true)}
-                        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:bg-[#101010] dark:hover:bg-[#202020] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       >
                         <span>Log out</span>
                       </button>
 
                       <Link
                         href="/c"
-                        className="group rounded-full h-10 px-4 text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                        className="group rounded-full h-10 px-4 text-base font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center gap-0.5 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                       >
                         <span>CloseAI chat</span>
                       </Link>
@@ -1795,8 +1795,8 @@ export function MarketingHeader() {
                           onClick={() => toggleMenu("login")}
                           className={cn(
                             isHomePage
-                              ? "inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-opacity -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground cursor-pointer select-none"
-                              : "flex h-10 px-4 items-center justify-center gap-1 rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
+                              ? "inline-flex items-center justify-center text-base hover:opacity-90 transition-opacity -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground cursor-pointer select-none"
+                              : "flex h-10 px-4 items-center justify-center gap-1 rounded-full border border-border/80 dark:border-white/10 px-4 text-base font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background",
                             activeMenu === "login" &&
                               (isHomePage
                                 ? "opacity-90"
@@ -1812,7 +1812,10 @@ export function MarketingHeader() {
                         <HeaderDrawer
                           open={activeMenu === "login"}
                           panelKey="login"
-                          className="absolute top-full -right-5 z-[51] w-[200px] pt-2"
+                          className={cn(
+                            "absolute top-full z-[51] w-[200px] pt-2",
+                            isHomePage ? "-right-5" : "right-0"
+                          )}
                           bodyClassName={cn(
                             "rounded-sm ring-1 ring-inset ring-border/80 dark:ring-white/10 bg-background/90 backdrop-blur-2xl [-webkit-backdrop-filter:var(--tw-backdrop-blur)]",
                             !isHomePage && "bg-card/90"
@@ -1826,7 +1829,7 @@ export function MarketingHeader() {
                               type="button"
                               onClick={handleLogin}
                               className={cn(
-                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-pointer",
+                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-base font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-pointer",
                                 !isHomePage && "dark:hover:bg-[#404040] dark:focus:bg-[#404040]"
                               )}
                             >
@@ -1836,7 +1839,7 @@ export function MarketingHeader() {
                               type="button"
                               aria-disabled="true"
                               className={cn(
-                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-[15px] font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-not-allowed opacity-60",
+                                "flex w-full h-10 items-center rounded-xl px-4 text-left text-base font-normal text-foreground outline-none transition-colors duration-75 hover:bg-secondary focus:bg-secondary cursor-not-allowed opacity-60",
                                 !isHomePage && "dark:hover:bg-[#404040] dark:focus:bg-[#404040]"
                               )}
                             >
@@ -1853,26 +1856,39 @@ export function MarketingHeader() {
                         <Link
                           href="/company/contact"
                           onMouseEnter={() => handleMouseEnter(null)}
-                          className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                          className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-base font-normal text-foreground transition-colors bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                         >
                           Talk to us
                         </Link>
                       )}
 
-                      <button
-                        type="button"
-                        onMouseEnter={() => handleMouseEnter(null)}
-                        onClick={handleLogin}
-                        className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-[15px] font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60 transition-colors"
-                      >
-                        <span>Sign up for free</span>
-                      </button>
+                      {isHomePage ? (
+                        <Link
+                          href={user ? "/c" : "/gc"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onMouseEnter={() => handleMouseEnter(null)}
+                          className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center gap-1 text-base font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60 transition-colors"
+                        >
+                          <span>Try it for free</span>
+                          <AnimatedArrowUpRight size={20} />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onMouseEnter={() => handleMouseEnter(null)}
+                          onClick={handleLogin}
+                          className="h-10 px-4 rounded-full bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black flex items-center justify-center text-base font-medium cursor-pointer select-none outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background hover:opacity-90 active:opacity-60 transition-colors"
+                        >
+                          <span>Sign up for free</span>
+                        </button>
+                      )}
                     </>
                   )}
                 </div>
 
                 {/* Mobile Menu Toggle (Panel icon + Search) */}
-                <div className="flex items-center gap-1 sm:gap-2 xl:hidden -mr-2">
+                <div className="flex items-center gap-1 xl:hidden -mr-2">
                   <button
                     onClick={() => {
                       if (isSearchOpen) {
@@ -2090,7 +2106,7 @@ export function MarketingHeader() {
                               onClick={() => setActiveMenu(null)}
                               className="text-2xl font-medium text-foreground transition-colors"
                             >
-                              <span>CloseAI Chat</span>
+                              <span>CloseAI chat</span>
                             </Link>
                           </li>
                           <li>
@@ -2466,7 +2482,7 @@ export function MarketingHeader() {
                         <Link
                           href="/foundation"
                           onClick={() => setMobileNavOpen(false)}
-                          className="flex items-center gap-2 text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors py-1.5"
+                          className="w-full text-left text-3xl sm:text-4xl font-medium tracking-tight text-foreground transition-colors flex items-center justify-between py-1.5"
                         >
                           <span>Foundation</span>
                         </Link>
@@ -2475,6 +2491,14 @@ export function MarketingHeader() {
                       <div className="pt-8 border-t border-border/80 space-y-4 pb-4">
                         {user ? (
                           <>
+                            <Link
+                              href="/c"
+                              onClick={() => setMobileNavOpen(false)}
+                              className="block text-3xl sm:text-4xl font-medium text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
+                            >
+                              <span>CloseAI chat</span>
+                            </Link>
+
                             <button
                               onClick={() => {
                                 setMobileNavOpen(false);
@@ -2484,27 +2508,32 @@ export function MarketingHeader() {
                             >
                               Log out
                             </button>
-
-                            <Link
-                              href="/c"
-                              onClick={() => setMobileNavOpen(false)}
-                              className="block text-3xl sm:text-4xl font-medium text-foreground hover:text-muted-foreground transition-colors py-1 text-left w-full cursor-pointer"
-                            >
-                              <span>CloseAI chat</span>
-                            </Link>
                           </>
                         ) : (
                           <>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setMobileNavOpen(false);
-                                openLoginModal();
-                              }}
-                              className="block text-3xl sm:text-4xl font-medium text-foreground hover:opacity-90 transition-colors py-1 text-left w-full cursor-pointer"
-                            >
-                              Sign up for free
-                            </button>
+                            {isHomePage ? (
+                              <Link
+                                href="/gc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => setMobileNavOpen(false)}
+                                className="text-3xl sm:text-4xl font-medium text-foreground hover:opacity-90 transition-colors py-1 text-left cursor-pointer"
+                              >
+                                <span>Try it for free</span>
+                                <AnimatedArrowUpRight size={25} />
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMobileNavOpen(false);
+                                  openLoginModal();
+                                }}
+                                className="block text-3xl sm:text-4xl font-medium text-foreground hover:opacity-90 transition-colors py-1 text-left w-full cursor-pointer"
+                              >
+                                Sign up for free
+                              </button>
+                            )}
                             {isHomePage && (
                               <Link
                                 href="/company/contact"
@@ -2538,9 +2567,9 @@ export function MarketingHeader() {
                         {/* Top Back Navigation Button */}
                         <button
                           onClick={() => navigateMobileSubMenu(null)}
-                          className="flex items-center gap-2 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
+                          className="flex items-center gap-1 text-base font-medium text-foreground hover:opacity-90 transition-colors cursor-pointer mb-6"
                         >
-                          <ChevronLeft className="w-5 h-5 stroke-[2]" />
+                          <ChevronLeft className="w-5 h-5 transition-colors" />
                           <span>Home</span>
                         </button>
 

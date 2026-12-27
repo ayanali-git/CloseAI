@@ -682,7 +682,7 @@ export function ProfilePanel({
             {stat.value === null ? (
               <div className="h-5 w-16 mx-auto rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
             ) : (
-              <p className="text-[15px] font-medium text-foreground">{stat.value}</p>
+              <p className="text-base font-medium text-foreground">{stat.value}</p>
             )}
             <p className="text-[11px] text-muted-foreground mt-0.5">{stat.label}</p>
           </div>

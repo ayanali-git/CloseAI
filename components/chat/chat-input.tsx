@@ -950,7 +950,7 @@ export function ChatInput({
             "rounded-full flex items-center justify-center transition-all shrink-0 cursor-pointer select-none",
             iconOnly
               ? "w-10 h-10 sm:w-10 sm:h-10"
-              : "h-10 w-10 md:w-auto md:px-4 gap-2 text-[15px] font-medium",
+              : "h-10 w-10 md:w-auto md:px-4 gap-2 text-base font-medium",
             "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
             isGuest
               ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -1278,7 +1278,7 @@ export function ChatInput({
                 onPaste={handlePaste}
                 onScroll={updateScrollMask}
                 placeholder={placeholder}
-                rows={1}
+                rows={2}
                 disabled={isTyping || isUploading}
                 className={cn(
                   "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text [overflow-wrap:anywhere] sm:text-[16.5px]",

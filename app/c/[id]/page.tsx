@@ -1518,7 +1518,7 @@ export default function ActiveChatPage() {
                       >
                         <DropdownMenuItem
                           onClick={() => setIsFilesDrawerOpen(true)}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                         >
                           <Folder className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                           <span>View</span>
@@ -1545,7 +1545,7 @@ export default function ActiveChatPage() {
                               isStarred ? "Chat unpinned" : "Chat pinned"
                             );
                           }}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                         >
                           {chats.find((c) => c.id === chatId)?.starred ? (
                             <>
@@ -1566,7 +1566,7 @@ export default function ActiveChatPage() {
                             const isArchived = !!currentChat?.archived;
                             await handleToggleArchive(chatId, !isArchived);
                           }}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                         >
                           {chats.find((c) => c.id === chatId)?.archived ? (
                             <ArchiveX className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
@@ -1583,7 +1583,7 @@ export default function ActiveChatPage() {
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={() => setShowDeleteModal(true)}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-[15px] font-normal cursor-pointer text-red-500  hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10 transition-colors"
+                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-red-500  hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10 transition-colors"
                         >
                           <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
                           <span>Delete</span>

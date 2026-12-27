@@ -187,7 +187,7 @@ function PromptCardRow({
             rel="noopener noreferrer"
             className={`group shrink-0 w-[250px] sm:w-[275px] md:w-[300px] h-[70px] sm:h-[80px] px-3 py-1.5 sm:py-3 rounded-xl bg-white hover:!bg-[#f4f4f5] border border-border/80 dark:border-none ${isGuest ? "dark:bg-[#303030] dark:hover:!bg-[#404040]" : "dark:bg-[#101010] dark:hover:!bg-secondary"} flex flex-col justify-center transition-colors duration-150 cursor-pointer select-none text-left whitespace-normal overflow-hidden`}
           >
-            <span className="text-[15px] sm:text-base leading-[1.3] text-foreground transition-colors line-clamp-4 whitespace-normal break-words">
+            <span className="text-base sm:text-base leading-[1.3] text-foreground transition-colors line-clamp-4 whitespace-normal break-words">
               {item.text}
               <AnimatedArrowUpRight
                 size={15}
@@ -302,7 +302,7 @@ export default function NotFound() {
           <div className="pointer-events-auto flex items-center justify-center gap-3 mt-6 sm:mt-8">
             <Link
               href="/company/contact"
-              className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+              className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
             >
               Contact Us
             </Link>

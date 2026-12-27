@@ -333,7 +333,7 @@ function BlogsIndexView({
             <PopoverTrigger asChild>
               <button
                 className={cn(
-                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
+                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-base font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
                   isGuest
                     ? 'dark:hover:bg-[#404040] dark:data-[state=open]:bg-[#404040]'
                     : 'dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020]'
@@ -467,7 +467,7 @@ function BlogsIndexView({
               <button
                 type="button"
                 className={cn(
-                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-[15px] font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
+                  'group flex h-10 w-full min-w-0 cursor-pointer select-none items-center justify-between gap-1 rounded-full border border-border/80 dark:border-none bg-card px-3 text-base font-normal text-card-foreground transition-colors hover:bg-secondary data-[state=open]:bg-secondary outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5 sm:px-4',
                   isGuest
                     ? 'dark:hover:bg-[#404040] dark:data-[state=open]:bg-[#404040]'
                     : 'dark:hover:bg-[#202020] dark:data-[state=open]:bg-[#202020]'

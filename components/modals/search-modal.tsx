@@ -114,7 +114,7 @@ const SearchChatItem = React.memo(function SearchChatItem({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       className={cn(
-        "group relative w-full h-10 flex items-center gap-3 px-4 rounded-xl text-left cursor-pointer transition-colors text-[14.5px] sm:text-[15px] select-none shrink-0 focus-visible:z-10",
+        "group relative w-full h-10 flex items-center gap-3 px-4 rounded-xl text-left cursor-pointer transition-colors text-[14.5px] sm:text-base select-none shrink-0 focus-visible:z-10",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
         isGuest
           ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -142,7 +142,7 @@ const SearchChatItem = React.memo(function SearchChatItem({
           text={chat.title || "Chat"}
           active={isHovered || isKeyboardActive}
           className="flex-1 pr-1"
-          textClassName="text-[14.5px] sm:text-[15px] leading-none text-foreground font-normal"
+          textClassName="text-[14.5px] sm:text-base leading-none text-foreground font-normal"
         />
       </div>
 
@@ -192,7 +192,7 @@ function SearchFileItem({
           className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors"
           weight="fill"
         />
-        <div className="flex-1 min-w-0 truncate text-[14.5px] sm:text-[15px] font-normal text-foreground">
+        <div className="flex-1 min-w-0 truncate text-[14.5px] sm:text-base font-normal text-foreground">
           {file.name || "File"}
         </div>
       </div>
@@ -693,7 +693,7 @@ export function SearchModal({
             onKeyDown={handleKeyDown}
             placeholder="Search anything"
             aria-label="Search anything"
-            className="peer flex-1 min-w-0 bg-transparent text-[15px] sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
+            className="peer flex-1 min-w-0 bg-transparent text-base sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
           />
           <Search aria-hidden="true" className="order-first w-5 h-5 shrink-0 pointer-events-none text-muted-foreground peer-focus:text-foreground" />
 
@@ -761,7 +761,7 @@ export function SearchModal({
                   setKeyboardNavIndex(null);
                 }}
                 className={cn(
-                  "h-10 px-4 rounded-full flex items-center justify-center text-[15px] sm:text-[13.5px] transition-all cursor-pointer select-none shrink-0 font-normal focus-visible:z-10",
+                  "h-10 px-4 rounded-full flex items-center justify-center text-base sm:text-[13.5px] transition-all cursor-pointer select-none shrink-0 font-normal focus-visible:z-10",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                   isGuest
                     ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -872,7 +872,7 @@ export function SearchModal({
                       {/* Matching Chats */}
                       {matchingChats.length > 0 && (
                         <div className="space-y-0.5">
-                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-base font-medium text-muted-foreground px-3 select-none shrink-0">
                             Chats
                           </div>
                           {matchingChats.slice(0, 10).map((chat, idx) => (
@@ -902,7 +902,7 @@ export function SearchModal({
                       {/* Matching Images */}
                       {matchingImages.length > 0 && (
                         <div className="space-y-1.5">
-                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-base font-medium text-muted-foreground px-3 select-none shrink-0">
                             Images
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-2">
@@ -921,7 +921,7 @@ export function SearchModal({
                       {/* Matching Files */}
                       {matchingFiles.length > 0 && (
                         <div className="space-y-0.5">
-                          <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                          <div className="h-6 flex items-center text-base font-medium text-muted-foreground px-3 select-none shrink-0">
                             Files
                           </div>
                           {matchingFiles.slice(0, 10).map((f) => (
@@ -943,7 +943,7 @@ export function SearchModal({
                 <>
                   {recentChats.length > 0 && (
                     <div className="space-y-0.5">
-                      <div className="h-6 flex items-center text-[15px] font-medium text-muted-foreground px-3 select-none shrink-0">
+                      <div className="h-6 flex items-center text-base font-medium text-muted-foreground px-3 select-none shrink-0">
                         Recents
                       </div>
                       {recentChats.map((chat, idx) => {

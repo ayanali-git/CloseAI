@@ -73,7 +73,7 @@ export default function LandingPage() {
   const quickPills = [
     {
       id: "talk",
-      label: "Ask with CloseAI",
+      label: "Ask CloseAI",
       prompt:
         "Explain the latest frontier AI models and reasoning capabilities",
     },
@@ -97,7 +97,7 @@ export default function LandingPage() {
     isMoreExpanded
       ? {
           id: "more",
-          label: "Search with CloseAI",
+          label: "Search CloseAI",
           prompt:
             "Explore all closeAI features, enterprise solutions, and tools",
           disabled: true,
@@ -140,7 +140,7 @@ export default function LandingPage() {
           >
             <div
               className={cn(
-                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border p-4 flex items-end gap-2 transition-all cursor-text select-text",
+                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border p-3 flex items-end gap-2 transition-all cursor-text select-text",
                 user ? "dark:bg-[#101010] border-border/80" : "dark:bg-[#303030] border-border/80 dark:border-white/10",
               )}
             >
@@ -154,7 +154,7 @@ export default function LandingPage() {
                   }
                 }}
                 placeholder="Ask CloseAI"
-                rows={4}
+                rows={3}
                 disabled={isSubmitting}
                 className="flex-1 min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text"
               />
@@ -212,7 +212,7 @@ export default function LandingPage() {
                     setHeroPrompt(pill.prompt);
                   }}
                   className={cn(
-                    "h-10 px-4 rounded-full text-base sm:text-[15px] font-normal transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background border border-border/80 dark:border-white/10",
+                    "h-10 px-4 rounded-full text-base sm:text-base font-normal transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background border border-border/80 dark:border-white/10",
                     pill.disabled
                       ? "bg-background hover:bg-secondary text-foreground cursor-not-allowed opacity-60 select-none"
                       : isSelected

@@ -411,7 +411,7 @@ function NewChatContent() {
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            className="group h-10 px-2 sm:px-3 rounded-full gap-1 flex items-center justify-center text-xs sm:text-[15px] text-muted-foreground hover:text-foreground aria-expanded:text-foreground font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
+                            className="group h-10 px-2 sm:px-3 rounded-full gap-1 flex items-center justify-center text-xs sm:text-base text-muted-foreground hover:text-foreground aria-expanded:text-foreground font-medium transition-colors cursor-pointer select-none shrink-0 focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                             aria-label={isPersonalized ? "Personalized" : "Unpersonalized"}
                           >
                             <span>Personalization</span>

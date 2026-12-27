@@ -199,7 +199,7 @@ function CodeBlock({
            p-3.5 sm:p-4
             overflow-x-auto
             code-scroll
-            text-[15px] sm:text-[15px]
+            text-base sm:text-base
             font-mono
             leading-relaxed
             select-text
@@ -445,7 +445,7 @@ export function ShareResponseModal({
           >
             <div
               ref={contentRef}
-              className="chat-markdown text-foreground select-text text-[15px] sm:text-[15.5px] leading-7 break-words w-full"
+              className="chat-markdown text-foreground select-text text-base sm:text-[15.5px] leading-7 break-words w-full"
             >
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkMath]}
@@ -584,7 +584,7 @@ export function ShareResponseModal({
                             : "bg-white dark:bg-[#101010]"
                         )}
                       >
-                        <pre className="text-[15px] font-mono text-foreground whitespace-pre w-max min-w-full">
+                        <pre className="text-base font-mono text-foreground whitespace-pre w-max min-w-full">
                           {children}
                         </pre>
                       </div>
@@ -594,7 +594,7 @@ export function ShareResponseModal({
                     return (
                       <code
                         className={cn(
-                          "px-1.5 py-0.5 rounded-xl font-mono text-[15px] font-normal select-text text-foreground",
+                          "px-1.5 py-0.5 rounded-xl font-mono text-base font-normal select-text text-foreground",
                           isGuest
                             ? "bg-white dark:bg-[#303030]"
                             : "bg-white dark:bg-[#101010]"

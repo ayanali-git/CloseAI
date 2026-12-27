@@ -69,7 +69,7 @@ function TocItemRow({
       data-selected={isActive ? "true" : undefined}
       title={heading.text}
       className={cn(
-        "group hover-box relative mx-1 rounded-xl px-3 py-2 text-[15px] leading-snug cursor-pointer transition-colors duration-150 flex items-center min-w-0 text-left outline-none focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
+        "group hover-box relative mx-1 rounded-xl px-3 py-2 text-base leading-snug cursor-pointer transition-colors duration-150 flex items-center min-w-0 text-left outline-none focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
         isGuest
           ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
           : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",

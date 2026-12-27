@@ -391,7 +391,7 @@ const CodeBlock = React.memo(
              p-3.5 sm:p-4
               overflow-x-auto
               code-scroll
-              text-[15px] sm:text-[15px]
+              text-base sm:text-base
               font-mono
               leading-relaxed
               select-text
@@ -750,7 +750,7 @@ export function MessageList({
                 : "bg-white dark:bg-[#101010]"
             )}
           >
-            <pre className="text-[15px] font-mono text-foreground whitespace-pre w-max min-w-full">
+            <pre className="text-base font-mono text-foreground whitespace-pre w-max min-w-full">
               {children}
             </pre>
           </div>
@@ -760,7 +760,7 @@ export function MessageList({
         return (
           <code
             className={cn(
-              "px-1.5 py-0.5 rounded-xl font-mono text-[15px] font-normal select-text text-foreground",
+              "px-1.5 py-0.5 rounded-xl font-mono text-base font-normal select-text text-foreground",
               isGuestMode
                 ? "bg-white dark:bg-[#303030]"
                 : "bg-white dark:bg-[#101010]"
@@ -1053,13 +1053,13 @@ export function MessageList({
                         Math.max(editDraftText.split("\n").length, 2),
                         8
                       )}
-                      className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-[15px] sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text"
+                      className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-base sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text"
                     />
                     <div className="flex items-center justify-end gap-2 mt-2 pt-1 select-none">
                       <button
                         type="button"
                         onClick={cancelEditing}
-                        className="px-3.5 py-1.5 rounded-full text-[15px] font-normal bg-bubble-foreground/10 hover:bg-bubble-foreground/20 active:bg-bubble-foreground/25 text-bubble-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble"
+                        className="px-3.5 py-1.5 rounded-full text-base font-normal bg-bubble-foreground/10 hover:bg-bubble-foreground/20 active:bg-bubble-foreground/25 text-bubble-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble"
                       >
                         Cancel
                       </button>
@@ -1074,7 +1074,7 @@ export function MessageList({
                             onClick={() => submitEdit(msg, index)}
                             disabled={isUnchangedOrEmpty || isTyping}
                             className={cn(
-                              "px-4 py-1.5 rounded-full text-[15px] font-medium transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble",
+                              "px-4 py-1.5 rounded-full text-base font-medium transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bubble-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-bubble",
                               !isUnchangedOrEmpty && !isTyping
                                 ? "bg-bubble-foreground text-bubble hover:opacity-90 active:opacity-60 cursor-pointer"
                                 : "bg-bubble-foreground/20 text-bubble-foreground/40 cursor-not-allowed opacity-60"
@@ -1093,7 +1093,7 @@ export function MessageList({
                     <div
                       id={`msg-text-${msgId}`}
                       className={cn(
-                        "relative bg-bubble text-bubble-foreground text-[15px] sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words"
+                        "relative bg-bubble text-bubble-foreground text-base sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words"
                       )}
                     >
                       {msg.content}
@@ -1302,7 +1302,7 @@ export function MessageList({
                 {/* Message Content */}
                 <div
                   id={`msg-text-${msgId}`}
-                  className="chat-markdown text-foreground select-text text-[15px] sm:text-[15.5px] leading-7 break-words w-full">
+                  className="chat-markdown text-foreground select-text text-base sm:text-[15.5px] leading-7 break-words w-full">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm, remarkMath]}
                     rehypePlugins={[
@@ -1881,7 +1881,7 @@ export function MessageList({
               <div
                 id="msg-text-pending-msg"
                 className={cn(
-                  "relative bg-bubble text-bubble-foreground text-[15px] sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words"
+                  "relative bg-bubble text-bubble-foreground text-base sm:text-[15.5px] leading-relaxed rounded-[25px] sm:rounded-3xl px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] whitespace-pre-wrap select-text break-words"
                 )}
               >
                 {pendingMessage.content}

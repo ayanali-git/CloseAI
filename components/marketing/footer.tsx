@@ -186,7 +186,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={cancel}
                       className={cn(
-                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-base font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
                         isGuest
                           ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
                           : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
@@ -198,7 +198,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={() => savePreferences(draft)}
                       className={cn(
-                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                        "h-10 px-4 rounded-full text-base font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
                         isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
                       )}
                     >
@@ -210,7 +210,7 @@ function CookieDrawer() {
                     <button
                       type="button"
                       onClick={openCookiePreferences}
-                      className="inline-flex items-center justify-center text-[15px] hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
+                      className="inline-flex items-center justify-center text-base hover:opacity-90 transition-all -mx-1.5 px-1.5 h-10 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                     >
                       Manage cookies
                     </button>
@@ -218,7 +218,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={() => save(cookiePreferences(false))}
                       className={cn(
-                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-[15px] font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
+                        "flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 px-4 text-base font-normal text-foreground transition-colors bg-white hover:bg-secondary cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] max-sm:w-full",
                         isGuest
                           ? "dark:ring-offset-[#303030] dark:bg-[#303030] dark:hover:bg-[#404040]"
                           : "dark:ring-offset-[#101010] dark:bg-[#101010] dark:hover:bg-[#202020]"
@@ -230,7 +230,7 @@ function CookieDrawer() {
                       type="button"
                       onClick={() => save(preferencesToAccept)}
                       className={cn(
-                        "h-10 px-4 rounded-full text-[15px] font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
+                        "h-10 px-4 rounded-full text-base font-medium bg-black hover:bg-neutral-800 text-white border border-transparent dark:bg-white dark:text-black dark:border-none hover:opacity-90 active:opacity-60 transition-colors cursor-pointer inline-flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-[#f3f3f3] select-none max-sm:w-full",
                         isGuest ? "dark:ring-offset-[#303030]" : "dark:ring-offset-[#101010]"
                       )}
                     >
