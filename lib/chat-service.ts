@@ -179,6 +179,14 @@ export const chatService = {
     if (error) throw error;
   },
 
+  async renameChat(supabase: SupabaseClient, chatId: string, title: string) {
+    const { error } = await supabase
+      .from('chats')
+      .update({ title })
+      .eq('id', chatId);
+    if (error) throw error;
+  },
+
   async toggleChatStar(supabase: SupabaseClient, chatId: string, starred: boolean) {
     const { error } = await supabase
       .from('chats')

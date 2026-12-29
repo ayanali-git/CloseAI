@@ -81,7 +81,11 @@ export function saveCookiePreferences(preferences: CookiePreferences) {
     // Remove layout cookies without touching session or chat data.
     for (const entry of document.cookie.split(";")) {
       const name = entry.trim().split("=")[0];
-      if (name === "sidebar_open" || name.startsWith("st_w_")) {
+      if (
+        name === "sidebar_open" ||
+        name.startsWith("st_w_") ||
+        name.startsWith("ct_w_")
+      ) {
         document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
       }
     }

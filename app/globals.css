@@ -340,6 +340,17 @@
     color: hsl(var(--foreground)) !important;
   }
 
+  input.chat-title-rename::selection {
+    background-color: hsl(var(--bubble)) !important;
+    color: hsl(var(--bubble-foreground)) !important;
+  }
+
+  #drawer-profile-name::selection,
+  #drawer-profile-username::selection {
+    background-color: hsl(var(--foreground) / 0.25) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
   .chat-selection-theme ::-moz-selection,
   .chat-selection-theme::-moz-selection,
   [data-chat-page="true"] ::-moz-selection,
@@ -349,6 +360,17 @@
   .select-text ::-moz-selection,
   .select-text::-moz-selection {
     background-color: hsl(var(--secondary)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+
+  input.chat-title-rename::-moz-selection {
+    background-color: hsl(var(--bubble)) !important;
+    color: hsl(var(--bubble-foreground)) !important;
+  }
+
+  #drawer-profile-name::-moz-selection,
+  #drawer-profile-username::-moz-selection {
+    background-color: hsl(var(--foreground) / 0.25) !important;
     color: hsl(var(--foreground)) !important;
   }
 }
@@ -1116,9 +1138,31 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
   color: hsl(var(--plan-plus-icon));
 }
 
+.model-fast-active {
+  background-color: transparent;
+  color: hsl(var(--plan-plus-icon));
+}
+
+.model-fast-active:hover {
+  background-color: hsl(var(--plan-plus-icon) / 0.14);
+}
+
+.model-fast-track-active {
+  background-color: hsl(var(--plan-plus-icon));
+}
+
 .dark .think-active-pill {
   background-color: hsl(var(--plan-plus-icon) / 0.18);
 }
+
+.dark .model-fast-active {
+  background-color: transparent;
+}
+
+.dark .model-fast-active:hover {
+  background-color: hsl(var(--plan-plus-icon) / 0.18);
+}
+
 
 .profile-hover-bg:hover,
 .profile-hover-bg:focus,

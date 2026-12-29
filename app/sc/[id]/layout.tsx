@@ -1,8 +1,16 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase-server';
+import { SidebarProvider } from '@/components/chat/sidebar-context';
 import { ChatFavicon } from '@/components/brand/chat-favicon';
+import {
+  SHARED_TITLE_WIDTH_CONFIG,
+  estimateChatTitleWidth,
+  getChatTitleWidthCookieName,
+  isSafeChatId,
+  parseChatTitleWidth,
+} from '@/lib/chat-title-width';
 
 export const metadata: Metadata = {
   title: 'CloseAI',
@@ -25,22 +33,32 @@ export default async function SharedChatLayout({
   children: React.ReactNode;
   params: { id: string };
 }) {
-  const chatId = params?.id;
-  let estimatedWidth: number | null = null;
+  const userAgent = headers().get('user-agent') || '';
+  const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+  const cookieStore = cookies();
+  const sidebarCookie = cookieStore.get('sidebar_open');
+  const defaultOpen = isMobile
+    ? false
+    : sidebarCookie !== undefined
+    ? sidebarCookie.value === 'true'
+    : true;
 
-  if (chatId) {
-    // 1. Check if client previously stored exact measured width cookie
-    const cookieStore = cookies();
-    const widthCookie = cookieStore.get(`st_w_${chatId}`);
-    if (widthCookie) {
-      const val = parseInt(widthCookie.value, 10);
-      if (!isNaN(val) && val > 0) {
-        estimatedWidth = val;
-      }
-    }
+  const rawChatId = params?.id;
+  const chatId = rawChatId ? rawChatId.replace(/^[mr]_/, '') : '';
+  let initialWidth: number | null = null;
 
-    // 2. If no cookie yet, fetch chat title directly on server to calculate exact dynamic width
-    if (!estimatedWidth) {
+  if (isSafeChatId(chatId)) {
+    // 1. Reuse exact client-measured width cookie when functional cookies are enabled
+    const widthCookie = cookieStore.get(
+      getChatTitleWidthCookieName(chatId, SHARED_TITLE_WIDTH_CONFIG)
+    );
+    initialWidth = parseChatTitleWidth(
+      widthCookie?.value,
+      SHARED_TITLE_WIDTH_CONFIG
+    );
+
+    // 2. Otherwise compute a dynamic width from the shared chat title on the server
+    if (!initialWidth) {
       try {
         const { data: chat } = await supabaseAdmin
           .from('chats')
@@ -48,30 +66,29 @@ export default async function SharedChatLayout({
           .eq('id', chatId)
           .single();
 
-        if (chat?.title) {
-          const clean = chat.title.replace(/(\.\.\.|\u2026)\s*$/, '').trim();
-          // Dynamic width based on character count: ~8.5px per char, min 48px, max 516px
-          estimatedWidth = Math.min(Math.max(48, Math.round(clean.length * 8.5)), 516);
-        }
-      } catch (e) {
-        // Fallback gracefully
+        initialWidth = estimateChatTitleWidth(
+          chat?.title,
+          SHARED_TITLE_WIDTH_CONFIG
+        );
+      } catch {
+        // Fall back to default width gracefully
       }
     }
   }
 
-  const initialWidth = estimatedWidth || 180;
+  const resolvedWidth = initialWidth ?? SHARED_TITLE_WIDTH_CONFIG.defaultWidth;
 
   return (
-    <>
+    <SidebarProvider defaultOpen={defaultOpen}>
       <ChatFavicon />
       <style
         dangerouslySetInnerHTML={{
-          __html: `:root { --shared-title-w: ${initialWidth}px; }`,
+          __html: `:root { ${SHARED_TITLE_WIDTH_CONFIG.cssVar}: ${resolvedWidth}px; }`,
         }}
       />
       <div data-chat-page="true" className="chat-selection-theme selection:bg-secondary selection:text-foreground fixed inset-0 h-[100dvh] w-full overflow-hidden flex flex-col no-overscroll">
         {children}
       </div>
-    </>
+    </SidebarProvider>
   );
 }

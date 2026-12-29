@@ -778,7 +778,7 @@ export function MessageList({
             <ImagePreview
               src={src}
               alt={alt || "Image preview"}
-              className="block rounded-xl border border-border/60 max-h-[420px] object-contain cursor-pointer hover:opacity-90 transition-colors"
+              className="block rounded-xl border border-border/80 max-h-[420px] object-contain cursor-pointer hover:opacity-90 transition-colors"
             />
           </div>
         );

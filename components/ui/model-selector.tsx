@@ -159,10 +159,6 @@ export default function ModelSelector({
 
   function switchList(next: "list" | "older") {
     setView(next);
-    requestAnimationFrame(() => {
-      const target = next === "older" ? '[role="menuitemradio"]' : '[role="menuitem"]';
-      menu.current?.querySelector<HTMLElement>(target)?.focus();
-    });
   }
 
   const choices = (options: string[]) => (
@@ -242,7 +238,7 @@ export default function ModelSelector({
             onCloseAutoFocus={(event) => { if (listing) event.preventDefault(); }}
             className={cn("z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none px-[11px] pb-[9px]", narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px]")}
           >
-            <div className={cn("relative flex items-center justify-center", automatic || simple ? "h-[45px]" : "h-14")}>
+            <div className="relative flex h-14 items-center justify-center">
               {showFast && (
                 <ControlTip label="Fast">
                   <button
@@ -250,7 +246,7 @@ export default function ModelSelector({
                     aria-label="Fast"
                     aria-pressed={activeFast}
                     onClick={() => onFastChange(!fast)}
-                    className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", "-left-2", activeFast && "text-blue-600 dark:text-[#94c3ef]")}
+                    className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", activeFast ? "model-fast-active" : "hover:bg-secondary hover:text-foreground", "-left-2")}
                   >
                     <Zap size={20} fill="currentColor" strokeWidth={2.5} />
                   </button>
@@ -347,10 +343,14 @@ export default function ModelSelector({
               <span className="relative isolate h-6 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-[#393939]">
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-0 bg-[#3485d9]",
+                    "pointer-events-none absolute inset-0 bg-neutral-400 dark:bg-[#555]",
+                    activeFast && "model-fast-track-active",
                     !directDrag && "motion-safe:transition-[clip-path] duration-200"
                   )}
-                  style={{ clipPath: `inset(0 calc(14px + (100% - 28px) * ${1 - positionIndex / last}) 0 0)` }}
+                  style={{
+                    clipPath: `inset(0 calc(14px + (100% - 28px) * ${1 - positionIndex / last}) 0 0)`,
+                    backgroundColor: activeFast ? "hsl(var(--plan-plus-icon))" : undefined,
+                  }}
                 >
                   <span aria-hidden className={cn("absolute inset-0 motion-safe:transition-opacity duration-200", !activeFast && "opacity-0")}>
                     {specks.map(([phase, y], i) => {

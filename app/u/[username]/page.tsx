@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/chat/sidebar";
@@ -10,15 +10,27 @@ import { chatService } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
-import { Loader, PanelRight, Pencil, Share2, SquarePen, Upload } from "lucide-react";
+import { ChevronDown, Copy, Loader, PanelRight, Pencil, Search, Upload } from "lucide-react";
 import { EditProfileDrawer } from "@/components/chat/drawer";
 import { ShareProfileModal } from "@/components/modals/share-profile-modal";
 import { AvatarShapeId } from "@/lib/avatar-shapes";
+import { AnimatedComingSoonText, OverflowMarquee } from "@/components/ui/animated";
+import { getProductionAppUrl } from "@/lib/url";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export default function UserProfilePage() {
   const router = useRouter();
@@ -28,10 +40,45 @@ export default function UserProfilePage() {
 
   const { user, loading, isSigningOut } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const [scrolled, setScrolled] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const [editDrawerOpen, setEditDrawerOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const scrollEl = scrollContainerRef.current;
+    const contentEl = scrollContentRef.current;
+    if (!scrollEl || !contentEl) return;
+
+    const check = () => {
+      const overflow =
+        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
+        scrollEl.clientHeight;
+      setIsOverflowing(overflow > 1);
+      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
+      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+      const contentLeft = Math.max(24, (scrollEl.clientWidth - 720) / 2);
+      scrollEl.parentElement?.style.setProperty(
+        "--header-pill-max-w",
+        `${Math.max(0, Math.floor(contentLeft - 16))}px`
+      );
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(scrollEl);
+    observer.observe(contentEl);
+    scrollEl.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener("scroll", check);
+    };
+  }, []);
 
   const {
     sidebarOpen,
@@ -41,6 +88,7 @@ export default function UserProfilePage() {
     isChatsLoading,
     loadChats,
     deleteChat,
+    dockWidth,
   } = useSidebarContext();
 
   // Close sidebar on small screens when entering profile page
@@ -172,136 +220,177 @@ export default function UserProfilePage() {
 
       {/* Main Profile Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
-        <header
-          className={cn(
-            "z-30 h-12 sm:h-16 shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none bg-background border-b transition-colors duration-200",
-            scrolled ? "border-border/80" : "border-transparent"
-          )}
-        >
+        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between gap-2 select-none pointer-events-none">
           {/* Left Header Area: Sidebar toggle on small screens */}
-          <div className="flex items-center pointer-events-auto pl-3 sm:pl-0">
-            {!sidebarOpen && (
-              <div className="xl:hidden flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => toggleSidebar()}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                      aria-label="Open sidebar"
-                    >
-                      <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    align="start"
-                    sideOffset={5}
-                    className="text-base"
-                  >
-                    Open sidebar
-                  </TooltipContent>
-                </Tooltip>
+          <div className="xl:hidden flex items-center pointer-events-auto pl-3 sm:pl-0 shrink-0">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => toggleSidebar()}
+                  disabled={sidebarOpen}
+                  className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                  aria-label="Open sidebar"
+                >
+                  <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                align="start"
+                sideOffset={5}
+                className="text-base"
+              >
+                Open sidebar
+              </TooltipContent>
+            </Tooltip>
+          </div>
 
-                {/* New chat button right side of the sidebar open button */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (typeof window !== "undefined" && window.innerWidth < 1280) {
-                          setSidebarOpen(false);
-                        }
-                        router.push("/c");
-                      }}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                      aria-label="New Chat"
-                    >
-                      <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    align="start"
-                    sideOffset={5}
-                    className="text-base"
+          {/* Center / Desktop-Left Profile Pill Dropdown (matches /c/[id]) */}
+          <div className="flex-1 min-w-0 flex items-center justify-center xl:justify-start pointer-events-none">
+            {!editDrawerOpen && (
+              <DropdownMenu
+                modal={false}
+                open={profileMenuOpen}
+                onOpenChange={setProfileMenuOpen}
+              >
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      "group pointer-events-auto h-10 w-fit max-w-[min(100%,320px)] xl:max-w-[min(100%,var(--header-pill-max-w,calc((100%_-_668px)/2)))] min-w-0 shrink rounded-full px-4 bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none data-[state=open]:bg-secondary text-foreground flex items-center gap-1 transition-colors cursor-pointer outline-none focus:outline-none select-none",
+                      profileMenuOpen && "bg-secondary text-foreground"
+                    )}
+                    aria-label={
+                      loading && !user
+                        ? "Loading profile menu"
+                        : `Profile options for ${currentName}`
+                    }
                   >
-                    New Chat
-                  </TooltipContent>
-                </Tooltip>
-              </div>
+                    {loading && !user ? (
+                      <span
+                        aria-hidden="true"
+                        className="block h-5 w-24 min-w-0 max-w-full shrink animate-pulse rounded-xl bg-secondary dark:bg-neutral-800/60"
+                      />
+                    ) : (
+                      <OverflowMarquee
+                        text={currentName}
+                        className="min-w-0 text-base font-medium"
+                      />
+                    )}
+                    <ChevronDown
+                      className={cn(
+                        "h-5 w-5 shrink-0 text-muted-foreground group-hover:text-foreground",
+                        profileMenuOpen && "text-foreground"
+                      )}
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  align={
+                    typeof window !== "undefined" && window.innerWidth < 1280
+                      ? "center"
+                      : "start"
+                  }
+                  sideOffset={5}
+                  style={{ width: dockWidth || 233 }}
+                  className="max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80"
+                >
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setEditDrawerOpen(true);
+                    }}
+                    className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                  >
+                    <Pencil className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                    <span>Edit profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={async () => {
+                      try {
+                        const profileUrl = `${getProductionAppUrl()}/u/@${cleanUsername}`;
+                        await navigator.clipboard.writeText(profileUrl);
+                        toast.success("Profile link copied!");
+                      } catch {
+                        toast.error("Failed to copy profile link");
+                      }
+                    }}
+                    className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                  >
+                    <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                    <span>Copy link</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={(e) => e.preventDefault()}
+                    className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal whitespace-nowrap text-left !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60 select-none text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                  >
+                    <Search className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground !cursor-not-allowed" />
+                    <AnimatedComingSoonText
+                      label="Search people"
+                      comingSoonText="Coming soon"
+                      className="!cursor-not-allowed py-0"
+                    />
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
 
-          {/* Right Header Area: Share & Edit actions (hidden when edit drawer is open, matching /c/id positioning) */}
-          {!editDrawerOpen && (
-            <div className="flex items-center pointer-events-auto pr-3 sm:pr-1">
-              <div className="flex items-center gap-2">
-                {/* Share your profile button */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      disabled={isSharing}
-                      onClick={() => {
-                        setIsSharing(true);
-                        setTimeout(() => {
-                          setIsSharing(false);
-                          setShareModalOpen(true);
-                        }, 300);
-                      }}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none shrink-0"
-                      aria-label="Share your profile"
-                    >
-                      {isSharing ? (
-                        <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
-                      ) : (
-                        <Upload className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                      )}
-                      {/* <span className="hidden sm:inline">Share</span> */}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    sideOffset={5}
-                    className="text-base"
+          {/* Right Header Area: Share action only (matches /c/[id] and /sc/[id]) */}
+          <div className="flex items-center pointer-events-auto pr-3 sm:pr-1 shrink-0">
+            {!editDrawerOpen && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={isSharing}
+                    onClick={() => {
+                      setIsSharing(true);
+                      setTimeout(() => {
+                        setIsSharing(false);
+                        setShareModalOpen(true);
+                      }, 300);
+                    }}
+                    className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none xl:disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed select-none shrink-0"
+                    aria-label="Share your profile"
                   >
-                    Share profile
-                  </TooltipContent>
-                </Tooltip>
-                
-                {/* Edit profile button */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setEditDrawerOpen(true)}
-                      className="group h-10 w-10 gap-2 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                      aria-label="Edit profile"
-                    >
-                      <Pencil className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    sideOffset={5}
-                    className="text-base"
-                  >
-                    Edit profile
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            </div>
-          )}
+                    {isSharing ? (
+                      <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
+                    ) : (
+                      <Upload className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  sideOffset={5}
+                  className="text-base"
+                >
+                  Share profile
+                </TooltipContent>
+              </Tooltip>
+            )}
+          </div>
         </header>
 
         {/* Content Stream */}
         <div
-          className="flex-1 overflow-y-auto no-overscroll"
-          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+          ref={scrollContainerRef}
+          className={cn(
+            "flex-1 w-full overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] no-overscroll",
+            isOverflowing && "scroll-fade-y",
+            canScrollUp && "scroll-fade-top",
+            canScrollDown && "scroll-fade-bottom"
+          )}
         >
-          <div className="px-4 sm:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12">
-            <div className="w-full max-w-[820px] mx-auto py-2">
+          <div
+            ref={scrollContentRef}
+            className="w-full max-w-3xl mx-auto px-6 pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] sm:pt-16 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12"
+          >
+            <div className="py-2">
               <ProfilePanel
                 isLoading={isChatsLoading || loading || !user}
                 onOpenEdit={() => setEditDrawerOpen(true)}

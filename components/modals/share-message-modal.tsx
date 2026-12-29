@@ -174,7 +174,7 @@ export function SharePromptModal({
       }
       await navigator.clipboard.writeText(shareUrl);
       setLinkCopied(true);
-      toast.success("Link copied to clipboard");
+      toast.success("Link copied!");
     } finally {
       setIsCopyingLink(false);
     }
@@ -305,7 +305,12 @@ export function SharePromptModal({
           </div>
         </div>
 
-        <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
+        <div
+          className={cn(
+            "w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground",
+            isGuest ? "dark:bg-[#404040]" : "dark:bg-[#202020]"
+          )}
+        >
           <Globe className="w-5 h-5 shrink-0" />
           <span className="leading-normal">Anyone with this link can access this message.</span>
         </div>

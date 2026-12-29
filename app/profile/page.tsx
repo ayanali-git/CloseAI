@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/chat/sidebar";
 import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { ProfilePanel } from "@/components/modals/settings/profile-panel";
-import { PanelRight, Pencil, Share2, SquarePen, Upload } from "lucide-react";
+import { ChevronDown, PanelRight, Upload } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -17,11 +17,48 @@ import { supabase } from "@/lib/supabase";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function ProfileRedirectPage() {
   const router = useRouter();
   const { user, loading, isSigningOut } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const [scrolled, setScrolled] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [canScrollUp, setCanScrollUp] = useState(false);
+  const [canScrollDown, setCanScrollDown] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const scrollEl = scrollContainerRef.current;
+    const contentEl = scrollContentRef.current;
+    if (!scrollEl || !contentEl) return;
+
+    const check = () => {
+      const overflow =
+        Math.max(contentEl.scrollHeight, scrollEl.scrollHeight) -
+        scrollEl.clientHeight;
+      setIsOverflowing(overflow > 1);
+      setCanScrollUp(overflow > 1 && scrollEl.scrollTop > 1);
+      setCanScrollDown(overflow > 1 && overflow - scrollEl.scrollTop > 1);
+      const contentLeft = Math.max(24, (scrollEl.clientWidth - 720) / 2);
+      scrollEl.parentElement?.style.setProperty(
+        "--header-pill-max-w",
+        `${Math.max(0, Math.floor(contentLeft - 16))}px`
+      );
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(scrollEl);
+    observer.observe(contentEl);
+    scrollEl.addEventListener("scroll", check, { passive: true });
+    return () => {
+      observer.disconnect();
+      scrollEl.removeEventListener("scroll", check);
+    };
+  }, []);
   const {
     sidebarOpen,
     setSidebarOpen,
@@ -123,123 +160,82 @@ export default function ProfileRedirectPage() {
       />
       {/* Main Profile Workspace */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
-        <header
-          className={cn(
-            "z-30 h-12 sm:h-16 shrink-0 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none bg-background border-b transition-colors duration-200",
-            scrolled ? "border-border/80" : "border-transparent"
-          )}
-        >
+        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between gap-2 select-none pointer-events-none">
           {/* Left Header Area: Sidebar toggle on small screens */}
-          <div className="flex items-center pointer-events-auto pl-3 sm:pl-0">
-            {!sidebarOpen && (
-              <div className="xl:hidden flex items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => toggleSidebar()}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                      aria-label="Open sidebar"
-                    >
-                      <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    align="start"
-                    sideOffset={5}
-                    className="text-base"
-                  >
-                    Open sidebar
-                  </TooltipContent>
-                </Tooltip>
-
-                {/* New chat button right side of the sidebar open button */}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (typeof window !== "undefined" && window.innerWidth < 1280) {
-                          setSidebarOpen(false);
-                        }
-                        router.push("/c");
-                      }}
-                      className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                      aria-label="New Chat"
-                    >
-                      <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    align="start"
-                    sideOffset={5}
-                    className="text-base"
-                  >
-                    New Chat
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            )}
+          <div className="xl:hidden flex items-center pointer-events-auto pl-3 sm:pl-0 shrink-0">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => toggleSidebar()}
+                  disabled={sidebarOpen}
+                  className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                  aria-label="Open sidebar"
+                >
+                  <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                align="start"
+                sideOffset={5}
+                className="text-base"
+              >
+                Open sidebar
+              </TooltipContent>
+            </Tooltip>
           </div>
 
-          {/* Right Header Area: Share & Edit actions (placeholder matching loaded layout & /c/id positioning) */}
-          <div className="flex items-center pointer-events-auto pr-3 sm:pr-1">
-            <div className="flex items-center gap-2">
-              {/* Share your profile button */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    disabled
-                    className="group h-10 w-10 sm:w-auto px-0 sm:px-4 gap-2 rounded-full bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                    aria-label="Share your profile"
-                  >
-                    <Upload className="w-5 h-5 shrink-0 text-muted-foreground" />
-                    <span className="hidden sm:inline">Share</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="bottom"
-                  sideOffset={5}
-                  className="text-base"
-                >
-                  Share profile
-                </TooltipContent>
-              </Tooltip>
-
-              {/* Edit profile button */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    disabled
-                    className="group h-10 w-10 gap-2 rounded-full bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                    aria-label="Edit profile"
-                  >
-                    <Pencil className="w-5 h-5 shrink-0 text-muted-foreground" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="bottom"
-                  sideOffset={5}
-                  className="text-base"
-                >
-                  Edit profile
-                </TooltipContent>
-              </Tooltip>
+          {/* Center / Desktop-Left Profile Pill Placeholder (matches /u/@username & /c/[id]) */}
+          <div className="flex-1 min-w-0 flex items-center justify-center xl:justify-start pointer-events-none">
+            <div
+              aria-hidden="true"
+              className="h-10 w-fit max-w-[min(100%,320px)] xl:max-w-[min(100%,var(--header-pill-max-w,calc((100%_-_668px)/2)))] min-w-0 shrink rounded-full px-4 bg-background border border-border/80 dark:border-none flex items-center gap-1"
+            >
+              <span className="block h-5 w-24 min-w-0 max-w-full shrink animate-pulse rounded-xl bg-secondary dark:bg-neutral-800/60" />
+              <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" />
             </div>
+          </div>
+
+          {/* Right Header Area: Share action only (matches /u/@username & /c/[id]) */}
+          <div className="flex items-center pointer-events-auto pr-3 sm:pr-1 shrink-0">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  disabled
+                  className="group h-10 w-10 rounded-full bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground flex items-center justify-center text-sm sm:text-base font-medium transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
+                  aria-label="Share your profile"
+                >
+                  <Upload className="w-5 h-5 shrink-0 text-muted-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                sideOffset={5}
+                className="text-base"
+              >
+                Share profile
+              </TooltipContent>
+            </Tooltip>
           </div>
         </header>
 
         {/* Content Stream */}
         <div
-          className="flex-1 overflow-y-auto no-overscroll"
-          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+          ref={scrollContainerRef}
+          className={cn(
+            "flex-1 w-full overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable] no-overscroll",
+            isOverflowing && "scroll-fade-y",
+            canScrollUp && "scroll-fade-top",
+            canScrollDown && "scroll-fade-bottom"
+          )}
         >
-          <div className="px-4 sm:px-6 pt-2 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12">
-            <div className="w-full max-w-[820px] mx-auto py-2">
+          <div
+            ref={scrollContentRef}
+            className="w-full max-w-3xl mx-auto px-6 pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] sm:pt-16 pb-[max(env(safe-area-inset-bottom),1.5rem)] sm:pb-12"
+          >
+            <div className="py-2">
               <ProfilePanel isLoading={true} />
             </div>
           </div>

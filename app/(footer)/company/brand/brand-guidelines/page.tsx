@@ -472,7 +472,7 @@ export default function CompanyBrandGuidelinesPage() {
             </div>
 
             <div className="p-6 rounded-2xl sm:rounded-sm border border-border/80 dark:border-none bg-card flex flex-col justify-between">
-              <div className="h-44 sm:h-52 rounded-2xl bg-muted/90 flex items-center justify-center p-6 relative overflow-hidden">
+              <div className="h-44 sm:h-52 rounded-2xl bg-muted flex items-center justify-center p-6 relative overflow-hidden">
                 <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#000_1px,transparent_1px)] dark:bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:8px_8px]" />
                 <img src="/closeai-new.png" alt="Busy" className="w-14 h-12 sm:h-16 object-contain dark:hidden relative z-10" />
                 <img src="/closeai-new-white.png" alt="Busy" className="w-14 h-12 sm:h-16 object-contain hidden dark:block relative z-10" />
@@ -749,7 +749,7 @@ export default function CompanyBrandGuidelinesPage() {
 
             {/* 3. Busy background */}
             <div className="p-6 rounded-2xl sm:rounded-sm border border-border/80 dark:border-none bg-card flex flex-col justify-between">
-              <div className="h-44 sm:h-52 rounded-2xl bg-muted/90 flex items-center justify-center gap-3 p-6 relative overflow-hidden">
+              <div className="h-44 sm:h-52 rounded-2xl bg-muted flex items-center justify-center gap-3 p-6 relative overflow-hidden">
                 <div className="absolute inset-0 opacity-40 bg-[radial-gradient(#000_1px,transparent_1px)] dark:bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:8px_8px]" />
                 <span className="text-base font-semibold text-foreground relative z-10">CloseAI</span>
                 <div className="w-[1px] h-6 bg-foreground/40 relative z-10" />
@@ -848,7 +848,7 @@ export default function CompanyBrandGuidelinesPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 p-8 sm:p-14 rounded-2xl sm:rounded-sm border border-border/80 dark:border-none bg-card">
           {/* DO's COLUMN */}
           <div>
-            <div className="flex items-center gap-2 mb-6 pb-3 border-b border-border/60">
+            <div className="flex items-center gap-2 mb-6 pb-3 border-b border-border/80">
               <div className="w-7 h-7 rounded-full bg-foreground text-background flex items-center justify-center shrink-0">
                 <Check className="w-5 h-5 stroke-[2]" />
               </div>
@@ -880,7 +880,7 @@ export default function CompanyBrandGuidelinesPage() {
 
           {/* DONT's COLUMN */}
           <div>
-            <div className="flex items-center gap-2 mb-6 pb-3 border-b border-border/60">
+            <div className="flex items-center gap-2 mb-6 pb-3 border-b border-border/80">
               <div className="w-7 h-7 rounded-full bg-background text-foreground border border-border/80 dark:border-none flex items-center justify-center shrink-0">
                 <X className="w-5 h-5 stroke-[2]" />
               </div>
@@ -937,7 +937,7 @@ export default function CompanyBrandGuidelinesPage() {
                 <h3 className="text-base font-semibold text-foreground mb-1">{color.name}</h3>
                 <p className="text-xs text-muted-foreground leading-normal mb-3">{color.role}</p>
               </div>
-              <div className="pt-3 border-t border-border/60 text-xs text-muted-foreground">
+              <div className="pt-3 border-t border-border/80 text-xs text-muted-foreground">
                 {color.hex}
               </div>
             </div>

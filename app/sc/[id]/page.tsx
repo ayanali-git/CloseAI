@@ -2,15 +2,22 @@
 
 import React, { useEffect, useLayoutEffect, useState, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { Sidebar } from "@/components/chat/sidebar";
+import { useSidebarContext } from "@/components/chat/sidebar-context";
 import { MessageList } from "@/components/chat/message-list";
 import { getTargetElement, scrollToTocTarget } from "@/components/chat/toc-navigator";
 import { LoginModal } from "@/components/modals/log-in-modal";
 import { ChatInput, useComposerModel } from "@/components/chat/chat-input";
 import { useAuth } from "@/hooks/use-auth";
 import { isSettingsHash } from "@/lib/settings-hash";
-import { getCookiePreference } from "@/lib/user-preferences";
+import {
+  SHARED_TITLE_WIDTH_CONFIG,
+  normalizeChatTitle,
+  readStoredChatTitleWidth,
+  saveChatTitleWidth,
+  updateStoredChatTitle,
+} from "@/lib/chat-title-width";
 import { chatService, Message } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -20,14 +27,13 @@ import {
   Plus,
   Upload,
   ArrowDown,
-  SquarePen,
+  PanelRight,
 } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Separator } from "@/components/ui/separator";
 import { OverflowMarquee } from "@/components/ui/animated";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
@@ -46,53 +52,56 @@ function SharedHeaderTitleMarquee({
   isError?: boolean;
   chatId?: string;
 }) {
-  useEffect(() => {
-    if (!chatId || isError) return;
+  const initialChatIdRef = useRef(chatId);
+  const [cachedTitleWidth, setCachedTitleWidth] = useState<{
+    chatId: string;
+    width: number;
+  } | null>(null);
 
-    const storedWidth = parseInt(localStorage.getItem(`shared_title_w_${chatId}`) ?? "", 10);
-    const storedTitle = localStorage.getItem(`shared_title_${chatId}`);
-    const width = storedWidth > 0
-      ? storedWidth
-      : storedTitle && Math.min(Math.max(48, Math.round(storedTitle.length * 8.5)), 516);
-    if (width) document.documentElement.style.setProperty("--shared-title-w", `${width}px`);
+  useIsomorphicLayoutEffect(() => {
+    if (!chatId || isError) {
+      setCachedTitleWidth(null);
+      return;
+    }
+    const storedWidth = readStoredChatTitleWidth(
+      chatId,
+      SHARED_TITLE_WIDTH_CONFIG
+    );
+    setCachedTitleWidth(storedWidth ? { chatId, width: storedWidth } : null);
   }, [chatId, isError]);
 
-  const cacheTitleWidth = useCallback((width: number) => {
-    if (!chatId || width <= 0) return;
+  const titleSkeletonWidth =
+    chatId && cachedTitleWidth?.chatId === chatId
+      ? `${cachedTitleWidth.width}px`
+      : chatId === initialChatIdRef.current
+      ? `var(${SHARED_TITLE_WIDTH_CONFIG.cssVar}, ${SHARED_TITLE_WIDTH_CONFIG.defaultWidth}px)`
+      : `${SHARED_TITLE_WIDTH_CONFIG.defaultWidth}px`;
 
-    const widthValue = String(Math.ceil(width));
-    document.documentElement.style.setProperty("--shared-title-w", `${widthValue}px`);
-    if (getCookiePreference("functional")) {
-      document.cookie = `st_w_${chatId}=${widthValue}; path=/; max-age=31536000; SameSite=Lax`;
-    }
-    localStorage.setItem(`shared_title_w_${chatId}`, widthValue);
-    localStorage.setItem(`shared_title_${chatId}`, title);
-  }, [chatId, title]);
+  const cacheTitleWidth = useCallback(
+    (width: number) => {
+      saveChatTitleWidth(chatId, width, title, SHARED_TITLE_WIDTH_CONFIG);
+    },
+    [chatId, title]
+  );
 
   if (isError) return null;
   if (isLoading || !title) {
     return (
-      <div className="relative flex-1 min-w-0 max-w-[140px] min-[400px]:max-w-[200px] min-[600px]:max-w-[280px] md:max-w-[253px] lg:max-w-[353px] xl:max-w-[453px] py-1 select-none flex items-center overflow-hidden">
-        <div
-          style={{ width: "var(--shared-title-w, 180px)" }}
-          className="h-4 rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse shrink-0 max-w-full"
-        />
-      </div>
+      <span
+        aria-hidden="true"
+        style={{ width: titleSkeletonWidth }}
+        className="block h-5 min-w-0 max-w-full shrink animate-pulse rounded-xl bg-secondary dark:bg-neutral-800/60"
+      />
     );
   }
 
   return (
-    <span
-      className="relative flex-1 min-w-0 max-w-[140px] min-[400px]:max-w-[200px] min-[600px]:max-w-[280px] md:max-w-[253px] lg:max-w-[353px] xl:max-w-[453px] py-1 select-none group"
-      tabIndex={0}
-    >
-      <OverflowMarquee
-        text={title}
-        className="pr-1"
-        textClassName="text-base sm:text-base font-medium text-foreground"
-        onMeasure={cacheTitleWidth}
-      />
-    </span>
+    <OverflowMarquee
+      text={title}
+      className="min-w-0 text-base font-medium"
+      textClassName="text-base font-medium text-foreground"
+      onMeasure={cacheTitleWidth}
+    />
   );
 }
 
@@ -101,8 +110,20 @@ export default function PublicSharedChatPage() {
   const router = useRouter();
   const rawChatId = params?.id as string;
   const chatId = rawChatId ? rawChatId.replace(/^[mr]_/, '') : '';
-  const { user, token } = useAuth();
+  const { user, token, loading, isSigningOut } = useAuth();
   const isGuest = !user;
+
+  const {
+    sidebarOpen,
+    setSidebarOpen,
+    toggleSidebar: handleToggleSidebar,
+    chats,
+    setChats,
+    isChatsLoading,
+    loadChats,
+    deleteChat,
+  } = useSidebarContext();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const [chatTitle, setChatTitle] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -114,7 +135,7 @@ export default function PublicSharedChatPage() {
     setIsSharing(true);
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("Public link copied");
+      toast.success("Public link copied!");
     } catch {
       toast.error("Failed to copy public link");
     } finally {
@@ -238,6 +259,11 @@ export default function PublicSharedChatPage() {
         ? Math.ceil(dockEl.getBoundingClientRect().height)
         : 0;
       setDockHeight((prev) => (prev === nextDockHeight ? prev : nextDockHeight));
+      const contentLeft = Math.max(24, (scrollEl.clientWidth - 720) / 2);
+      scrollEl.parentElement?.style.setProperty(
+        "--header-pill-max-w",
+        `${Math.max(0, Math.floor(contentLeft - 16))}px`
+      );
     };
 
     check();
@@ -376,7 +402,7 @@ export default function PublicSharedChatPage() {
         }
 
         if (loadedMessages.length === 0) {
-          const res = await fetch(`/api/share/${chatId}`);
+          const res = await fetch(`/api/share/${chatId}`, { cache: "no-store" });
           if (res.ok) {
             const data = await res.json();
             loadedTitle = data.chat?.title || "";
@@ -401,12 +427,31 @@ export default function PublicSharedChatPage() {
     fetchSharedChat();
   }, [chatId]);
 
-  // Extract full user prompt text if available to prevent truncated trailing "..." from DB titles
+  useEffect(() => {
+    if (!chatId) return;
+    const key = `${SHARED_TITLE_WIDTH_CONFIG.titleStoragePrefix}${chatId}`;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== key || !event.newValue) return;
+      const nextTitle = event.newValue.trim();
+      if (!nextTitle) return;
+      setChatTitle(nextTitle);
+      setChats((prev) =>
+        prev.map((c) => (c.id === chatId ? { ...c, title: nextTitle } : c))
+      );
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [chatId, setChats]);
+
+  // Prefer the chat's saved/renamed title; fall back to the first user message
+  const sidebarChatTitle = !isGuest
+    ? chats.find((c) => c.id === chatId)?.title?.trim()
+    : "";
   const firstUserMsg = messages.find((m) => m.role === "user")?.content?.trim();
-  const displayTitle = (firstUserMsg || chatTitle)
-    .replace(/(\.\.\.|\u2026)\s*$/, "")
-    .trim();
-  const cleanTitle = displayTitle.replace(/\s+/g, " ").trim();
+  const displayTitle = normalizeChatTitle(
+    sidebarChatTitle || chatTitle || firstUserMsg
+  );
+  const cleanTitle = displayTitle;
 
   const isResponseShare = rawChatId?.startsWith("r_");
   const isMessageShare = rawChatId?.startsWith("m_");
@@ -442,7 +487,7 @@ export default function PublicSharedChatPage() {
   }, []);
 
   return (
-    <div className="flex flex-col h-full w-full bg-background text-foreground overflow-hidden relative">
+    <div className="flex h-full w-full bg-background text-foreground overflow-hidden">
       <title>
         {isError
           ? "Conversation not found - CloseAI"
@@ -451,43 +496,131 @@ export default function PublicSharedChatPage() {
           : "CloseAI"}
       </title>
 
-      {/* Transparent Floating Header - Buttons float cleanly on top, matching c/[id] exactly */}
-      <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none bg-transparent">
-        <div
-          className={cn(
-            "flex items-center gap-2 sm:gap-2.5 min-w-0 pointer-events-auto ml-3 mr-3 sm:ml-0.5 h-10 px-4 bg-background rounded-full border select-none",
-            isGuest
-              ? "border-border/80 dark:border-none"
-              : "border-border/80 dark:border-none"
-          )}
-        >
-          <Link
-            href="/"
-            className="flex items-center gap-2 hover:opacity-90 transition-colors shrink-0"
-          >
-            <span className="font-semibold text-xl tracking-tight text-foreground">
-              CloseAI
-            </span>
-          </Link>
-          {!isError && (
-            <Separator
-              orientation="vertical"
-              className={cn(
-                "h-4 bg-neutral-200 mx-0.5 sm:mx-1 shrink-0",
-                isGuest ? "dark:bg-[#404040]" : "dark:bg-[#202020]"
-              )}
-            />
-          )}
-          <SharedHeaderTitleMarquee
-            title={displayTitle}
-            isLoading={isLoading}
-            isError={isError}
-            chatId={chatId}
-          />
-        </div>
+      {/* Sidebar */}
+      <Sidebar
+        user={user}
+        chats={isGuest ? [] : chats}
+        currentChatId={chatId}
+        onChatSelect={(id) => router.push(`/c/${id}`)}
+        onNewChat={() => {
+          if (typeof window !== "undefined" && window.innerWidth < 1280) {
+            setSidebarOpen(false);
+          }
+          router.push(isGuest ? "/gc" : "/c");
+        }}
+        onDeleteChat={(id) => {
+          if (isGuest) return;
+          deleteChat(id)
+            .then(() => toast.success("Chat deleted"))
+            .catch(() => toast.error("Failed to delete chat"));
+          if (id === chatId) {
+            router.replace("/c");
+          }
+        }}
+        onToggleStar={async (id, starred) => {
+          if (isGuest) return;
+          if (starred) {
+            await chatService.toggleChatArchive(supabase, id, false);
+          }
+          await chatService.toggleChatStar(supabase, id, starred);
+          loadChats();
+          toast.success(starred ? "Chat pinned" : "Chat unpinned");
+        }}
+        onToggleArchive={async (id, archived) => {
+          if (isGuest) return;
+          if (archived) {
+            await chatService.toggleChatStar(supabase, id, false);
+          }
+          await chatService.toggleChatArchive(supabase, id, archived);
+          await loadChats();
+          toast.success(archived ? "Chat archived" : "Chat unarchived");
+        }}
+        onRenameChat={async (chat, title) => {
+          if (isGuest) return;
+          const prevTitle = chat.title;
+          setChats((prev) =>
+            prev.map((c) => (c.id === chat.id ? { ...c, title } : c))
+          );
+          if (chat.id === chatId) setChatTitle(title);
+          try {
+            await chatService.renameChat(supabase, chat.id, title);
+            updateStoredChatTitle(chat.id, title);
+            updateStoredChatTitle(chat.id, title, SHARED_TITLE_WIDTH_CONFIG);
+            await loadChats();
+            toast.success("Chat renamed");
+          } catch {
+            setChats((prev) =>
+              prev.map((c) => (c.id === chat.id ? { ...c, title: prevTitle } : c))
+            );
+            if (chat.id === chatId) setChatTitle(prevTitle);
+            toast.error("Failed to rename chat");
+          }
+        }}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        isOpen={sidebarOpen}
+        onToggle={handleToggleSidebar}
+        isLoading={isGuest ? loading : isChatsLoading || loading || isSigningOut}
+        onOpenLoginModal={handleOpenLogin}
+        onOpenWebSearchModal={() => handleOpenLogin({ description: "To continue with Web search" })}
+        onOpenAdvancedFeaturesModal={handleOpenLogin}
+      />
 
-        <div className="flex items-center pointer-events-auto pr-3 sm:pr-1">
-          <div className="flex items-center gap-2">
+      {/* Main Chat Area */}
+      <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
+        {/* Transparent Floating Header - Buttons float cleanly on top, matching c/[id] */}
+        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between gap-2 select-none pointer-events-none">
+          <div className="xl:hidden flex items-center pointer-events-auto pl-3 sm:pl-0 shrink-0">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={handleToggleSidebar}
+                  disabled={sidebarOpen}
+                  className={cn(
+                    "group h-10 w-10 rounded-full border border-border/80 text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
+                    isGuest
+                      ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] dark:border-white/10"
+                      : "bg-background hover:bg-secondary active:bg-secondary dark:border-none"
+                  )}
+                  aria-label="Open sidebar"
+                >
+                  <PanelRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                align="start"
+                sideOffset={5}
+                className="text-base"
+              >
+                Open sidebar
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          <div className="flex-1 min-w-0 flex items-center justify-center xl:justify-start pointer-events-none">
+            {!isError && (
+              <div
+                tabIndex={0}
+                className={cn(
+                  "group pointer-events-auto h-10 w-fit max-w-[min(100%,320px)] xl:max-w-[min(100%,var(--header-pill-max-w,calc((100%_-_668px)/2)))] min-w-0 shrink rounded-full px-4 border border-border/80 text-foreground flex items-center select-none outline-none focus:outline-none",
+                  isGuest
+                    ? "bg-white dark:bg-[#303030] dark:border-white/10"
+                    : "bg-background dark:border-none"
+                )}
+              >
+                <SharedHeaderTitleMarquee
+                  title={displayTitle}
+                  isLoading={isLoading}
+                  isError={isError}
+                  chatId={chatId}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center pointer-events-auto pr-3 sm:pr-1 shrink-0">
             {!isError && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -515,186 +648,154 @@ export default function PublicSharedChatPage() {
                 </TooltipContent>
               </Tooltip>
             )}
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isGuest) {
-                      window.open("/gc", "_blank");
-                    } else {
-                      window.open("/c", "_blank");
-                    }
-                  }}
-                  className={cn(
-                    "group h-10 w-10 rounded-full border text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
-                    isGuest
-                      ? "bg-white dark:bg-[#303030] hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] border-border/80 dark:border-white/10"
-                      : "bg-background hover:bg-secondary active:bg-secondary border-border/80 dark:border-none"
-                  )}
-                  aria-label="New"
-                >
-                  <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent
-                side="bottom"
-                align="end"
-                sideOffset={5}
-                className="text-base"
-              >
-                New
-              </TooltipContent>
-            </Tooltip>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Full-Height Scrollable Content Area */}
-      <div
-        ref={scrollContainerRef}
-        data-chat-scroll="true"
-        onScroll={handleScroll}
-        className={cn(
-          "flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]",
-          isOverflowing && "scroll-fade-y",
-          canScrollUp && "scroll-fade-top",
-          canScrollDown && "scroll-fade-bottom"
-        )}
-      >
-        {/* Message Stream & Content */}
+        {/* Full-Height Scrollable Content Area */}
         <div
-          ref={scrollContentRef}
-          className="flex shrink-0 flex-col min-h-full pt-14"
+          ref={scrollContainerRef}
+          data-chat-scroll="true"
+          onScroll={handleScroll}
+          className={cn(
+            "flex-1 w-full overflow-x-hidden relative flex flex-col overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]",
+            isOverflowing && "scroll-fade-y",
+            canScrollUp && "scroll-fade-top",
+            canScrollDown && "scroll-fade-bottom"
+          )}
         >
-          {isError ? (
-            <div className="flex-1 w-full flex flex-col items-center justify-center p-6 text-center space-y-4">
-              <div className="space-y-1">
-                <p className="text-2xl font-semibold">Conversation not found</p>
-                <p className="text-base text-muted-foreground max-w-base">
-                  This shared link may have been deleted or is unavailable.
-                </p>
-              </div>
-              <Button
-                onClick={() => {
-                  if (isGuest) {
-                    router.push("/gc");
-                  } else {
-                    router.push("/c");
-                  }
-                }}
-                className="rounded-full cursor-pointer select-none"
-              >
-                New chat
-              </Button>
-            </div>
-          ) : (
-            <>
-              {isLoading ? (
-                <div className="flex-1 w-full h-full flex flex-col items-center justify-center pb-16 text-muted-foreground">
-                  <Loader className="w-6 h-6 animate-spin text-muted-foreground" />
-                </div>
-              ) : (
-                <div className="w-full max-w-4xl flex-1 pb-4 sm:pb-6 mx-auto">
-                  <MessageList
-                    messages={messages}
-                    user={user}
-                    chatId={chatId}
-                    isGuest={isGuest}
-                    isTyping={false}
-                    pendingMessage={null}
-                    isShared={true}
-                  />
-                </div>
-              )}
-
-              {/* Bottom description scrolls with content and settles right above the chat input pill at max scroll */}
-              {!isLoading && (
-                <div className="w-full max-w-3xl mx-auto px-6 pt-1 mt-auto text-center select-none shrink-0">
-                  <p className="text-sm text-muted-foreground font-normal tracking-tight leading-tight">
-                    CloseAI can make mistakes. Please double-check responses.
+          {/* Message Stream & Content */}
+          <div
+            ref={scrollContentRef}
+            className="flex shrink-0 flex-col min-h-full pt-14"
+          >
+            {isError ? (
+              <div className="flex-1 w-full flex flex-col items-center justify-center p-6 text-center space-y-4">
+                <div className="space-y-1">
+                  <p className="text-2xl font-semibold">Conversation not found</p>
+                  <p className="text-base text-muted-foreground max-w-base">
+                    This shared link may have been deleted or is unavailable.
                   </p>
                 </div>
-              )}
-
-              {/* Reserve dock height inside the full-height scroll stream */}
-              <div
-                aria-hidden="true"
-                className="shrink-0 mt-auto pointer-events-none"
-                style={{ height: dockHeight > 0 ? `${dockHeight}px` : undefined }}
-              />
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Floating Input Dock overlaid outside the scroll mask while preserving symmetrical top/bottom scrollbar masks */}
-      {!isError && (
-        <div
-          ref={dockRef}
-          className={cn(
-            "pointer-events-none absolute bottom-0 left-0 z-20 pt-2.5 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)]",
-            canScrollDown &&
-              "bg-gradient-to-t from-background via-background/80 to-transparent"
-          )}
-          style={{ right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0 }}
-        >
-          <div className="pointer-events-auto">
-            <ChatInput
-              message={inputValue}
-              onMessageChange={setInputValue}
-              onSend={handleSend}
-              uploadedFiles={uploadedFiles}
-              onFilesChange={setUploadedFiles}
-              isTyping={false}
-              isUploading={isUploading}
-              showDisclaimer={false}
-              {...composerProps}
-              isGuest={isGuest}
-              onOpenLoginModal={handleOpenLogin}
-              onOpenWebSearchModal={() => handleOpenLogin({ description: "To continue with Web search" })}
-              onOpenAdvancedFeaturesModal={handleOpenLogin}
-            >
-              {/* Dynamic Floating Scroll-to-Bottom Button — stays right above input pill */}
-              <AnimatePresence>
-                {showScrollBottom && (
-                  <div className="absolute bottom-full mb-3 inset-x-0 flex justify-center pointer-events-none z-30">
-                    <div className="pointer-events-auto">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              scrollToBottom();
-                            }}
-                            className={cn(
-                              "group w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center justify-center transition-all cursor-pointer",
-                              isGuest
-                                ? "bg-white dark:bg-[#303030] dark:hover:bg-[#404040] border border-border/80 dark:border-white/10"
-                                : "bg-white dark:bg-[#101010] dark:hover:bg-[#202020] border border-border/80"
-                            )}
-                            aria-label="Scroll to bottom"
-                          >
-                            <ArrowDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
-                          </button>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          side="top"
-                          sideOffset={5}
-                          className="text-base"
-                        >
-                          Scroll to bottom
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
+                <Button
+                  onClick={() => {
+                    if (isGuest) {
+                      router.push("/gc");
+                    } else {
+                      router.push("/c");
+                    }
+                  }}
+                  className="rounded-full cursor-pointer select-none"
+                >
+                  New chat
+                </Button>
+              </div>
+            ) : (
+              <>
+                {isLoading ? (
+                  <div className="flex-1 w-full h-full flex flex-col items-center justify-center pb-16 text-muted-foreground">
+                    <Loader className="w-6 h-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : (
+                  <div className="flex-1 pb-4 sm:pb-6">
+                    <MessageList
+                      messages={messages}
+                      user={user}
+                      chatId={chatId}
+                      isGuest={isGuest}
+                      isTyping={false}
+                      pendingMessage={null}
+                      isShared={true}
+                    />
                   </div>
                 )}
-              </AnimatePresence>
-            </ChatInput>
+
+                {/* Bottom description scrolls with content and settles right above the chat input pill at max scroll */}
+                {!isLoading && (
+                  <div className="w-full max-w-3xl mx-auto px-6 pt-1 mt-auto text-center select-none shrink-0">
+                    <p className="text-sm text-muted-foreground font-normal tracking-tight leading-tight">
+                      CloseAI can make mistakes. Please double-check responses.
+                    </p>
+                  </div>
+                )}
+
+                {/* Reserve dock height inside the full-height scroll stream */}
+                <div
+                  aria-hidden="true"
+                  className="shrink-0 mt-auto pointer-events-none"
+                  style={{ height: dockHeight > 0 ? `${dockHeight}px` : undefined }}
+                />
+              </>
+            )}
           </div>
         </div>
-      )}
+
+        {/* Floating Input Dock overlaid outside the scroll mask while preserving symmetrical top/bottom scrollbar masks */}
+        {!isError && (
+          <div
+            ref={dockRef}
+            className={cn(
+              "pointer-events-none absolute bottom-0 left-0 z-20 pt-2.5 pb-[max(env(safe-area-inset-bottom,0px),0.75rem)]",
+              canScrollDown &&
+                "bg-gradient-to-t from-background via-background/80 to-transparent"
+            )}
+            style={{ right: scrollbarWidth > 0 ? `${scrollbarWidth}px` : 0 }}
+          >
+            <div className="pointer-events-auto">
+              <ChatInput
+                message={inputValue}
+                onMessageChange={setInputValue}
+                onSend={handleSend}
+                uploadedFiles={uploadedFiles}
+                onFilesChange={setUploadedFiles}
+                isTyping={false}
+                isUploading={isUploading}
+                showDisclaimer={false}
+                {...composerProps}
+                isGuest={isGuest}
+                onOpenLoginModal={handleOpenLogin}
+                onOpenWebSearchModal={() => handleOpenLogin({ description: "To continue with Web search" })}
+                onOpenAdvancedFeaturesModal={handleOpenLogin}
+              >
+                {/* Dynamic Floating Scroll-to-Bottom Button — stays right above input pill */}
+                <AnimatePresence>
+                  {showScrollBottom && (
+                    <div className="absolute bottom-full mb-3 inset-x-0 flex justify-center pointer-events-none z-30">
+                      <div className="pointer-events-auto">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                scrollToBottom();
+                              }}
+                              className={cn(
+                                "group w-10 h-10 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center justify-center transition-all cursor-pointer",
+                                isGuest
+                                  ? "bg-white dark:bg-[#303030] dark:hover:bg-[#404040] border border-border/80 dark:border-white/10"
+                                  : "bg-white dark:bg-[#101010] dark:hover:bg-[#202020] border border-border/80"
+                              )}
+                              aria-label="Scroll to bottom"
+                            >
+                              <ArrowDown className="w-5 h-5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent
+                            side="top"
+                            sideOffset={5}
+                            className="text-base"
+                          >
+                            Scroll to bottom
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </div>
+                  )}
+                </AnimatePresence>
+              </ChatInput>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Login Modal */}
       <LoginModal

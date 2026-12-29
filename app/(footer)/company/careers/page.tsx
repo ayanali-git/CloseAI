@@ -416,7 +416,7 @@ export default function CareersPage() {
               )}
             >
               {/* Visual Thumbnail: DiceBear glass avatar identical to main page */}
-              <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted/20">
+              <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted">
                 <img
                   src={glassAvatar(story.seed)}
                   alt={story.title}

@@ -33,7 +33,7 @@ export default function StatusPage() {
           { name: "Model Inference", status: "Operational" },
           { name: "Billing & Accounts", status: "Operational" }
         ].map((service, i) => (
-          <div key={i} className="flex items-center justify-between py-3.5 sm:py-4 border-b border-border/60 text-base sm:text-base">
+          <div key={i} className="flex items-center justify-between py-3.5 sm:py-4 border-b border-border/80 text-base sm:text-base">
             <span className="font-medium text-foreground">{service.name}</span>
             <span className="text-base sm:text-base text-muted-foreground flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500 block"></span>

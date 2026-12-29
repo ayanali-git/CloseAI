@@ -348,7 +348,7 @@ export function ShareResponseModal({
       }
       await navigator.clipboard.writeText(shareUrl);
       setLinkCopied(true);
-      toast.success("Link copied to clipboard");
+      toast.success("Link copied!");
       setTimeout(() => setLinkCopied(false), 2000);
     } finally {
       setIsCopyingLink(false);
@@ -626,7 +626,12 @@ export function ShareResponseModal({
           </div>
         </div>
 
-        <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
+        <div
+          className={cn(
+            "w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground",
+            isGuest ? "dark:bg-[#404040]" : "dark:bg-[#202020]"
+          )}
+        >
           <Globe className="w-5 h-5 shrink-0" />
           <span className="leading-normal">Anyone with this link can access this response.</span>
         </div>

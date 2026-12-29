@@ -71,7 +71,7 @@ export function ShareProfileModal({
     try {
       await navigator.clipboard.writeText(profileUrl);
       setCopied(true);
-      toast.success("Profile link copied to clipboard");
+      toast.success("Profile link copied!");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Failed to copy profile link");
@@ -161,7 +161,7 @@ export function ShareProfileModal({
                 {displayName}
               </h3>
               <p className="mt-0.5 text-sm text-muted-foreground select-none">
-                @{cleanUsername} {derivedPlanLabel ? `· ${derivedPlanLabel}` : ""}
+                @{cleanUsername}
               </p>
             </div>
 

@@ -20,10 +20,10 @@ function chatUrl(chatId: string) {
   return `${window.location.origin}/sc/${chatId}`;
 }
 
-export async function copyChatLink(chatId: string) {
+export async function copyChatLink(chatId: string, successMessage = "Public link copied!") {
   try {
     await navigator.clipboard.writeText(chatUrl(chatId));
-    toast.success("Public link copied");
+    toast.success(successMessage);
     return true;
   } catch {
     toast.error("Failed to copy public link");
@@ -65,13 +65,13 @@ export function ShareChatModal({ chat, onOpenChange }: ShareChatModalProps) {
             <X className="w-5 h-5" />
           </button>
         </div>
-        {chat && <ShareChatContent key={chat.id} chat={chat} />}
+        {chat && <ShareChatContent key={chat.id} chat={chat} isGuest={isGuest} />}
       </div>
     </BottomSheet>
   );
 }
 
-function ShareChatContent({ chat }: { chat: Chat }) {
+function ShareChatContent({ chat, isGuest }: { chat: Chat; isGuest: boolean }) {
   const [copied, setCopied] = useState(false);
   const [copying, setCopying] = useState(false);
 
@@ -84,7 +84,7 @@ function ShareChatContent({ chat }: { chat: Chat }) {
   const handleCopy = async () => {
     if (copying || copied) return;
     setCopying(true);
-    setCopied(await copyChatLink(chat.id));
+    setCopied(await copyChatLink(chat.id, "Link copied!"));
     setCopying(false);
   };
 
@@ -133,7 +133,12 @@ function ShareChatContent({ chat }: { chat: Chat }) {
     <>
       <ChatPreview text={title} />
 
-      <div className="w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground">
+      <div
+        className={cn(
+          "w-full flex items-start gap-2.5 p-3 rounded-2xl bg-secondary text-left text-xs text-muted-foreground",
+          isGuest ? "dark:bg-[#404040]" : "dark:bg-[#202020]"
+        )}
+      >
         <Globe className="w-5 h-5 shrink-0" />
         <span className="leading-normal">Anyone with this link can view this chat.</span>
       </div>

@@ -1278,7 +1278,7 @@ export function ChatInput({
                 onPaste={handlePaste}
                 onScroll={updateScrollMask}
                 placeholder={placeholder}
-                rows={2}
+                rows={1}
                 disabled={isTyping || isUploading}
                 className={cn(
                   "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text [overflow-wrap:anywhere] sm:text-[16.5px]",

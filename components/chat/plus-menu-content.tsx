@@ -3,7 +3,6 @@
 import React, { useRef } from "react";
 import {
   Brain,
-  Check,
   Paperclip,
   Globe,
   Image as ImageIcon,
@@ -191,8 +190,7 @@ export function PlusMenuContent({
       >
         <Brain className="w-5 h-5 text-muted-foreground group-data-[highlighted]:text-foreground shrink-0" />
         <span>Think mode</span>
-        <MenuDescription text="Get efficient responses" />
-        {thinkMode && <Check aria-hidden="true" className="ml-auto h-5 w-5 shrink-0" />}
+        <MenuDescription text={thinkMode ? "Selected" : "Get efficient responses"} />
       </PlusMenuItem>
     </div>
   );

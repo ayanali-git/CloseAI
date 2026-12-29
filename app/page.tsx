@@ -489,7 +489,7 @@ export default function LandingPage() {
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
-                <div className="relative w-[30%] md:w-[36%] lg:w-[38%] xl:w-[40%] aspect-square rounded-sm overflow-hidden bg-muted/20 shrink-0">
+                <div className="relative w-[30%] md:w-[36%] lg:w-[38%] xl:w-[40%] aspect-square rounded-sm overflow-hidden bg-muted shrink-0">
                   <img
                     src={glassAvatar(news.seed)}
                     alt={news.title}
@@ -574,7 +574,7 @@ export default function LandingPage() {
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
-                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted/20">
+                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted">
                   <img
                     src={glassAvatar(paper.seed)}
                     alt={paper.title}
@@ -659,7 +659,7 @@ export default function LandingPage() {
                 )}
               >
                 {/* Visual Thumbnail: DiceBear glass avatar */}
-                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted/20">
+                <div className="relative w-full aspect-square rounded-sm overflow-hidden bg-muted">
                   <img
                     src={glassAvatar(study.seed)}
                     alt={study.title}

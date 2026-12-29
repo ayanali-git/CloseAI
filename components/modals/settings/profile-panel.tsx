@@ -2,8 +2,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Loader, Pencil } from "lucide-react";
+import { Globe, Loader, Pencil } from "lucide-react";
 import { ProfileImageModal } from "@/components/modals/profile-image-modal";
+import { AnimatedComingSoonText } from "@/components/ui/animated";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
 import { formatPlanLabel } from "@/lib/plans";
@@ -217,7 +218,7 @@ function ActivityTooltip({
     <div
       role="tooltip"
       className={cn(
-        "pointer-events-none fixed z-[10000] -translate-x-1/2 rounded-full bg-secondary px-2.5 py-1 text-sm text-foreground border border-border/80 dark:border-none whitespace-nowrap",
+        "pointer-events-none fixed z-[10000] -translate-x-1/2 rounded-full bg-secondary px-2.5 py-1 text-sm text-foreground border border-border/80 dark:border-white/10 whitespace-nowrap",
         showBelow ? "translate-y-0" : "-translate-y-full"
       )}
       style={{ left: clampedX, top }}
@@ -339,7 +340,7 @@ export function ChatActivityHeatmap({ dates }: { dates: string[] }) {
                 "text-xs capitalize transition-colors cursor-pointer",
                 granularity === g
                   ? "text-foreground font-normal"
-                  : "text-muted-foreground font-normal hover:text-foreground/80"
+                  : "text-muted-foreground font-normal"
               )}
             >
               {g}
@@ -418,11 +419,11 @@ export function ChatActivityHeatmap({ dates }: { dates: string[] }) {
                           : cn(
                               "cursor-pointer",
                               [
-                                "bg-secondary dark:bg-neutral-800",
-                                "bg-foreground/25",
-                                "bg-foreground/40",
-                                "bg-foreground/60",
-                                "bg-foreground/85",
+                                "bg-send-btn/10",
+                                "bg-send-btn/20",
+                                "bg-send-btn/40",
+                                "bg-send-btn/60",
+                                "bg-send-btn/80",
                               ][toneIndexForCount(cell.count, granularity)]
                             )
                       )}
@@ -499,6 +500,59 @@ function streakFrom(dates: Set<string>) {
   return { current, longest };
 }
 
+type ProfileInsights = {
+  thinkPct: number;
+  topModel: string | null;
+  topModelPct: number;
+  modelsExplored: number;
+  totalResponses: number;
+};
+
+function computeInsights(
+  rows: Array<{ metadata?: Record<string, any> | null }>
+): ProfileInsights {
+  const totalResponses = rows.length;
+  if (totalResponses === 0) {
+    return {
+      thinkPct: 0,
+      topModel: null,
+      topModelPct: 0,
+      modelsExplored: 0,
+      totalResponses: 0,
+    };
+  }
+
+  let thinkCount = 0;
+  const modelCounts = new Map<string, number>();
+
+  for (const row of rows) {
+    const meta = row.metadata;
+    if (meta?.think) thinkCount += 1;
+    const model =
+      typeof meta?.model === "string" ? meta.model.trim() : "";
+    if (model) {
+      modelCounts.set(model, (modelCounts.get(model) || 0) + 1);
+    }
+  }
+
+  let topModel: string | null = null;
+  let topCount = 0;
+  modelCounts.forEach((count, model) => {
+    if (count > topCount) {
+      topCount = count;
+      topModel = model;
+    }
+  });
+
+  return {
+    thinkPct: Math.round((thinkCount / totalResponses) * 100),
+    topModel,
+    topModelPct: topModel ? Math.round((topCount / totalResponses) * 100) : 0,
+    modelsExplored: modelCounts.size,
+    totalResponses,
+  };
+}
+
 export function ProfilePanel({
   onUsernameUpdated,
   onOpenEdit,
@@ -528,6 +582,7 @@ export function ProfilePanel({
   const [imageError, setImageError] = useState(false);
   const [activityDates, setActivityDates] = useState<string[] | null>(null);
   const [chatCount, setChatCount] = useState<number | null>(null);
+  const [insights, setInsights] = useState<ProfileInsights | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -550,15 +605,31 @@ export function ProfilePanel({
     if (!user?.id) return;
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
-        .from("chats")
-        .select("created_at")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+      const [chatsRes, msgsRes] = await Promise.all([
+        supabase
+          .from("chats")
+          .select("created_at")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("messages")
+          .select("metadata, chats!inner(user_id)")
+          .eq("role", "assistant")
+          .eq("chats.user_id", user.id),
+      ]);
       if (cancelled) return;
-      const rows = data || [];
+      const rows = chatsRes.data || [];
       setChatCount(rows.length);
       setActivityDates(rows.map((row) => toLocalDateKey(row.created_at as string)));
+      if (msgsRes.error) {
+        setInsights(computeInsights([]));
+      } else {
+        setInsights(
+          computeInsights(
+            (msgsRes.data || []) as Array<{ metadata?: Record<string, any> | null }>
+          )
+        );
+      }
     })();
     return () => {
       cancelled = true;
@@ -649,7 +720,7 @@ export function ProfilePanel({
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-border/80 dark:border-none overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-border/80 overflow-hidden">
         {[
           {
             label: "Total messages",
@@ -680,13 +751,89 @@ export function ProfilePanel({
             )}
           >
             {stat.value === null ? (
-              <div className="h-5 w-16 mx-auto rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+              <div className="h-6 w-16 mx-auto rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
             ) : (
               <p className="text-base font-medium text-foreground">{stat.value}</p>
             )}
             <p className="text-[11px] text-muted-foreground mt-0.5">{stat.label}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-2xl border border-border/80 overflow-hidden text-sm divide-y divide-border/80">
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <span className="text-muted-foreground">Email</span>
+          {isProfileLoading && !user?.email ? (
+            <div className="h-4 w-30 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+          ) : (
+            <span className="text-foreground truncate ml-4">{user?.email}</span>
+          )}
+        </div>
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <span className="text-muted-foreground">Username</span>
+          {isProfileLoading && !activeSavedUsername ? (
+            <div className="h-4 w-20 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+          ) : (
+            <span className="text-foreground">@{activeSavedUsername}</span>
+          )}
+        </div>
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <span className="text-muted-foreground">Plan</span>
+          {isProfileLoading && subLoading ? (
+            <div className="h-4 w-10 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+          ) : (
+            <span className="text-foreground">{planLabel}</span>
+          )}
+        </div>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-medium text-foreground mb-2">Insights</h4>
+        <div className="space-y-1 text-sm">
+          {[
+            {
+              label: "Think responses",
+              value: insights ? `${insights.thinkPct}% of responses` : null,
+              skeletonClass: "w-28",
+            },
+            {
+              label: "Model usage",
+              value: insights
+                ? insights.topModel
+                  ? `${insights.topModelPct}% of usage`
+                  : "—"
+                : null,
+              skeletonClass: "w-24",
+            },
+            {
+              label: "Models explored",
+              value: insights ? String(insights.modelsExplored) : null,
+              skeletonClass: "w-2",
+            },
+            {
+              label: "Total responses",
+              value: insights ? formatCompact(insights.totalResponses) : null,
+              skeletonClass: "w-4",
+            },
+          ].map((row) => (
+            <div
+              key={row.label}
+              className="flex items-center justify-between py-1.5"
+            >
+              <span className="text-muted-foreground">{row.label}</span>
+              {isProfileLoading || row.value === null ? (
+                <div
+                  className={cn(
+                    "h-4 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse",
+                    row.skeletonClass
+                  )}
+                />
+              ) : (
+                <span className="text-foreground truncate ml-4">{row.value}</span>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       {isProfileLoading || activityDates === null ? (
@@ -709,37 +856,62 @@ export function ProfilePanel({
               ))}
             </div>
           </div>
-          <div className="h-[120px] xl:h-[130px] w-full rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+          <div className="h-[114px] w-full rounded-xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
         </div>
       ) : (
         <ChatActivityHeatmap dates={activityDates} />
       )}
 
-      <div className="space-y-2 text-sm">
-        <div className="flex items-center justify-between py-2 border-b border-border/80">
-          <span className="text-muted-foreground">Email</span>
-          {isProfileLoading && !user?.email ? (
-            <div className="h-4 w-40 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-          ) : (
-            <span className="text-foreground truncate ml-4">{user?.email}</span>
-          )}
-        </div>
-        <div className="flex items-center justify-between py-2 border-b border-border/80">
-          <span className="text-muted-foreground">Username</span>
-          {isProfileLoading && !activeSavedUsername ? (
-            <div className="h-4 w-24 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-          ) : (
-            <span className="text-foreground">@{activeSavedUsername}</span>
-          )}
-        </div>
-        <div className="flex items-center justify-between py-2 border-b border-border/80">
-          <span className="text-muted-foreground">Plan</span>
-          {isProfileLoading && subLoading ? (
-            <div className="h-4 w-10 rounded bg-secondary dark:bg-neutral-800/80 animate-pulse" />
-          ) : (
-            <span className="text-foreground">{planLabel}</span>
-          )}
-        </div>
+      <div>
+        <h4 className="text-sm font-medium text-foreground mb-2">Showcase</h4>
+        {isProfileLoading ? (
+          <div className="h-[234px] w-full rounded-2xl bg-secondary dark:bg-neutral-800/80 animate-pulse" />
+        ) : (
+          <div className="w-full rounded-2xl border border-border dark:border-none bg-muted dark:bg-[#101010] px-4 py-10 flex flex-col items-center justify-center text-center">
+            <div
+              className="relative flex items-center justify-center w-36 h-16 mb-3 select-none"
+              aria-hidden="true"
+            >
+              <div className="w-16 h-12 rounded-xl bg-secondary dark:bg-[#101010] border border-border/80 dark:border-white/10 -rotate-6 -mr-7 translate-y-0.5 flex flex-col items-center justify-center gap-0.5">
+                <div className="w-5 h-0.5 rounded-full bg-muted-foreground mb-0.5" />
+                <Globe className="w-5 h-5 text-sky-500 fill-muted-foreground" />
+                <span className="text-[9px] font-medium leading-none tracking-wide text-muted-foreground">
+                  www
+                </span>
+              </div>
+              <div className="relative z-10 w-[86px] h-[54px] rounded-xl bg-background dark:bg-[#101010] border border-border/80 dark:border-white/10 flex flex-col items-center justify-center gap-0.5">
+                <div className="w-5 h-0.5 rounded-full bg-muted-foreground mb-0.5" />
+                <Globe className="w-5 h-5 text-sky-500 fill-muted-foreground" />
+                <span className="text-[9px] font-medium leading-none tracking-wide text-muted-foreground">
+                  www
+                </span>
+              </div>
+              <div className="w-16 h-12 rounded-xl bg-secondary/80 dark:bg-[#101010] border border-border/80 dark:border-white/10 rotate-6 -ml-7 translate-y-0.5 flex flex-col items-center justify-center gap-0.5">
+                <div className="w-5 h-0.5 rounded-full bg-muted-foreground mb-0.5" />
+                <Globe className="w-5 h-5 text-sky-500 fill-muted-foreground" />
+                <span className="text-[9px] font-medium leading-none tracking-wide text-muted-foreground">
+                  www
+                </span>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground mb-4">
+              Feature sites on your profile
+            </p>
+            <button
+              type="button"
+              aria-disabled="true"
+              onClick={(e) => e.preventDefault()}
+              className="h-10 px-4 rounded-full border border-border/80 dark:border-white/10 bg-background dark:bg-[#101010] hover:bg-secondary dark:hover:bg-[#202020] text-sm font-medium text-foreground inline-flex items-center justify-center transition-colors !cursor-not-allowed [&_*]:!cursor-not-allowed opacity-60 select-none outline-none focus:outline-none"
+            >
+              <AnimatedComingSoonText
+                label="Edit showcase"
+                comingSoonText="Coming soon"
+                align="center"
+                className="!cursor-not-allowed py-0"
+              />
+            </button>
+          </div>
+        )}
       </div>
 
       <ProfileImageModal

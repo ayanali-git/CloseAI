@@ -2,7 +2,9 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { User } from "@supabase/supabase-js";
-import { Chat } from "@/lib/chat-service";
+import { Chat, chatService } from "@/lib/chat-service";
+import { supabase } from "@/lib/supabase";
+import { SHARED_TITLE_WIDTH_CONFIG, updateStoredChatTitle } from "@/lib/chat-title-width";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
 import { formatPlanLabel } from "@/lib/plans";
@@ -15,6 +17,8 @@ import {
   MoreHorizontal,
   Pin,
   PinOff,
+  Copy,
+  Pencil,
   Settings,
   LogOut,
   PanelLeft,
@@ -93,7 +97,7 @@ import {
 } from "@/components/ui/animated";
 import { LogoutModal } from "@/components/modals/log-out-modal";
 import { DeleteModal } from "@/components/modals/delete-chat-modal";
-import { ShareChatModal } from "@/components/modals/share-chat-modal";
+import { ShareChatModal, copyChatLink } from "@/components/modals/share-chat-modal";
 import { ReportBugModal } from "@/components/modals/report-bug-modal";
 import { SearchModal } from "@/components/modals/search-modal";
 import toast from "@/lib/toast";
@@ -103,7 +107,7 @@ import { SWIPE_SETTLE, useSwipeDismiss } from "@/lib/touch";
 import { motion, useReducedMotion } from "framer-motion";
 
 // Radix measures from the trigger, while the visible gap starts at the panel edge.
-const ACCOUNT_SUBMENU_OFFSET = DESKTOP_MENU_GAP + 1 + 8 + 2; // border, p-2 and inner p-0.5
+const ACCOUNT_SUBMENU_OFFSET = DESKTOP_MENU_GAP + 1 + 8; // border and p-2
 const railMenuOffset = (buttonWidth: number) => (60 - buttonWidth) / 2 + DESKTOP_MENU_GAP;
 
 const SUPPORT_LINKS = [
@@ -174,6 +178,7 @@ interface SidebarProps {
   onDeleteChat: (chatId: string) => void;
   onToggleStar: (chatId: string, starred: boolean) => void;
   onToggleArchive?: (chatId: string, archived: boolean) => void;
+  onRenameChat?: (chat: Chat, title: string) => void | Promise<void>;
   searchQuery: string;
   onSearchChange: (query: string) => void;
   isOpen: boolean;
@@ -221,6 +226,7 @@ interface SidebarChatItemProps {
   onToggleArchive?: (id: string, archived: boolean) => void;
   setChatToDelete: (chat: Chat) => void;
   onShareChat: (chat: Chat) => void;
+  onRenameChat?: (chat: Chat, title: string) => void | Promise<void>;
 }
 
 /**
@@ -239,8 +245,13 @@ const SidebarChatItem = React.memo(
     onToggleArchive,
     setChatToDelete,
     onShareChat,
+    onRenameChat,
   }: SidebarChatItemProps) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [editing, setEditing] = useState(false);
+    const [draftTitle, setDraftTitle] = useState(chat.title || "Chat");
+    const renameInputRef = useRef<HTMLInputElement>(null);
+    const cancelRenameRef = useRef(false);
 
     const onChatSelectRef = useRef(onChatSelect);
     onChatSelectRef.current = onChatSelect;
@@ -257,6 +268,32 @@ const SidebarChatItem = React.memo(
       if (!isOpen) setMenuOpen(false);
     }, [isOpen]);
 
+    useEffect(() => {
+      if (!editing) return;
+      renameInputRef.current?.focus();
+      renameInputRef.current?.select();
+    }, [editing]);
+
+    useEffect(() => {
+      const beginRename = (event: Event) => {
+        if ((event as CustomEvent<string>).detail !== chat.id) return;
+        setDraftTitle(chat.title || "Chat");
+        setEditing(true);
+      };
+      window.addEventListener("closeai:rename-chat", beginRename);
+      return () => window.removeEventListener("closeai:rename-chat", beginRename);
+    }, [chat.id, chat.title]);
+
+    const saveRename = () => {
+      if (cancelRenameRef.current) {
+        cancelRenameRef.current = false;
+        return;
+      }
+      const title = draftTitle.trim();
+      setEditing(false);
+      if (title && title !== chat.title) void onRenameChat?.(chat, title);
+    };
+
     const handleShare = () => onShareChat(chat);
     const PinIcon = chat.starred ? PinOff : Pin;
     const ArchiveIcon = chat.archived ? ArchiveX : Archive;
@@ -264,27 +301,54 @@ const SidebarChatItem = React.memo(
     return (
       <div
         className={cn(
-          "group relative flex items-center rounded-xl pl-3 pr-1 transition-colors duration-150 hover:bg-secondary active:bg-secondary",
-          isSelected ? "bg-secondary text-foreground" : "text-muted-foreground",
-          menuOpen && "bg-secondary"
+          "group relative flex items-center rounded-xl pl-3 pr-1 transition-colors duration-150",
+          "hover:bg-secondary active:bg-secondary",
+          editing
+            ? "bg-secondary text-foreground"
+            : isSelected ? "bg-secondary text-foreground" : "text-muted-foreground",
+          menuOpen && !editing && "bg-secondary"
         )}
       >
-        <button
+        {editing ? (
+          <input
+            ref={renameInputRef}
+            aria-label="Rename chat"
+            value={draftTitle}
+            onChange={(event) => setDraftTitle(event.target.value)}
+            onBlur={saveRename}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === "Enter") {
+                event.preventDefault();
+                renameInputRef.current?.blur();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                cancelRenameRef.current = true;
+                setEditing(false);
+                setDraftTitle(chat.title || "Chat");
+                window.setTimeout(() => { cancelRenameRef.current = false; }, 0);
+              }
+            }}
+          className="chat-title-rename relative z-10 h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base leading-snug text-foreground outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:ring-0"
+          />
+        ) : <button
           type="button"
           aria-current={isSelected ? "page" : undefined}
           onClick={() => {
             onChatSelectRef.current(chat.id);
             if (isOpen && window.innerWidth < 1280) onToggleRef.current();
           }}
-          className="group min-w-0 flex-1 cursor-pointer rounded-xl py-2.5 text-left after:absolute after:inset-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2"
+          className="group flex h-10 min-w-0 flex-1 cursor-pointer items-center rounded-xl py-0 text-left after:absolute after:inset-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2"
         >
           <OverflowMarquee text={chat.title || "Chat"} className="pr-1 text-base leading-snug" />
-        </button>
+        </button>}
 
         <div
           className={cn(
             "relative flex shrink-0 items-center",
-            !menuOpen && "xl:hidden xl:group-hover:flex xl:group-[:has(:focus-visible)]:flex"
+            editing
+              ? "hidden"
+              : !menuOpen && "xl:hidden xl:group-hover:flex xl:group-[:has(:focus-visible)]:flex"
           )}
         >
           <Tooltip>
@@ -321,7 +385,7 @@ const SidebarChatItem = React.memo(
                 className="gap-2 text-base"
               >
                 <PinIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
-                {chat.starred ? "Unpin" : "Pin"}
+                {chat.starred ? "Unpin chat" : "Pin chat"}
               </DropdownMenuItem>
               {onToggleArchive && (
                 <DropdownMenuItem
@@ -329,12 +393,21 @@ const SidebarChatItem = React.memo(
                   className="gap-2 text-base"
                 >
                   <ArchiveIcon className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
-                  {chat.archived ? "Unarchive" : "Archive"}
+                  {chat.archived ? "Unarchive chat" : "Archive chat"}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onSelect={handleShare} className="gap-2 text-base">
                 <Upload className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
-                Share
+                Share chat
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => { setDraftTitle(chat.title || "Chat"); setEditing(true); }} className="gap-2 text-base">
+                <Pencil className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                Rename chat
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void copyChatLink(chat.id, "Link copied!")} className="gap-2 text-base">
+                <Copy className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                Copy link
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -342,7 +415,7 @@ const SidebarChatItem = React.memo(
                 className="gap-2 text-base text-red-500 hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10"
               >
                 <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
-                Delete
+                Delete chat
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -357,6 +430,7 @@ const SidebarChatItem = React.memo(
     prev.chat.archived === next.chat.archived &&
     prev.dockWidth === next.dockWidth &&
     prev.onShareChat === next.onShareChat &&
+    prev.onRenameChat === next.onRenameChat &&
     prev.isSelected === next.isSelected &&
     prev.isOpen === next.isOpen
 );
@@ -370,6 +444,7 @@ export function Sidebar({
   onDeleteChat,
   onToggleStar,
   onToggleArchive,
+  onRenameChat,
   searchQuery,
   onSearchChange,
   isOpen,
@@ -399,7 +474,33 @@ export function Sidebar({
   const showProfileSkeleton = isAuthLoading || (!!user && isLoading);
   const { plan: userPlan } = useSubscription();
   const { theme, setTheme } = useTheme();
-  const { setSidebarOpen } = useSidebarContext();
+  const { setSidebarOpen, dockWidth, setDockWidth, loadChats, setChats } = useSidebarContext();
+
+  const handleRenameChat = useCallback(
+    async (chat: Chat, title: string) => {
+      if (onRenameChat) {
+        await onRenameChat(chat, title);
+        return;
+      }
+      const prevTitle = chat.title;
+      setChats((prev) =>
+        prev.map((c) => (c.id === chat.id ? { ...c, title } : c))
+      );
+      try {
+        await chatService.renameChat(supabase, chat.id, title);
+        updateStoredChatTitle(chat.id, title);
+        updateStoredChatTitle(chat.id, title, SHARED_TITLE_WIDTH_CONFIG);
+        await loadChats();
+        toast.success("Chat renamed");
+      } catch {
+        setChats((prev) =>
+          prev.map((c) => (c.id === chat.id ? { ...c, title: prevTitle } : c))
+        );
+        toast.error("Failed to rename chat");
+      }
+    },
+    [onRenameChat, setChats, loadChats]
+  );
   const [collapsedSections, setCollapsedSections] = useState<
     Record<string, boolean>
   >({});
@@ -468,7 +569,6 @@ export function Sidebar({
   };
 
   const dockRef = useRef<HTMLDivElement>(null);
-  const [dockWidth, setDockWidth] = useState<number | null>(null);
 
   useEffect(() => {
     if (!dockRef.current) return;
@@ -478,7 +578,7 @@ export function Sidebar({
     });
     ro.observe(dockRef.current);
     return () => ro.disconnect();
-  }, []);
+  }, [setDockWidth]);
 
   const prevSidebarOpenForModalRef = useRef<boolean | null>(null);
   const prevSidebarOpenForSettingsRef = useRef<boolean | null>(null);
@@ -1091,7 +1191,7 @@ export function Sidebar({
 
     // Default Main View (Desktop uses DropdownMenuSub, Mobile uses Clickable Rows)
     return (
-      <div className="space-y-0.5 p-0.5">
+      <>
         {/* Account Info Button */}
         {isMobileScreen ? (
           <button
@@ -1144,8 +1244,8 @@ export function Sidebar({
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
               sideOffset={ACCOUNT_SUBMENU_OFFSET}
-              alignOffset={-73}
-              className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80"
+              alignOffset={-71}
+              className="w-64 max-w-[calc(100vw-24px)] p-2 bg-white dark:bg-[#101010] border border-border/80"
             >
               <DropdownMenuItem data-account-row className="flex items-center justify-between px-2 py-2 rounded-xl cursor-pointer">
                 <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1181,7 +1281,7 @@ export function Sidebar({
           </DropdownMenuSub>
         )}
 
-        <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-1.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
+        <DropdownMenuSeparator />
 
         {/* Upgrade plan */}
         <DropdownMenuItem
@@ -1232,7 +1332,7 @@ export function Sidebar({
           <span>Settings</span>
         </DropdownMenuItem>
 
-        <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-1.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
+        <DropdownMenuSeparator />
 
         {/* Help Button / Dropdown */}
         {isMobileScreen ? (
@@ -1258,8 +1358,8 @@ export function Sidebar({
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent
               sideOffset={ACCOUNT_SUBMENU_OFFSET}
-              alignOffset={-200}
-              className="w-64 max-w-[calc(100vw-24px)] rounded-xl p-2 bg-white dark:bg-[#101010] border border-border/80"
+              alignOffset={-239}
+              className="w-64 max-w-[calc(100vw-24px)] p-2 bg-white dark:bg-[#101010] border border-border/80"
             >
               <SupportMenuItems
                 className="flex items-center gap-2 px-2 py-2 cursor-pointer rounded-xl text-base"
@@ -1316,7 +1416,7 @@ export function Sidebar({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleOpenReportBug}
-                className="group flex items-center justify-between px-3 py-2 cursor-pointer rounded-xl text-base text-foreground"
+                className="group flex items-center justify-between px-2 py-2 cursor-pointer rounded-xl text-base text-foreground"
               >
                 <div className="flex items-center gap-2">
                   <Bug className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
@@ -1335,7 +1435,7 @@ export function Sidebar({
           <LogOut className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
           <span>Log out</span>
         </DropdownMenuItem>
-      </div>
+      </>
     );
   };
 
@@ -1517,6 +1617,7 @@ export function Sidebar({
       onToggleArchive={onToggleArchive}
       setChatToDelete={handleOpenDeleteModal}
       onShareChat={handleOpenShareModal}
+      onRenameChat={handleRenameChat}
     />
   );
 
@@ -2127,7 +2228,7 @@ export function Sidebar({
                       className="group flex h-10 items-center gap-1 rounded-full px-4 text-xl font-medium tracking-tight text-foreground hover:bg-secondary max-xl:dark:hover:bg-[#404040] data-[state=open]:bg-secondary data-[state=open]:max-xl:dark:bg-[#404040] transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <span className="max-xl:leading-none max-xl:-translate-y-px">CloseAI</span>
-                      <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      <ChevronDown className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent
@@ -2183,7 +2284,7 @@ export function Sidebar({
                       className="group flex h-10 items-center gap-1 rounded-full px-4 text-xl font-medium tracking-tight text-foreground hover:bg-secondary data-[state=open]:bg-secondary transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                     >
                       <span className="max-xl:leading-none max-xl:-translate-y-px">CloseAI</span>
-                      <ChevronDown className="w-3.5 h-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                      <ChevronDown className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
@@ -2507,14 +2608,14 @@ export function Sidebar({
                   </div>
                 ) : (
                   <div className="space-y-4 py-2">
-                    {/* Pinned Section */}
+                    {/* Pin chats Section */}
                     <div className="space-y-0.5">
                       <button
                         type="button"
                         onClick={() => toggleSection("Pinned")}
                         className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
-                        <span>Pinned</span>
+                        <span>Pin chats</span>
                         <AnimatedChevron
                           open={!collapsedSections["Pinned"]}
                           disableHover
@@ -2527,7 +2628,7 @@ export function Sidebar({
                         <>
                           {(groupedChats["Pinned"] || []).length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              No pinned chats found
+                              No pin chats found
                             </div>
                           ) : (
                             groupedChats["Pinned"].map((chat) =>
@@ -2538,14 +2639,14 @@ export function Sidebar({
                       )}
                     </div>
 
-                    {/* Archived Section */}
+                    {/* Archive chats Section */}
                     <div className="space-y-0.5">
                       <button
                         type="button"
                         onClick={() => toggleSection("Archived")}
                         className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
-                        <span>Archived</span>
+                        <span>Archive chats</span>
                         <AnimatedChevron
                           open={!collapsedSections["Archived"]}
                           disableHover
@@ -2558,7 +2659,7 @@ export function Sidebar({
                         <>
                           {(groupedChats["Archived"] || []).length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              No archived chats found
+                              No archive chats found
                             </div>
                           ) : (
                             groupedChats["Archived"].map((chat) =>
@@ -2569,14 +2670,14 @@ export function Sidebar({
                       )}
                     </div>
 
-                    {/* Recents Section */}
+                    {/* Recent chats Section */}
                     <div className="space-y-0.5">
                       <button
                         type="button"
                         onClick={() => toggleSection("Recents")}
                         className="w-full flex items-center justify-between pl-3 pr-2 py-1 rounded-xl text-base font-semibold tracking-wider text-foreground select-none cursor-pointer transition-colors group/section text-left outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 xl:focus-visible:ring-2 xl:focus-visible:ring-foreground xl:focus-visible:ring-offset-2 xl:ring-offset-background"
                       >
-                        <span>Recents</span>
+                        <span>Recent chats</span>
                         <AnimatedChevron
                           open={!collapsedSections["Recents"]}
                           disableHover
@@ -2590,7 +2691,7 @@ export function Sidebar({
                         <>
                           {groupedChats["Recents"].length === 0 ? (
                             <div className="pl-3 pr-2 py-1 text-[13.5px] text-muted-foreground/60 select-none font-normal">
-                              No recents chats found
+                              No recent chats found
                             </div>
                           ) : (
                             groupedChats["Recents"].map((chat) =>

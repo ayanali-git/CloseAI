@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { getTemporaryChatIds } from '@/lib/temporary-chat';
 import { getCookiePreference } from '@/lib/user-preferences';
+import { clearStoredChatTitleWidth } from '@/lib/chat-title-width';
 
 const DESKTOP_BREAKPOINT = 1280;
 
@@ -38,6 +39,8 @@ interface SidebarContextType {
   deleteChat: (chatId: string) => Promise<void>;
   pendingPreviewFile: any | null;
   setPendingPreviewFile: (file: any | null) => void;
+  dockWidth: number | null;
+  setDockWidth: (width: number | null) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType>({
@@ -51,6 +54,8 @@ const SidebarContext = createContext<SidebarContextType>({
   deleteChat: async () => {},
   pendingPreviewFile: null,
   setPendingPreviewFile: () => {},
+  dockWidth: null,
+  setDockWidth: () => {},
 });
 
 export function SidebarProvider({
@@ -79,6 +84,7 @@ export function SidebarProvider({
   const [chats, setChats] = useState<Chat[]>([]);
   const [isChatsLoading, setIsChatsLoading] = useState<boolean>(true);
   const [pendingPreviewFile, setPendingPreviewFileRaw] = useState<any | null>(null);
+  const [dockWidth, setDockWidth] = useState<number | null>(null);
   const deletedChatIdsRef = useRef<Set<string>>(new Set());
 
   const setPendingPreviewFile = useCallback((file: any | null) => {
@@ -108,6 +114,7 @@ export function SidebarProvider({
   const deleteChat = useCallback(
     async (chatIdToDelete: string) => {
       deletedChatIdsRef.current.add(chatIdToDelete);
+      clearStoredChatTitleWidth(chatIdToDelete);
       setChats((prev) => prev.filter((c) => c.id !== chatIdToDelete));
       try {
         await chatService.deleteChat(supabase, chatIdToDelete);
@@ -231,6 +238,8 @@ export function SidebarProvider({
         deleteChat,
         pendingPreviewFile,
         setPendingPreviewFile,
+        dockWidth,
+        setDockWidth,
       }}
     >
       {children}

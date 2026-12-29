@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,6 +34,10 @@ import {
   Download,
   ExternalLink,
   Bookmark,
+  Pencil,
+  Copy,
+  Folders,
+  FolderOpen,
 } from "lucide-react";
 import { getFileUrl } from "@/lib/file-utils";
 import { CloseAIIcon } from "@/components/brand/logo";
@@ -55,6 +59,7 @@ import {
   getGlobalPendingPreview,
 } from "@/components/chat/sidebar-context";
 import { cn } from "@/lib/utils";
+import { OverflowMarquee } from "@/components/ui/animated";
 import { withChatPreferences } from "@/lib/user-preferences";
 import { isSettingsHash, withCurrentHash } from "@/lib/settings-hash";
 import toast from "@/lib/toast";
@@ -67,6 +72,16 @@ import {
   addTemporaryChat,
   removeTemporaryChat,
 } from "@/lib/temporary-chat";
+import {
+  CHAT_TITLE_WIDTH_CSS_VAR,
+  DEFAULT_CHAT_TITLE_WIDTH,
+  MAX_CHAT_TITLE_WIDTH,
+  SHARED_TITLE_WIDTH_CONFIG,
+  normalizeChatTitle,
+  readStoredChatTitleWidth,
+  saveChatTitleWidth,
+  updateStoredChatTitle,
+} from "@/lib/chat-title-width";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -119,6 +134,7 @@ export default function ActiveChatPage() {
     deleteChat,
     pendingPreviewFile,
     setPendingPreviewFile,
+    dockWidth,
   } = useSidebarContext();
 
   useEffect(() => {
@@ -151,6 +167,36 @@ export default function ActiveChatPage() {
     isThinkMode?: boolean;
   } | null>(null);
   const [currentChatTitle, setCurrentChatTitle] = useState("");
+  const initialChatIdRef = useRef(chatId);
+  const [cachedTitleWidth, setCachedTitleWidth] = useState<{
+    chatId: string;
+    width: number;
+  } | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    const storedWidth = readStoredChatTitleWidth(chatId);
+    setCachedTitleWidth(storedWidth ? { chatId, width: storedWidth } : null);
+  }, [chatId]);
+  const titleSkeletonWidth =
+    cachedTitleWidth?.chatId === chatId
+      ? `${cachedTitleWidth.width}px`
+      : chatId === initialChatIdRef.current
+      ? `var(${CHAT_TITLE_WIDTH_CSS_VAR}, ${DEFAULT_CHAT_TITLE_WIDTH}px)`
+      : `${DEFAULT_CHAT_TITLE_WIDTH}px`;
+  const [headerRenameDraft, setHeaderRenameDraft] = useState("");
+  const [headerRenameWidth, setHeaderRenameWidth] = useState<number | null>(null);
+  const [isHeaderRenaming, setIsHeaderRenaming] = useState(false);
+  const measuredTitleWidthRef = useRef<number>(0);
+  const headerRenameRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    measuredTitleWidthRef.current = 0;
+    setHeaderRenameWidth(null);
+  }, [chatId]);
+  useEffect(() => {
+    if (!isHeaderRenaming) return;
+    const input = headerRenameRef.current;
+    input?.focus();
+    input?.select();
+  }, [isHeaderRenaming]);
   const [searchQuery, setSearchQuery] = useState("");
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
@@ -372,6 +418,11 @@ export default function ActiveChatPage() {
         ? Math.ceil(dockEl.getBoundingClientRect().height)
         : 0;
       setDockHeight((prev) => (prev === nextDockHeight ? prev : nextDockHeight));
+      const contentLeft = Math.max(24, (scrollEl.clientWidth - 720) / 2);
+      scrollEl.parentElement?.style.setProperty(
+        "--header-pill-max-w",
+        `${Math.max(0, Math.floor(contentLeft - 16))}px`
+      );
     };
 
     check();
@@ -654,16 +705,20 @@ export default function ActiveChatPage() {
         return existsInDb ? null : prev;
       });
 
-      // Auto-heal truncated titles for existing chats
+      // Auto-heal legacy truncated titles without overwriting user-renamed shorter titles
       const firstMsg = details.messages
         ?.find((m: any) => m.role === "user")
         ?.content?.trim();
+      const rawDbTitle = details.title?.trim() || "";
+      const truncatedPrefix = rawDbTitle.replace(/(\.\.\.|…)$/, "").trim();
+      const isTruncatedAutoTitle =
+        rawDbTitle.endsWith("...") || rawDbTitle.endsWith("…");
       if (
         firstMsg &&
-        details.title !== firstMsg &&
-        (details.title?.endsWith("...") ||
-          details.title?.endsWith("…") ||
-          details.title?.length < firstMsg.length)
+        (!rawDbTitle ||
+          (isTruncatedAutoTitle &&
+            truncatedPrefix.length > 0 &&
+            firstMsg.startsWith(truncatedPrefix)))
       ) {
         supabase
           .from("chats")
@@ -1245,18 +1300,23 @@ export default function ActiveChatPage() {
     }
   };
 
-  // Dynamic document title: "CloseAI — <chat full message>"
+  // Dynamic document title: "CloseAI | <chat title>"
   const firstUserMsg = messages.find((m) => m.role === "user")?.content?.trim();
   const rawTitle =
-    firstUserMsg ||
-    pendingMessage?.content?.trim() ||
     currentChatTitle ||
     chats.find((c) => c.id === chatId)?.title ||
+    pendingMessage?.content?.trim() ||
+    firstUserMsg ||
     "";
-  const cleanTitle = rawTitle
-    .replace(/(\.\.\.|\u2026)\s*$/, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const cleanTitle = normalizeChatTitle(rawTitle);
+
+  const cacheTitleWidth = useCallback(
+    (width: number) => {
+      measuredTitleWidthRef.current = Math.ceil(width);
+      saveChatTitleWidth(chatId, width, cleanTitle);
+    },
+    [chatId, cleanTitle]
+  );
 
   useEffect(() => {
     if (cleanTitle) {
@@ -1301,6 +1361,26 @@ export default function ActiveChatPage() {
           toast.success(starred ? "Chat pinned" : "Chat unpinned");
         }}
         onToggleArchive={handleToggleArchive}
+        onRenameChat={async (chat, title) => {
+          const prevTitle = chat.title;
+          setChats((prev) =>
+            prev.map((c) => (c.id === chat.id ? { ...c, title } : c))
+          );
+          if (chat.id === chatId) setCurrentChatTitle(title);
+          try {
+            await chatService.renameChat(supabase, chat.id, title);
+            updateStoredChatTitle(chat.id, title);
+            updateStoredChatTitle(chat.id, title, SHARED_TITLE_WIDTH_CONFIG);
+            await loadChats();
+            toast.success("Chat renamed");
+          } catch {
+            setChats((prev) =>
+              prev.map((c) => (c.id === chat.id ? { ...c, title: prevTitle } : c))
+            );
+            if (chat.id === chatId) setCurrentChatTitle(prevTitle);
+            toast.error("Failed to rename chat");
+          }
+        }}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         isOpen={sidebarOpen}
@@ -1311,8 +1391,8 @@ export default function ActiveChatPage() {
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full relative overflow-hidden selection:bg-secondary selection:text-foreground">
         {/* Transparent Floating Header - Buttons float cleanly on top, no background bar/patti */}
-        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between select-none pointer-events-none">
-          {showHeaderButtons && (
+        <header className="absolute top-0 left-0 right-0 z-30 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-between gap-2 select-none pointer-events-none">
+          {(showHeaderButtons || !!chatId) && (
             activePreviewFile ? (
             /* PREVIEW HEADER: Filename on left, Download + Close on right */
             <>
@@ -1375,8 +1455,8 @@ export default function ActiveChatPage() {
           ) : (
             /* NORMAL CHAT HEADER: Sidebar toggle on left, Share & Chat options on right */
             <>
-              <div className="flex items-center pointer-events-auto pl-3 sm:pl-0">
-                <div className="xl:hidden flex items-center gap-2">
+              <div className="xl:hidden flex items-center pointer-events-auto pl-3 sm:pl-0 shrink-0">
+                <div className="flex items-center gap-2">
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
@@ -1406,7 +1486,7 @@ export default function ActiveChatPage() {
                   </Tooltip>
 
                   {/* New chat button for small screen devices */}
-                  <Tooltip>
+                  {/* <Tooltip>
                     <TooltipTrigger asChild>
                       <button
                         type="button"
@@ -1431,12 +1511,221 @@ export default function ActiveChatPage() {
                     >
                       New Chat
                     </TooltipContent>
-                  </Tooltip>
+                  </Tooltip> */}
                 </div>
               </div>
 
-              <div className="flex items-center pointer-events-auto pr-3 sm:pr-1">
-                {isTemporary ? (
+              <div className="flex-1 min-w-0 flex items-center justify-center xl:justify-start pointer-events-none">
+                {!isTemporary && !isFilesDrawerOpen && (
+                  <DropdownMenu modal={false} open={optionsMenuOpen} onOpenChange={setOptionsMenuOpen}>
+                    <Tooltip open={optionsMenuOpen ? false : undefined}>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            className={cn(
+                              "group pointer-events-auto h-10 w-fit max-w-[min(100%,320px)] xl:max-w-[min(100%,var(--header-pill-max-w,calc((100%_-_668px)/2)))] min-w-0 shrink rounded-full px-4 bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none data-[state=open]:bg-secondary text-foreground flex items-center gap-1 transition-colors cursor-pointer outline-none focus:outline-none select-none",
+                              (optionsMenuOpen || isHeaderRenaming) && "bg-secondary text-foreground"
+                            )}
+                            aria-label={cleanTitle ? `Chat options for ${cleanTitle}` : "Loading chat title"}
+                          >
+                            {isHeaderRenaming ? (
+                              <input
+                                ref={headerRenameRef}
+                                autoFocus
+                                size={1}
+                                value={headerRenameDraft}
+                                style={
+                                  headerRenameWidth
+                                    ? { width: `${headerRenameWidth}px` }
+                                    : undefined
+                                }
+                                onChange={(event) => setHeaderRenameDraft(event.target.value)}
+                                onFocus={(event) => event.currentTarget.select()}
+                                onClick={(event) => event.stopPropagation()}
+                                onBlur={async () => {
+                                  const title = headerRenameDraft.trim();
+                                  if (title && title !== cleanTitle) {
+                                    const prevTitle =
+                                      currentChatTitle ||
+                                      chats.find((c) => c.id === chatId)?.title ||
+                                      "";
+                                    setCurrentChatTitle(title);
+                                    setChats((prev) =>
+                                      prev.map((c) =>
+                                        c.id === chatId ? { ...c, title } : c
+                                      )
+                                    );
+                                    try {
+                                      await chatService.renameChat(supabase, chatId, title);
+                                      updateStoredChatTitle(chatId, title);
+                                      updateStoredChatTitle(chatId, title, SHARED_TITLE_WIDTH_CONFIG);
+                                      await loadChats();
+                                      toast.success("Chat renamed");
+                                    } catch {
+                                      setCurrentChatTitle(prevTitle);
+                                      setChats((prev) =>
+                                        prev.map((c) =>
+                                          c.id === chatId ? { ...c, title: prevTitle } : c
+                                        )
+                                      );
+                                      toast.error("Failed to rename chat");
+                                    }
+                                  }
+                                  setIsHeaderRenaming(false);
+                                }}
+                                onKeyDown={(event) => {
+                                  event.stopPropagation();
+                                  if (event.key === "Escape") {
+                                    setHeaderRenameDraft(cleanTitle);
+                                    setIsHeaderRenaming(false);
+                                  }
+                                  if (event.key === "Enter") event.currentTarget.blur();
+                                }}
+                                className="chat-title-rename min-w-0 max-w-full shrink border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none"
+                              />
+                            ) : cleanTitle ? (
+                              <OverflowMarquee
+                                text={cleanTitle}
+                                className="min-w-0 text-base font-medium"
+                                onMeasure={cacheTitleWidth}
+                              />
+                            ) : (
+                              <span
+                                aria-hidden="true"
+                                style={{ width: titleSkeletonWidth }}
+                                className="block h-5 min-w-0 max-w-full shrink animate-pulse rounded-xl bg-secondary dark:bg-neutral-800/60"
+                              />
+                            )}
+                            <ChevronDown className={cn(
+                              "h-5 w-5 shrink-0 text-muted-foreground group-hover:text-foreground",
+                              optionsMenuOpen && "text-foreground"
+                            )} />
+                          </button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                    </Tooltip>
+
+                    <DropdownMenuContent
+                      align={typeof window !== "undefined" && window.innerWidth < 1280 ? "center" : "start"}
+                      sideOffset={5}
+                      style={{ width: dockWidth || 233 }}
+                      className="max-w-[var(--radix-dropdown-menu-content-available-width)] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[25px] sm:rounded-3xl p-2 bg-white dark:bg-[#101010] border border-border/80"
+                    >
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          const currentChat = chats.find((c) => c.id === chatId);
+                          const isStarred = !!currentChat?.starred;
+                          if (!isStarred) {
+                            await chatService.toggleChatArchive(
+                              supabase,
+                              chatId,
+                              false
+                            );
+                          }
+                          await chatService.toggleChatStar(
+                            supabase,
+                            chatId,
+                            !isStarred
+                          );
+                          loadChats();
+                          toast.success(
+                            isStarred ? "Chat unpinned" : "Chat pinned"
+                          );
+                        }}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                      >
+                        {chats.find((c) => c.id === chatId)?.starred ? (
+                          <>
+                            <PinOff className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                            <span>Unpin chat</span>
+                          </>
+                        ) : (
+                          <>
+                            <Pin className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                            <span>Pin chat</span>
+                          </>
+                        )}
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          const currentChat = chats.find((c) => c.id === chatId);
+                          const isArchived = !!currentChat?.archived;
+                          await handleToggleArchive(chatId, !isArchived);
+                        }}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                      >
+                        {chats.find((c) => c.id === chatId)?.archived ? (
+                          <ArchiveX className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        ) : (
+                          <Archive className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        )}
+                        <span>
+                          {chats.find((c) => c.id === chatId)?.archived
+                            ? "Unarchive chat"
+                            : "Archive chat"}
+                        </span>
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        onClick={() => setIsFilesDrawerOpen(true)}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                      >
+                        <Folders className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        <span>View Attachments</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setHeaderRenameDraft(cleanTitle || "");
+                          const lockedWidth =
+                            measuredTitleWidthRef.current > 0
+                              ? Math.min(measuredTitleWidthRef.current, MAX_CHAT_TITLE_WIDTH)
+                              : readStoredChatTitleWidth(chatId);
+                          setHeaderRenameWidth(lockedWidth);
+                          setIsHeaderRenaming(true);
+                          setOptionsMenuOpen(false);
+                        }}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                      >
+                        <Pencil className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        <span>Rename chat</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => void copyChatLink(chatId, "Link copied!")}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
+                      >
+                        <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        <span>Copy link</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => {
+                          if (typeof window !== "undefined" && window.innerWidth < 1280) {
+                            setSidebarOpen(false);
+                          }
+                          router.push("/c");
+                        }}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors xl:hidden"
+                      >
+                        <SquarePen className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        <span>New chat</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => setShowDeleteModal(true)}
+                        className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-red-500  hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10 transition-colors"
+                      >
+                        <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
+                        <span>Delete chat</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+
+              <div className="flex items-center pointer-events-auto pr-3 sm:pr-1 shrink-0">
+                {!isFilesDrawerOpen && (
+                  isTemporary ? (
                   /* Save chat button for temporary chat */
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -1459,139 +1748,28 @@ export default function ActiveChatPage() {
                     </TooltipContent>
                   </Tooltip>
                 ) : (
-                  /* Separate Share and More buttons with gap-2 */
-                  <div className="flex items-center gap-2">
-                    {/* Share button */}
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label="Share"
-                          disabled={isSharing}
-                          onClick={handleShareClick}
-                          className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/80 text-foreground transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:bg-secondary enabled:active:bg-secondary disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent bg-background dark:border-none dark:focus-visible:ring-offset-[#101010]"
-                        >
-                          {isSharing ? (
-                            <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
-                          ) : (
-                            <Upload className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                          )}
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom" sideOffset={5} className="text-base">
-                        Share
-                      </TooltipContent>
-                    </Tooltip>
-                    
-                    {/* Three Dots Options Menu */}
-                    <DropdownMenu modal={false} open={optionsMenuOpen} onOpenChange={setOptionsMenuOpen}>
-                      <Tooltip open={optionsMenuOpen ? false : undefined}>
-                        <TooltipTrigger asChild>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              className={cn(
-                                "group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none data-[state=open]:bg-secondary text-foreground dark:hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0",
-                                optionsMenuOpen && "bg-secondary text-foreground"
-                              )}
-                              aria-label="More"
-                            >
-                              <MoreHorizontal className={cn(
-                                "w-5 h-5 text-muted-foreground group-hover:text-foreground",
-                                optionsMenuOpen && "text-foreground"
-                              )} />
-                            </button>
-                          </DropdownMenuTrigger>
-                        </TooltipTrigger>
-                        <TooltipContent
-                          side="bottom"
-                          sideOffset={5}
-                          className="text-base"
-                        >
-                          More
-                        </TooltipContent>
-                      </Tooltip>
-
-                      <DropdownMenuContent
-                        align="end"
-                        sideOffset={5}
-                        className="w-52 rounded-[25px] sm:rounded-3xl p-1.5 bg-white dark:bg-[#101010] border border-border/80"
+                  /* Share button */
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Share"
+                        disabled={isSharing}
+                        onClick={handleShareClick}
+                        className="group inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border/80 text-foreground transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white enabled:hover:bg-secondary enabled:active:bg-secondary disabled:opacity-60 disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-transparent bg-background dark:border-none dark:focus-visible:ring-offset-[#101010]"
                       >
-                        <DropdownMenuItem
-                          onClick={() => setIsFilesDrawerOpen(true)}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
-                        >
-                          <Folder className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                          <span>View</span>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem
-                          onClick={async () => {
-                            const currentChat = chats.find((c) => c.id === chatId);
-                            const isStarred = !!currentChat?.starred;
-                            if (!isStarred) {
-                              await chatService.toggleChatArchive(
-                                supabase,
-                                chatId,
-                                false
-                              );
-                            }
-                            await chatService.toggleChatStar(
-                              supabase,
-                              chatId,
-                              !isStarred
-                            );
-                            loadChats();
-                            toast.success(
-                              isStarred ? "Chat unpinned" : "Chat pinned"
-                            );
-                          }}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
-                        >
-                          {chats.find((c) => c.id === chatId)?.starred ? (
-                            <>
-                              <PinOff className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                              <span>Unpin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Pin className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                              <span>Pin</span>
-                            </>
-                          )}
-                        </DropdownMenuItem>
-
-                        <DropdownMenuItem
-                          onClick={async () => {
-                            const currentChat = chats.find((c) => c.id === chatId);
-                            const isArchived = !!currentChat?.archived;
-                            await handleToggleArchive(chatId, !isArchived);
-                          }}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
-                        >
-                          {chats.find((c) => c.id === chatId)?.archived ? (
-                            <ArchiveX className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                          ) : (
-                            <Archive className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                          )}
-                          <span>
-                            {chats.find((c) => c.id === chatId)?.archived
-                              ? "Unarchive"
-                              : "Archive"}
-                          </span>
-                        </DropdownMenuItem>
-
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => setShowDeleteModal(true)}
-                          className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-red-500  hover:bg-red-500/10 focus:bg-red-500/10 data-[highlighted]:bg-red-500/10 transition-colors"
-                        >
-                          <Trash2 className="w-5 h-5 text-red-600 group-hover:text-red-500" />
-                          <span>Delete</span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                )}
+                        {isSharing ? (
+                          <Loader className="w-5 h-5 shrink-0 animate-spin text-muted-foreground group-hover:text-foreground" />
+                        ) : (
+                          <Upload className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
+                        )}
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" sideOffset={5} className="text-base">
+                      Share
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
               </div>
             </>
           )
