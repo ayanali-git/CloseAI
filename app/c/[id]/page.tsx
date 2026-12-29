@@ -81,7 +81,7 @@ import {
   readStoredChatTitleWidth,
   saveChatTitleWidth,
   updateStoredChatTitle,
-} from "@/lib/chat-title-width";
+} from "@/lib/chat-title";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -1696,7 +1696,7 @@ export default function ActiveChatPage() {
                         className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                       >
                         <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                        <span>Copy link</span>
+                        <span>Copy chat</span>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem

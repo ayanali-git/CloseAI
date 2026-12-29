@@ -17,7 +17,7 @@ import {
   readStoredChatTitleWidth,
   saveChatTitleWidth,
   updateStoredChatTitle,
-} from "@/lib/chat-title-width";
+} from "@/lib/chat-title";
 import { chatService, Message } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
 import { CloseAIIcon } from "@/components/brand/logo";

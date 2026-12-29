@@ -10,7 +10,7 @@ import {
   getChatTitleWidthCookieName,
   isSafeChatId,
   parseChatTitleWidth,
-} from '@/lib/chat-title-width';
+} from '@/lib/chat-title';
 
 export const metadata: Metadata = {
   title: 'CloseAI',

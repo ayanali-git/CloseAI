@@ -320,7 +320,7 @@ export default function UserProfilePage() {
                     className="group flex items-center gap-2 px-3 py-2 rounded-xl text-base font-normal cursor-pointer text-foreground hover:bg-secondary focus:bg-secondary data-[highlighted]:bg-secondary transition-colors"
                   >
                     <Copy className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
-                    <span>Copy link</span>
+                    <span>Copy profile</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
@@ -329,7 +329,7 @@ export default function UserProfilePage() {
                   >
                     <Search className="w-5 h-5 shrink-0 text-muted-foreground group-hover:text-foreground !cursor-not-allowed" />
                     <AnimatedComingSoonText
-                      label="Search people"
+                      label="Search profile"
                       comingSoonText="Coming soon"
                       className="!cursor-not-allowed py-0"
                     />

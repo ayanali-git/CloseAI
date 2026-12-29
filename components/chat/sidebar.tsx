@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { User } from "@supabase/supabase-js";
 import { Chat, chatService } from "@/lib/chat-service";
 import { supabase } from "@/lib/supabase";
-import { SHARED_TITLE_WIDTH_CONFIG, updateStoredChatTitle } from "@/lib/chat-title-width";
+import { SHARED_TITLE_WIDTH_CONFIG, updateStoredChatTitle } from "@/lib/chat-title";
 import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
 import { formatPlanLabel } from "@/lib/plans";
@@ -407,7 +407,7 @@ const SidebarChatItem = React.memo(
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void copyChatLink(chat.id, "Link copied!")} className="gap-2 text-base">
                 <Copy className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
-                Copy link
+                Copy chat
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

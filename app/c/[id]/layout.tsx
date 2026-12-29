@@ -8,7 +8,7 @@ import {
   getChatTitleWidthCookieName,
   isSafeChatId,
   parseChatTitleWidth,
-} from "@/lib/chat-title-width";
+} from "@/lib/chat-title";
 
 export default async function ActiveChatLayout({
   children,

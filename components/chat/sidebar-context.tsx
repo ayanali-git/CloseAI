@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
 import { getTemporaryChatIds } from '@/lib/temporary-chat';
 import { getCookiePreference } from '@/lib/user-preferences';
-import { clearStoredChatTitleWidth } from '@/lib/chat-title-width';
+import { clearStoredChatTitleWidth } from '@/lib/chat-title';
 
 const DESKTOP_BREAKPOINT = 1280;
 
