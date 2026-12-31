@@ -419,11 +419,11 @@ export function ChatActivityHeatmap({ dates }: { dates: string[] }) {
                           : cn(
                               "cursor-pointer",
                               [
-                                "bg-send-btn/10",
-                                "bg-send-btn/20",
-                                "bg-send-btn/40",
-                                "bg-send-btn/60",
-                                "bg-send-btn/80",
+                                "bg-secondary dark:bg-neutral-800",
+                                "bg-send-btn/25",
+                                "bg-send-btn/50",
+                                "bg-send-btn/75",
+                                "bg-send-btn",
                               ][toneIndexForCount(cell.count, granularity)]
                             )
                       )}

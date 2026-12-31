@@ -1134,25 +1134,25 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
 }
 
 .think-active-pill {
-  background-color: hsl(var(--plan-plus-icon) / 0.14);
-  color: hsl(var(--plan-plus-icon));
+  background-color: hsl(var(--send-btn) / 0.14);
+  color: hsl(var(--send-btn));
 }
 
 .model-fast-active {
   background-color: transparent;
-  color: hsl(var(--plan-plus-icon));
+  color: hsl(var(--send-btn));
 }
 
 .model-fast-active:hover {
-  background-color: hsl(var(--plan-plus-icon) / 0.14);
+  background-color: hsl(var(--send-btn) / 0.14);
 }
 
 .model-fast-track-active {
-  background-color: hsl(var(--plan-plus-icon));
+  background-color: hsl(var(--send-btn));
 }
 
 .dark .think-active-pill {
-  background-color: hsl(var(--plan-plus-icon) / 0.18);
+  background-color: hsl(var(--send-btn) / 0.18);
 }
 
 .dark .model-fast-active {
@@ -1160,7 +1160,11 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
 }
 
 .dark .model-fast-active:hover {
-  background-color: hsl(var(--plan-plus-icon) / 0.18);
+  background-color: hsl(var(--send-btn) / 0.18);
+}
+
+.dark .model-fast-track-active {
+  background-color: hsl(var(--send-btn));
 }
 
 
@@ -1169,7 +1173,7 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
 .profile-hover-bg[data-highlighted],
 .profile-hover-bg[data-state="open"],
 .profile-hover-bg-active {
-  background-color: hsl(var(--plan-plus-icon) / 0.14);
+  background-color: hsl(var(--send-btn) / 0.14);
 }
 
 .dark .profile-hover-bg:hover,
@@ -1177,11 +1181,11 @@ body:has([data-chat-page="true"])::-webkit-scrollbar {
 .dark .profile-hover-bg[data-highlighted],
 .dark .profile-hover-bg[data-state="open"],
 .dark .profile-hover-bg-active {
-  background-color: hsl(var(--plan-plus-icon) / 0.18);
+  background-color: hsl(var(--send-btn) / 0.18);
 }
 
 .profile-name-accent {
-  color: hsl(var(--plan-plus-icon));
+  color: hsl(var(--send-btn));
 }
 
 @keyframes model-sparkle {

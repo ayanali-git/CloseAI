@@ -216,7 +216,7 @@ export default function ModelSelector({
                   onLoginRequired && "dark:hover:bg-[#404040]"
                 )}
               >
-                {!open && fast && <Zap size={20} fill="currentColor" className="shrink-0" />}
+                {!open && fast && <Zap size={20} fill="currentColor" className="shrink-0 text-send-btn" />}
                 <OverflowMarquee active={!open && labelActive} text={open ? action : onLoginRequired ? name : modelLabel} />
               </button>
             </Popover.Trigger>
@@ -343,13 +343,12 @@ export default function ModelSelector({
               <span className="relative isolate h-6 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-[#393939]">
                 <span
                   className={cn(
-                    "pointer-events-none absolute inset-0 bg-neutral-400 dark:bg-[#555]",
-                    activeFast && "model-fast-track-active",
+                    "pointer-events-none absolute inset-0",
+                    activeFast ? "model-fast-track-active" : "bg-neutral-400 dark:bg-[#555]",
                     !directDrag && "motion-safe:transition-[clip-path] duration-200"
                   )}
                   style={{
                     clipPath: `inset(0 calc(14px + (100% - 28px) * ${1 - positionIndex / last}) 0 0)`,
-                    backgroundColor: activeFast ? "hsl(var(--plan-plus-icon))" : undefined,
                   }}
                 >
                   <span aria-hidden className={cn("absolute inset-0 motion-safe:transition-opacity duration-200", !activeFast && "opacity-0")}>
@@ -366,7 +365,7 @@ export default function ModelSelector({
                             animationPlayState: activeFast ? "running" : "paused",
                           }}
                         >
-                          <span className="block h-0.5 w-0.5 rounded-full bg-white/70" />
+                          <span className="block h-0.5 w-0.5 rounded-full bg-send-btn-foreground/70" />
                         </span>
                       );
                     })}
@@ -391,12 +390,12 @@ export default function ModelSelector({
                         }}
                       >
                         <span className={cn(
-                          "block h-1 w-1 rounded-full",
+                          "block h-0.5 w-0.5 rounded-full",
                           !directDrag && "motion-safe:transition-[transform,background-color] duration-200",
                           orbit
-                            ? "bg-white/90 motion-safe:translate-y-[6.5px] scale-[0.65]"
+                            ? "motion-safe:translate-y-[6.5px]"
                             : "group-hover/stop:scale-[1.75]",
-                          !orbit && (filled ? "bg-white/40" : "bg-neutral-500/60")
+                          filled ? "bg-send-btn-foreground/90" : "bg-neutral-500/60"
                         )} />
                       </span>
                     </span>
@@ -406,7 +405,7 @@ export default function ModelSelector({
               <span
                 style={{ left: center }}
                 className={cn(
-                  "absolute h-7 w-7 -translate-x-1/2 rounded-full bg-white group-focus-visible:ring-2 group-focus-visible:ring-blue-400",
+                  "absolute h-7 w-7 -translate-x-1/2 rounded-full bg-white ring-1 ring-black/10 group-focus-visible:ring-2 group-focus-visible:ring-blue-400",
                   directDrag
                     ? "cursor-grabbing scale-[1.15] motion-safe:transition-transform duration-200"
                     : "cursor-grab [@media(hover:hover)]:hover:scale-[1.15] active:scale-[1.15] motion-safe:transition-[left,transform] duration-200"

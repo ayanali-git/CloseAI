@@ -187,8 +187,7 @@ function CodeBlock({
             pointer-events-none
           "
         >
-          <Copy className="w-5 h-5 text-muted-foreground" />
-          <span className="font-medium text-foreground">Copy</span>
+          <Copy className="w-4 h-4 text-foreground" />
         </div>
       </div>
 
