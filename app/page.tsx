@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export default function LandingPage() {
@@ -28,6 +29,12 @@ export default function LandingPage() {
   const { user } = useAuth();
   const [heroPrompt, setHeroPrompt] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: heroPrompt,
+      onChange: setHeroPrompt,
+      disabled: isSubmitting,
+    });
 
   // "More" pill state: when clicked, converts to "Search with CloseAI" (like API platform type)
   const [isMoreExpanded, setIsMoreExpanded] = useState(false);
@@ -63,6 +70,7 @@ export default function LandingPage() {
     const prompt = heroPrompt.trim();
     if (!prompt || isSubmitting) return;
 
+    stopDictation();
     setIsSubmitting(true);
     const targetUrl = user
       ? `/c?q=${encodeURIComponent(prompt)}`
@@ -158,26 +166,38 @@ export default function LandingPage() {
                 disabled={isSubmitting}
                 className="flex-1 min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text"
               />
-              <button
-                type="submit"
-                disabled={!heroPrompt.trim() || isSubmitting}
-                className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center transition-colors shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
-                  user ? "dark:focus-visible:ring-offset-[#101010]" : "dark:focus-visible:ring-offset-[#303030]",
-                  heroPrompt.trim().length > 0 && !isSubmitting
-                    ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
-                    : user
-                    ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                    : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+              <div className="flex items-center gap-2 shrink-0">
+                {dictationEnabled && (
+                  <DictationButton
+                    isListening={isListening}
+                    onToggle={toggleDictation}
+                    disabled={isSubmitting}
+                    size="lg"
+                    tone={user ? "default" : "guest"}
+                    preserveFocus
+                  />
                 )}
-                aria-label="Send prompt"
-              >
-                {isSubmitting ? (
-                  <Loader className="w-5 h-5 animate-spin text-foreground" />
-                ) : (
-                  <ArrowUp className="w-5 h-5 stroke-[3]" />
-                )}
-              </button>
+                <button
+                  type="submit"
+                  disabled={!heroPrompt.trim() || isSubmitting}
+                  className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center transition-none shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+                    user ? "dark:focus-visible:ring-offset-[#101010]" : "dark:focus-visible:ring-offset-[#303030]",
+                    heroPrompt.trim().length > 0 && !isSubmitting
+                      ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
+                      : user
+                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                  )}
+                  aria-label="Send prompt"
+                >
+                  {isSubmitting ? (
+                    <Loader className="w-5 h-5 animate-spin text-foreground" />
+                  ) : (
+                    <ArrowUp className="w-5 h-5 stroke-[2.5]" />
+                  )}
+                </button>
+              </div>
             </div>
           </form>
 

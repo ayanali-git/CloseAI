@@ -5,6 +5,7 @@ import { ArrowUpRight, Asterisk, Mail, MapPin } from "lucide-react";
 import { AnimatedArrow, AnimatedArrowUpRight } from "@/components/ui/animated";
 import { Button, LoadingButtonLabel } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
 
@@ -66,6 +67,13 @@ export default function ContactPage() {
     }
   };
 
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: message,
+      onChange: (next) => handleChange("message", next, setMessage),
+      disabled: isSubmitting,
+    });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
@@ -75,6 +83,7 @@ export default function ContactPage() {
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length === 0 && !isSubmitting) {
+      stopDictation();
       setIsSubmitting(true);
       try {
         const res = await fetch("/api/contact", {
@@ -183,23 +192,39 @@ export default function ContactPage() {
               >
                 Message<Asterisk size={12} className="w-3 h-3 text-red-500 -translate-y-1" />
               </label>
-              <textarea
-                id="message"
-                rows={5}
-                required
-                value={message}
-                onChange={(e) =>
-                  handleChange("message", e.target.value, setMessage)
-                }
-                onBlur={() => handleBlur("message")}
-                placeholder="How can we help?"
+              <div
                 className={cn(
-                  "w-full min-h-[120px] max-h-[240px] p-3 bg-card rounded-2xl rounded-br-[4px] text-sm sm:text-base leading-relaxed placeholder:text-foreground transition-colors resize-y outline-none border",
+                  "flex flex-col w-full min-h-[140px] max-h-[260px] bg-card rounded-2xl rounded-br-[4px] transition-colors resize-y overflow-hidden border",
                   errors.message && touched.message
                     ? "border-red-500/80"
                     : user ? "border-border/80" : "border-border/80 dark:border-white/10"
                 )}
-              />
+              >
+                <textarea
+                  id="message"
+                  rows={4}
+                  required
+                  value={message}
+                  onChange={(e) =>
+                    handleChange("message", e.target.value, setMessage)
+                  }
+                  onBlur={() => handleBlur("message")}
+                  placeholder="How can we help?"
+                  className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed placeholder:text-foreground outline-none border-0 resize-none"
+                />
+                {dictationEnabled && (
+                  <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
+                    <DictationButton
+                      isListening={isListening}
+                      onToggle={toggleDictation}
+                      disabled={isSubmitting}
+                      size="sm"
+                      tone={user ? "default" : "guest"}
+                      preserveFocus
+                    />
+                  </div>
+                )}
+              </div>
               {errors.message && touched.message && (
                 <p className="mt-1.5 text-sm text-red-500">{errors.message}</p>
               )}

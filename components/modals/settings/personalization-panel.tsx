@@ -13,6 +13,7 @@ import {
 } from "@/lib/user-preferences";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
 
@@ -28,6 +29,13 @@ export function PersonalizationPanel() {
     enableMemory: true,
   });
   const [saved, setSaved] = useState<PersonalizationPrefs | null>(null);
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: prefs.customInstructions,
+      onChange: (next) =>
+        setPrefs((prev) => ({ ...prev, customInstructions: next })),
+      disabled: !mounted || saving,
+    });
 
   useEffect(() => {
     const next = getPersonalization();
@@ -44,6 +52,7 @@ export function PersonalizationPanel() {
       prefs.enableMemory !== saved.enableMemory);
 
   const handleSave = () => {
+    stopDictation();
     setSaving(true);
     setPersonalization({
       nickname: prefs.nickname.trim(),
@@ -96,21 +105,37 @@ export function PersonalizationPanel() {
 
       <div className="space-y-2">
         <Label htmlFor="instructions">Custom instructions</Label>
-        <textarea
-          id="instructions"
-          value={prefs.customInstructions}
-          onChange={(e) =>
-            setPrefs({ ...prefs, customInstructions: e.target.value })
-          }
-          placeholder="Anything CloseAI should know about you or how you like replies."
-          rows={5}
+        <div
           className={cn(
-            "flex w-full rounded-2xl rounded-br-[4px] border border-input bg-secondary px-3 py-2 text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 resize-y min-h-[120px] max-h-[240px] transition-colors",
+            "flex flex-col w-full rounded-2xl rounded-br-[4px] border border-input bg-secondary resize-y overflow-hidden min-h-[140px] max-h-[260px] transition-colors",
             isGuest
               ? "border-border/80 dark:border-white/10"
               : "border-border/80 dark:border-none"
           )}
-        />
+        >
+          <textarea
+            id="instructions"
+            value={prefs.customInstructions}
+            onChange={(e) =>
+              setPrefs({ ...prefs, customInstructions: e.target.value })
+            }
+            placeholder="Anything CloseAI should know about you or how you like replies."
+            rows={4}
+            className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 resize-none border-0"
+          />
+          {dictationEnabled && (
+            <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
+              <DictationButton
+                isListening={isListening}
+                onToggle={toggleDictation}
+                disabled={!mounted || saving}
+                size="sm"
+                tone="surface"
+                preserveFocus
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       <SettingsRow

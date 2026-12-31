@@ -78,6 +78,7 @@ import {
 import { ImagePreview } from "@/components/modals/image-preview-modal";
 import { getFileIconInfo } from "@/lib/file-utils";
 import { preprocessContent } from "@/lib/preprocess-markdown";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 
 export function TemporaryChatDashedBorder({
   className,
@@ -558,6 +559,78 @@ function formatMessageTime(dateInput?: string | Date): string {
   }
 }
 
+function ChangePromptInput({
+  value,
+  onChange,
+  onSend,
+  isGuestMode,
+}: {
+  value: string;
+  onChange: (nextValue: string) => void;
+  onSend: () => void;
+  isGuestMode: boolean;
+}) {
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({ value, onChange });
+
+  const submit = () => {
+    if (!value.trim()) return;
+    stopDictation();
+    onSend();
+  };
+
+  return (
+    <div
+      className="px-2 py-1"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <div className="relative flex items-center justify-between gap-1.5 bg-transparent">
+        <input
+          type="text"
+          placeholder="Ask anything"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === "Enter" && value.trim()) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
+        />
+        <div className="flex items-center gap-1 shrink-0">
+          {dictationEnabled && (
+            <DictationButton
+              isListening={isListening}
+              onToggle={toggleDictation}
+              size="xs"
+              tone={isGuestMode ? "guest" : "default"}
+              menuHover={!isGuestMode}
+              preserveFocus
+            />
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!value.trim()}
+            className={cn(
+              "w-6 h-6 rounded-full flex items-center justify-center transition-none shrink-0",
+              value.trim()
+                ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
+                : "bg-send-btn border border-border/80 dark:border-none text-send-btn-foreground cursor-not-allowed opacity-60"
+            )}
+            aria-label="Send change request"
+          >
+            <ArrowUp className="w-4 h-4 stroke-[2]" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MessageList({
   messages,
   user,
@@ -595,6 +668,16 @@ export function MessageList({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editDraftText, setEditDraftText] = useState<string>("");
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    isListening: isEditListening,
+    dictationEnabled: editDictationEnabled,
+    toggleDictation: toggleEditDictation,
+    stopDictation: stopEditDictation,
+  } = useDictation({
+    value: editDraftText,
+    onChange: setEditDraftText,
+    disabled: !editingMessageId || isTyping,
+  });
   const [sharePromptMsg, setSharePromptMsg] = useState<{
     anchorId: string;
     text: string;
@@ -894,7 +977,7 @@ export function MessageList({
         280
       )}px`;
     }
-  }, [editingMessageId]);
+  }, [editingMessageId, editDraftText]);
 
   const startEditing = (msgId: string, content: string) => {
     setEditingMessageId(msgId);
@@ -902,6 +985,7 @@ export function MessageList({
   };
 
   const cancelEditing = () => {
+    stopEditDictation();
     setEditingMessageId(null);
     setEditDraftText("");
   };
@@ -910,6 +994,7 @@ export function MessageList({
     const trimmedDraft = editDraftText.trim();
     const originalTrimmed = (msg.content || "").trim();
     if (!trimmedDraft || trimmedDraft === originalTrimmed || isTyping) return;
+    stopEditDictation();
     setEditingMessageId(null);
     setEditDraftText("");
     if (onEditAndResend) {
@@ -1056,6 +1141,16 @@ export function MessageList({
                       className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-base sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text"
                     />
                     <div className="flex items-center justify-end gap-2 mt-2 pt-1 select-none">
+                      {editDictationEnabled && (
+                        <DictationButton
+                          isListening={isEditListening}
+                          onToggle={toggleEditDictation}
+                          disabled={isTyping}
+                          size="md"
+                          tone="bubble"
+                          preserveFocus
+                        />
+                      )}
                       <button
                         type="button"
                         onClick={cancelEditing}
@@ -1595,54 +1690,17 @@ export function MessageList({
                                   <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-0.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
 
                                   {/* Top Input Bar: Ask anything */}
-                                  <div
-                                    className="px-2 py-1"
-                                    onClick={(e) => e.stopPropagation()}
-                                    onKeyDown={(e) => e.stopPropagation()}
-                                  >
-                                    <div className="relative flex items-center justify-between gap-2 bg-transparent">
-                                      <input
-                                        type="text"
-                                        placeholder="Ask anything"
-                                        value={changePrompts[msgId] || ""}
-                                        onChange={(e) =>
-                                          setChangePrompts((prev) => ({
-                                            ...prev,
-                                            [msgId]: e.target.value,
-                                          }))
-                                        }
-                                        onKeyDown={(e) => {
-                                          e.stopPropagation();
-                                          if (
-                                            e.key === "Enter" &&
-                                            (changePrompts[msgId] || "").trim()
-                                          ) {
-                                            e.preventDefault();
-                                            handleSendChangePrompt(msgId);
-                                          }
-                                        }}
-                                        className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleSendChangePrompt(msgId)
-                                        }
-                                        disabled={
-                                          !(changePrompts[msgId] || "").trim()
-                                        }
-                                        className={cn(
-                                          "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors",
-                                          (changePrompts[msgId] || "").trim()
-                                            ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
-                                            : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                                        )}
-                                        aria-label="Send change request"
-                                      >
-                                        <ArrowUp className="w-2.5 h-2.5 stroke-[1.5]" />
-                                      </button>
-                                    </div>
-                                  </div>
+                                  <ChangePromptInput
+                                    value={changePrompts[msgId] || ""}
+                                    onChange={(nextValue) =>
+                                      setChangePrompts((prev) => ({
+                                        ...prev,
+                                        [msgId]: nextValue,
+                                      }))
+                                    }
+                                    onSend={() => handleSendChangePrompt(msgId)}
+                                    isGuestMode={isGuestMode}
+                                  />
 
                                   <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-0.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
 
@@ -1741,66 +1799,19 @@ export function MessageList({
                                           )}
                                         >
                                           {/* Top Input Bar: Ask anything */}
-                                          <div
-                                            className="px-2 py-1"
-                                            onClick={(e) => e.stopPropagation()}
-                                            onKeyDown={(e) =>
-                                              e.stopPropagation()
+                                          <ChangePromptInput
+                                            value={changePrompts[msgId] || ""}
+                                            onChange={(nextValue) =>
+                                              setChangePrompts((prev) => ({
+                                                ...prev,
+                                                [msgId]: nextValue,
+                                              }))
                                             }
-                                          >
-                                            <div className="relative flex items-center justify-between gap-2 bg-transparent">
-                                              <input
-                                                type="text"
-                                                placeholder="Ask anything"
-                                                value={
-                                                  changePrompts[msgId] || ""
-                                                }
-                                                onChange={(e) =>
-                                                  setChangePrompts((prev) => ({
-                                                    ...prev,
-                                                    [msgId]: e.target.value,
-                                                  }))
-                                                }
-                                                onKeyDown={(e) => {
-                                                  e.stopPropagation();
-                                                  if (
-                                                    e.key === "Enter" &&
-                                                    (
-                                                      changePrompts[msgId] || ""
-                                                    ).trim()
-                                                  ) {
-                                                    e.preventDefault();
-                                                    handleSendChangePrompt(
-                                                      msgId
-                                                    );
-                                                  }
-                                                }}
-                                                className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
-                                              />
-                                              <button
-                                                type="button"
-                                                onClick={() =>
-                                                  handleSendChangePrompt(msgId)
-                                                }
-                                                disabled={
-                                                  !(
-                                                    changePrompts[msgId] || ""
-                                                  ).trim()
-                                                }
-                                                className={cn(
-                                                  "w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors",
-                                                  (
-                                                    changePrompts[msgId] || ""
-                                                  ).trim()
-                                                    ? "bg-send-btn text-send-btn-foreground cursor-pointer hover:opacity-90 active:opacity-60"
-                                                    : "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                                                )}
-                                                aria-label="Send change request"
-                                              >
-                                                <ArrowUp className="w-2.5 h-2.5 stroke-[1.5]" />
-                                              </button>
-                                            </div>
-                                          </div>
+                                            onSend={() =>
+                                              handleSendChangePrompt(msgId)
+                                            }
+                                            isGuestMode={isGuestMode}
+                                          />
 
                                           <div className={cn("h-[1px] bg-neutral-200 my-1 -mx-0.5", isGuestMode ? "dark:bg-[#404040]" : "dark:bg-[#202020]")} />
 

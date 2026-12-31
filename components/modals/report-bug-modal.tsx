@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
@@ -54,6 +55,12 @@ export function ReportBugModal({
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: details,
+      onChange: setDetails,
+      disabled: !open || isSubmitting,
+    });
 
   // Sync / reset form when modal opens or closes
   useEffect(() => {
@@ -78,6 +85,7 @@ export function ReportBugModal({
     if (e) e.preventDefault();
     if (!isSubmitEnabled || isSubmitting) return;
 
+    stopDictation();
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/feedback", {
@@ -186,7 +194,14 @@ export function ReportBugModal({
         </div>
 
         {/* Textarea */}
-        <div className="w-full">
+        <div
+          className={cn(
+            "flex flex-col w-full min-h-[140px] max-h-[260px] rounded-2xl rounded-br-[4px] transition-colors resize-y overflow-hidden border",
+            isGuest
+              ? "bg-transparent border-border/80 dark:border-white/10"
+              : "bg-white dark:bg-[#101010] border-border/80"
+          )}
+        >
           <textarea
             ref={textareaRef}
             value={details}
@@ -198,14 +213,21 @@ export function ReportBugModal({
               }
             }}
             placeholder="What happened?"
-            rows={5}
-            className={cn(
-              "w-full min-h-[120px] max-h-[240px] p-3 rounded-2xl rounded-br-[4px] text-sm sm:text-base leading-relaxed text-foreground placeholder:text-foreground transition-colors resize-y outline-none border",
-              isGuest
-                ? "bg-transparent border-border/80 dark:border-white/10"
-                : "bg-white dark:bg-[#101010] border-border/80"
-            )}
+            rows={4}
+            className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed text-foreground placeholder:text-foreground outline-none border-0 resize-none"
           />
+          {dictationEnabled && (
+            <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
+              <DictationButton
+                isListening={isListening}
+                onToggle={toggleDictation}
+                disabled={!open || isSubmitting}
+                size="sm"
+                tone={isGuest ? "guest" : "default"}
+                preserveFocus
+              />
+            </div>
+          )}
         </div>
 
         {/* Disclaimer / Subtext */}

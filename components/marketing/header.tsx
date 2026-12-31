@@ -22,6 +22,7 @@ import {
   AnimatedArrowUpRight,
 } from "@/components/ui/animated";
 import { useAuth } from "@/hooks/use-auth";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LogoutModal } from "@/components/modals/log-out-modal";
@@ -739,8 +740,13 @@ function SearchMegaMenuPanel({
   searchInputRef: React.RefObject<HTMLTextAreaElement>;
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: searchQuery,
+      onChange: (next) => setSearchQuery(next),
+    });
   const hasSubmittedSearch = submittedQuery.trim().length > 0;
-  const isCompactSearch = hasSubmittedSearch && !searchQuery;
+  const isCompactSearch = hasSubmittedSearch && !searchQuery && !isListening;
   const EmptyStateText = isLoading ? SearchTextSkeleton : React.Fragment;
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const { scrollRef, contentRef, isOverflowing, canScrollUp, canScrollDown } = useMenuScroll();
@@ -759,6 +765,7 @@ function SearchMegaMenuPanel({
 
   const triggerSearch = (rawQuery: string) => {
     if (!rawQuery.trim()) return;
+    stopDictation();
     setShowSearchScrollTop(false);
     scrollRef.current?.scrollTo({ top: 0, left: 0 });
     onRunSearch(rawQuery);
@@ -828,6 +835,7 @@ function SearchMegaMenuPanel({
                 aria-label="Clear search"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
+                  stopDictation();
                   setSearchQuery("");
                   searchInputRef.current?.focus();
                 }}
@@ -867,21 +875,53 @@ function SearchMegaMenuPanel({
                     isCompactSearch
                       ? "px-4 text-center focus:pl-10 focus:text-left"
                       : "pl-10",
-                    searchQuery.trim() ? "pr-12" : "pr-4"
+                    isCompactSearch
+                      ? dictationEnabled
+                        ? "focus:pr-[6.5rem]"
+                        : "focus:pr-14"
+                      : dictationEnabled
+                      ? "pr-[6.5rem]"
+                      : "pr-14"
                   )}
                 />
               </label>
-              {searchQuery.trim().length > 0 && (
+              <div
+                className={cn(
+                  "absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 z-10",
+                  isCompactSearch &&
+                    !searchQuery &&
+                    "invisible group-focus-within:visible"
+                )}
+              >
+                {dictationEnabled && (
+                  <DictationButton
+                    isListening={isListening}
+                    onToggle={toggleDictation}
+                    size="lg"
+                    tone={user ? "default" : "guest"}
+                    preserveFocus
+                  />
+                )}
                 <button
                   type="submit"
+                  disabled={!searchQuery.trim()}
                   onMouseDown={(e) => e.preventDefault()}
-                  className=
-                    "absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-foreground text-background flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:opacity-60 transition-colors outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background z-10"
+                  className={cn(
+                    "w-10 h-10 rounded-full flex items-center justify-center transition-none shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+                    user
+                      ? "dark:focus-visible:ring-offset-[#101010]"
+                      : "dark:focus-visible:ring-offset-[#303030]",
+                    searchQuery.trim().length > 0
+                      ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
+                      : user
+                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                  )}
                   aria-label="Submit search"
                 >
-                  <ArrowUp className="w-5 h-5 stroke-[3]" />
+                  <ArrowUp className="w-5 h-5 stroke-[2.5]" />
                 </button>
-              )}
+              </div>
             </form>
           </div>
 
@@ -1082,7 +1122,7 @@ function SearchMegaMenuPanel({
                   });
                 }}
                 aria-label="Scroll to top"
-                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground flex items-center justify-center transition-none shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
                 <ArrowUp className="w-5 h-5" />
               </button>

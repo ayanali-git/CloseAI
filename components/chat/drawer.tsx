@@ -1304,7 +1304,7 @@ export function EditProfileDrawer({
 
                     {isSelected && (
                       <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-foreground text-background flex items-center justify-center pointer-events-none">
-                        <Check className="w-3 h-3 stroke-[3]" />
+                        <Check className="w-3 h-3 stroke-[2.5]" />
                       </div>
                     )}
                   </button>

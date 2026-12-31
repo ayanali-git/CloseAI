@@ -944,7 +944,7 @@ export function SearchModal({
                   {recentChats.length > 0 && (
                     <div className="space-y-0.5">
                       <div className="h-6 flex items-center text-base font-medium text-muted-foreground px-3 select-none shrink-0">
-                        Recents
+                        Recent chats
                       </div>
                       {recentChats.map((chat, idx) => {
                         const isKeyboardActive = keyboardNavIndex === idx;

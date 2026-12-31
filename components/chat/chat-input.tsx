@@ -5,8 +5,6 @@ import {
   Plus,
   ArrowUp,
   X,
-  Mic,
-  MicOff,
   Brain,
   FileText,
   Code,
@@ -42,10 +40,7 @@ import { isTemporaryChatParam } from "@/lib/temporary-chat";
 import { getFileIconInfo } from "@/lib/file-utils";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
-import {
-  getDictationEnabled,
-  PREFERENCE_EVENT,
-} from "@/lib/user-preferences";
+import { DictationButton, useDictation } from "@/components/ui/textarea";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -307,7 +302,6 @@ export function ChatInput({
     dictation: boolean;
   } | null>(null);
   const plusButtonRef = useRef<HTMLButtonElement>(null);
-  const [isListening, setIsListening] = useState(false);
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [isMultiLine, setIsMultiLine] = useState(false);
   const [isFullyExpanded, setIsFullyExpanded] = useState(false);
@@ -319,38 +313,19 @@ export function ChatInput({
   }>();
   const [isPlusTooltipOpen, setIsPlusTooltipOpen] = useState(false);
   const plusHoverTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const recognitionRef = useRef<any>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
-  const [dictationEnabled, setDictationEnabled] = useState(true);
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const isGuestMode = Boolean(isGuest || pathname === "/gc" || pathname?.startsWith("/gc/"));
   const effectiveIsTemporary = !isGuestMode && (isTemporary ?? isTemporaryChatParam(searchParams));
 
-  useEffect(() => {
-    const syncDictation = () => setDictationEnabled(getDictationEnabled());
-    syncDictation();
-    window.addEventListener(PREFERENCE_EVENT, syncDictation);
-    window.addEventListener("storage", syncDictation);
-    return () => {
-      window.removeEventListener(PREFERENCE_EVENT, syncDictation);
-      window.removeEventListener("storage", syncDictation);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!dictationEnabled && isListening) {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {
-          /* ignore */
-        }
-      }
-      setIsListening(false);
-    }
-  }, [dictationEnabled, isListening]);
+  const { isListening, dictationEnabled, toggleDictation, stopDictation } =
+    useDictation({
+      value: message,
+      onChange: onMessageChange,
+      disabled: isTyping || isUploading,
+    });
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: (acceptedFiles) => {
@@ -646,84 +621,9 @@ export function ChatInput({
     };
   }, [isExpandedLayout, plusMenuOpen, updateMenuPosition]);
 
-  // Speech Recognition (Web Speech API)
-  const toggleDictation = async () => {
-    if (isListening) {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch (e) {}
-      }
-      setIsListening(false);
-      return;
-    }
-
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      toast.error("Speech recognition is not supported in this browser. Please use Chrome or Edge.");
-      return;
-    }
-
-    try {
-      // First prompt for microphone permission if needed
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((track) => track.stop());
-      }
-    } catch (err: any) {
-      console.error("Microphone access error:", err);
-      toast.error("Microphone access denied. Please allow microphone permission in your browser.");
-      return;
-    }
-
-    try {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = navigator.language || "en-US";
-
-      const baseText = message.trim();
-
-      recognition.onresult = (event: any) => {
-        let transcript = "";
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        const updated = baseText ? `${baseText} ${transcript}` : transcript;
-        onMessageChange(updated);
-      };
-
-      recognition.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
-        if (event.error !== "no-speech") {
-          setIsListening(false);
-          if (event.error === "not-allowed") {
-            toast.error("Microphone permission denied.");
-          }
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-      setIsListening(true);
-      toast.success("Listening");
-    } catch (err: any) {
-      console.error("Failed to start speech recognition:", err);
-      toast.error("Could not start speech recognition.");
-      setIsListening(false);
-    }
-  };
-
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      recognitionRef.current?.stop();
       if (plusHoverTimerRef.current) clearTimeout(plusHoverTimerRef.current);
     };
   }, []);
@@ -742,6 +642,7 @@ export function ChatInput({
         !isTyping &&
         !isUploading
       ) {
+        stopDictation();
         setIsFullyExpanded(false);
         onSend();
       }
@@ -1032,40 +933,15 @@ export function ChatInput({
   );
 
   const renderMicButton = () => (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          data-dictation-button="true"
-          onClick={(e) => {
-            (e.currentTarget as HTMLElement)?.blur();
-            toggleDictation();
-          }}
-          onKeyDown={handlePillButtonKeyDown}
-          className={cn(
-            "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0",
-            "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
-            isGuest
-              ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
-              : "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]",
-            isListening
-              ? "bg-red-500/15 text-red-500 hover:bg-red-500/25 ring-red-500/30"
-              : "text-muted-foreground",
-            !isListening && (isGuest ? "hover:bg-secondary dark:hover:bg-[#404040] hover:text-foreground" : "hover:bg-secondary hover:text-foreground")
-          )}
-          aria-label={isListening ? "Stop dictation" : "Start dictation"}
-        >
-          {isListening ? (
-            <MicOff className="w-5 h-5 text-red-500" />
-          ) : (
-            <Mic className="w-5 h-5" />
-          )}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={5} className="text-base">
-        {isListening ? "Stop dictation" : "Start dictation"}
-      </TooltipContent>
-    </Tooltip>
+    <DictationButton
+      isListening={isListening}
+      onToggle={toggleDictation}
+      disabled={isTyping || isUploading}
+      size="lg"
+      tone={isGuest ? "guest" : "default"}
+      showTooltip
+      onKeyDown={handlePillButtonKeyDown}
+    />
   );
 
   const renderRightActions = () => (
@@ -1111,6 +987,7 @@ export function ChatInput({
               if (isTyping) {
                 onStop?.();
               } else {
+                stopDictation();
                 setIsFullyExpanded(false);
                 onSend();
               }
@@ -1118,7 +995,7 @@ export function ChatInput({
             onKeyDown={handlePillButtonKeyDown}
             disabled={(!hasContent && !isTyping) || isUploading}
             className={cn(
-              "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors shrink-0",
+              "w-10 h-10 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-none shrink-0",
               "outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
               isGuest
                 ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"
@@ -1136,7 +1013,7 @@ export function ChatInput({
             ) : isUploading ? (
               <Loader className="w-5 h-5 animate-spin text-foreground" />
             ) : (
-              <ArrowUp className="w-5 h-5 stroke-[3]" />
+              <ArrowUp className="w-5 h-5 stroke-[2.5]" />
             )}
           </button>
         </TooltipTrigger>
