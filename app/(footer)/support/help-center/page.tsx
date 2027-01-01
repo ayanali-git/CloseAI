@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { HelpCircle, FileText, Settings } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { AnimatedPlusMinus, AnimatedSearchClose } from '@/components/ui/animated';
+import { useInputScrollMask } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 interface FAQItem {
@@ -186,6 +187,11 @@ const FAQS: FAQItem[] = [
 
 export default function HelpCenterPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [searchQuery]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
 
@@ -248,18 +254,25 @@ export default function HelpCenterPage() {
               size={20}
             />
           </button>
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                setSearchQuery('');
-              }
-            }}
-            placeholder="Search questions"
-            className="w-full pl-12 pr-4 py-3.5 sm:py-4 bg-background border border-border/80 dark:border-white/10 rounded-full text-base outline-none focus:outline-none text-foreground placeholder:text-foreground transition-all"
-          />
+          <label className="flex items-center w-full pl-12 pr-4 py-3.5 sm:py-4 bg-background border border-border/80 dark:border-white/10 rounded-full transition-all cursor-text">
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onScroll={updateSearchScrollMask}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  setSearchQuery('');
+                }
+              }}
+              placeholder="Search questions"
+              className={cn(
+                'w-full min-w-0 bg-transparent border-0 p-0 text-base outline-none focus:outline-none text-foreground placeholder:text-foreground',
+                searchScrollMaskClass
+              )}
+            />
+          </label>
         </div>
       </header>
 

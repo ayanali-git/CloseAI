@@ -12,18 +12,114 @@ import toast from "@/lib/toast";
 import { getDictationEnabled, PREFERENCE_EVENT } from "@/lib/user-preferences";
 import { cn } from "@/lib/utils";
 
+export function getTextareaScrollMaskClass(state: {
+  isOverflowing: boolean;
+  canScrollUp: boolean;
+  canScrollDown: boolean;
+}) {
+  return cn(
+    state.isOverflowing && "scroll-fade-y",
+    state.canScrollUp && "scroll-fade-top",
+    state.canScrollDown && "scroll-fade-bottom"
+  );
+}
+
+export function useTextareaScrollMask<T extends HTMLElement = HTMLTextAreaElement>(
+  externalRef?: React.RefObject<T>,
+  deps: React.DependencyList = []
+) {
+  const internalRef = useRef<T>(null);
+  const ref = externalRef ?? internalRef;
+  const [scrollState, setScrollState] = useState({
+    isOverflowing: false,
+    canScrollUp: false,
+    canScrollDown: false,
+  });
+
+  const updateScrollMask = useCallback(() => {
+    const el = ref.current;
+    const overflow = el ? el.scrollHeight - el.clientHeight : 0;
+    const scrollTop = el?.scrollTop ?? 0;
+    const isOverflowing = overflow > 1;
+    const canScrollUp = isOverflowing && scrollTop > 1;
+    const canScrollDown = isOverflowing && overflow - scrollTop > 1;
+    setScrollState((prev) =>
+      prev.isOverflowing === isOverflowing &&
+      prev.canScrollUp === canScrollUp &&
+      prev.canScrollDown === canScrollDown
+        ? prev
+        : { isOverflowing, canScrollUp, canScrollDown }
+    );
+  }, [ref]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    updateScrollMask();
+    const rafId = requestAnimationFrame(updateScrollMask);
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateScrollMask)
+        : null;
+    observer?.observe(el);
+    window.addEventListener("resize", updateScrollMask);
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("resize", updateScrollMask);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ref, updateScrollMask, ...deps]);
+
+  return {
+    ref,
+    ...scrollState,
+    scrollMaskClass: getTextareaScrollMaskClass(scrollState),
+    updateScrollMask,
+  };
+}
+
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, ...props }, ref) => {
+  ({ className, onScroll, onChange, value, defaultValue, ...props }, ref) => {
+    const innerRef = useRef<HTMLTextAreaElement>(null);
+    const { scrollMaskClass, updateScrollMask } = useTextareaScrollMask(
+      innerRef,
+      [value, defaultValue]
+    );
+
+    const setRefs = useCallback(
+      (node: HTMLTextAreaElement | null) => {
+        (innerRef as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
+        }
+      },
+      [ref]
+    );
+
     return (
       <textarea
         className={cn(
           "flex min-h-[80px] w-full rounded-xl border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+          scrollMaskClass,
           className
         )}
-        ref={ref}
+        ref={setRefs}
+        value={value}
+        defaultValue={defaultValue}
+        onScroll={(e) => {
+          updateScrollMask();
+          onScroll?.(e);
+        }}
+        onChange={(e) => {
+          updateScrollMask();
+          onChange?.(e);
+        }}
         {...props}
       />
     );

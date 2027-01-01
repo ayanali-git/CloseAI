@@ -40,7 +40,11 @@ import { isTemporaryChatParam } from "@/lib/temporary-chat";
 import { getFileIconInfo } from "@/lib/file-utils";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -382,18 +386,10 @@ export function ChatInput({
   }, [isFullyExpanded, uploadedFiles.length]);
 
   const overflowTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
-  const [canScrollUp, setCanScrollUp] = useState(false);
-  const [canScrollDown, setCanScrollDown] = useState(false);
-
-  const updateScrollMask = useCallback(() => {
-    const el = textareaRef.current;
-    const overflow = el ? el.scrollHeight - el.clientHeight : 0;
-    const scrollTop = el?.scrollTop ?? 0;
-    setIsOverflowing(overflow > 1);
-    setCanScrollUp(overflow > 1 && scrollTop > 1);
-    setCanScrollDown(overflow > 1 && overflow - scrollTop > 1);
-  }, []);
+  const { scrollMaskClass, updateScrollMask } = useTextareaScrollMask(
+    textareaRef,
+    [message, isFullyExpanded, isExpandedLayout]
+  );
 
   // Compute the 1-row compact textarea content width for guest mode so collapse checks match the narrower row
   const getGuestCompactContentWidth = useCallback(() => {
@@ -431,7 +427,6 @@ export function ChatInput({
     return cached?.contentW ?? 0;
   }, [dictationEnabled, isExpandedLayout]);
 
-  // Auto-resize textarea height dynamically
   const adjustHeight = useCallback(() => {
     const el = textareaRef.current;
     if (!el) return;
@@ -452,50 +447,63 @@ export function ChatInput({
       }
     }
 
-    // When message is completely empty (no text and no newlines), collapse to 1 row
     if (!message || message === "") {
       el.style.transition = "height 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
-      el.style.height = "26px";
-      el.style.overflowY = "hidden";
-      el.scrollTop = 0;
+      if (uploadedFiles.length > 0) {
+        el.style.height = "78px";
+        el.style.overflowY = "auto";
+      } else {
+        el.style.height = "26px";
+        el.style.overflowY = "hidden";
+        el.scrollTop = 0;
+      }
       setIsMultiLine(false);
       if (isFullyExpanded) setIsFullyExpanded(false);
       updateScrollMask();
       return;
     }
 
-    // Reset height temporarily to measure scrollHeight accurately without CSS transition interference
+    const prevMinHeight = el.style.minHeight;
     el.style.transition = "none";
-    el.style.height = "auto";
+    el.style.minHeight = "0px";
+    el.style.height = "26px";
     const scrollH = el.scrollHeight;
+    el.style.minHeight = prevMinHeight;
 
-    // Count lines to guarantee every Shift+Enter (including empty newlines) expands height
     const lines = message.split("\n");
     const lineCount = lines.length;
-    // 1 line = 26px; each additional line adds ~26px
     const lineBasedH = lineCount <= 1 ? 26 : 26 + (lineCount - 1) * 26;
     const dynamicH = Math.max(scrollH, lineBasedH, 26);
 
-    const maxH = getDynamicMaxHeight();
-
     if (dynamicH > 34 || message.includes("\n")) {
       setIsMultiLine(true);
-      if (dynamicH > maxH) {
-        el.style.height = `${maxH}px`;
+      if (isFullyExpanded) {
+        el.style.height = "auto";
+        const expandedH = Math.min(Math.max(el.scrollHeight, 78), getDynamicMaxHeight());
+        el.style.height = `${expandedH}px`;
         el.style.overflowY = "auto";
       } else {
-        el.style.height = `${dynamicH}px`;
+        el.style.height = "78px";
+        el.style.overflowY = "auto";
+      }
+    } else {
+      if (uploadedFiles.length > 0 || isFullyExpanded) {
+        if (isFullyExpanded) {
+          el.style.height = "auto";
+          const expandedH = Math.min(Math.max(el.scrollHeight, 78), getDynamicMaxHeight());
+          el.style.height = `${expandedH}px`;
+        } else {
+          el.style.height = "78px";
+        }
+        el.style.overflowY = "auto";
+      } else {
+        el.style.height = "26px";
         el.style.overflowY = "hidden";
         el.scrollTop = 0;
       }
-    } else {
-      el.style.height = "26px";
-      el.style.overflowY = "hidden";
-      el.scrollTop = 0;
 
       if (isGuestMode) {
         if (isExpandedLayout) {
-          // Collapse back to 1-row guest pill only when text also fits on 1 line at the narrower compact width
           const compactContentW = getGuestCompactContentWidth();
           if (compactContentW > 0 && !isFullyExpanded) {
             const testW = Math.max(40, compactContentW - 2);
@@ -503,17 +511,20 @@ export function ChatInput({
             const prevBoxSizing = el.style.boxSizing;
             const prevPadLeft = el.style.paddingLeft;
             const prevPadRight = el.style.paddingRight;
+            const savedMinHeight = el.style.minHeight;
+            el.style.minHeight = "0px";
             el.style.boxSizing = "content-box";
             el.style.paddingLeft = "0px";
             el.style.paddingRight = "0px";
             el.style.width = `${testW}px`;
-            el.style.height = "auto";
+            el.style.height = "26px";
             const compactScrollH = el.scrollHeight;
+            el.style.minHeight = savedMinHeight;
             el.style.width = prevWidth;
             el.style.boxSizing = prevBoxSizing;
             el.style.paddingLeft = prevPadLeft;
             el.style.paddingRight = prevPadRight;
-            el.style.height = "26px";
+            el.style.height = uploadedFiles.length > 0 ? "78px" : "26px";
 
             if (compactScrollH <= 34) {
               setIsMultiLine(false);
@@ -523,16 +534,17 @@ export function ChatInput({
           setIsMultiLine(false);
         }
       } else {
-        // Avoid oscillation when text wraps in narrower layout but fits 1 line in wider layout
         if (!message || message.length < 45) {
           setIsMultiLine(false);
         }
       }
     }
+
     updateScrollMask();
     requestAnimationFrame(updateScrollMask);
   }, [
     message,
+    uploadedFiles.length,
     isFullyExpanded,
     getDynamicMaxHeight,
     updateScrollMask,
@@ -697,9 +709,8 @@ export function ChatInput({
       return;
     }
 
-    // Immediately handle long or multiline text paste to expand dynamically and smoothly
     const pastedText = clipboardData.getData("text");
-    if (pastedText && (pastedText.includes("\n") || (!isGuestMode && pastedText.length > 25))) {
+    if (pastedText && pastedText.includes("\n")) {
       setIsMultiLine(true);
     }
   };
@@ -797,7 +808,7 @@ export function ChatInput({
         alignOffset={plusMenuLayout?.alignOffset ?? 0}
         avoidCollisions={false}
         collisionPadding={8}
-        className="flex min-w-0 max-h-[var(--radix-dropdown-menu-content-available-height)] flex-col select-none"
+        className="flex min-w-0 max-h-[var(--radix-dropdown-menu-content-available-height)] flex-col pt-2.5 px-3 pb-2.5 sm:pt-3 sm:px-3 sm:pb-3 select-none"
         style={{
           width: plusMenuLayout?.width,
           maxHeight: plusMenuLayout?.maxHeight,
@@ -1049,7 +1060,7 @@ export function ChatInput({
             ? "border border-transparent"
             : isGuest
             ? "border border-border/80 dark:border-white/10"
-            : "border border-border/80",
+            : "border border-border/80 dark:border-none",
           "focus-within:text-foreground dark:focus-within:text-foreground",
           isExpandedLayout
             ? "rounded-[25px] sm:rounded-3xl"
@@ -1134,17 +1145,15 @@ export function ChatInput({
           isExpandedLayout ? "gap-y-1" : "gap-y-1.5 sm:flex sm:items-center sm:gap-x-2"
         )}>
           <div className={cn(
-            "flex items-center",
+            "relative flex items-center",
             "col-span-2 row-start-1 w-full",
             isExpandedLayout ? "items-start pt-0.5 pb-1" : "px-1.5 sm:order-2 sm:min-w-0 sm:flex-1 sm:px-0"
           )}>
             <div
               className={cn(
                 "min-w-0 flex-1",
-                isExpandedLayout && "relative overflow-hidden px-1 sm:px-1.5",
-                isExpandedLayout && isOverflowing && "scroll-fade-y",
-                isExpandedLayout && canScrollUp && "scroll-fade-top",
-                isExpandedLayout && canScrollDown && "scroll-fade-bottom"
+                isExpandedLayout && "relative overflow-hidden pl-1 sm:pl-1.5 pr-0",
+                isExpandedLayout && scrollMaskClass
               )}
             >
               <textarea
@@ -1155,19 +1164,30 @@ export function ChatInput({
                 onPaste={handlePaste}
                 onScroll={updateScrollMask}
                 placeholder={placeholder}
-                rows={1}
+                rows={3}
                 disabled={isTyping || isUploading}
                 className={cn(
                   "block w-full min-w-0 resize-none border-0 bg-transparent py-0 text-[16px] leading-[26px] placeholder:text-muted-foreground focus:outline-none focus:ring-0 select-text [overflow-wrap:anywhere] sm:text-[16.5px]",
                   isExpandedLayout
-                    ? "px-0"
+                    ? cn(
+                        "px-0",
+                        showExpandButton &&
+                          (dictationEnabled
+                            ? "max-[360px]:pr-[94px] sm:pr-[98px]"
+                            : "max-[360px]:pr-11 sm:pr-12")
+                      )
                     : "h-[26px] overflow-hidden px-0.5 scrollbar-none transition-colors sm:px-1",
-                  isExpandedLayout && (isFullyExpanded ? "min-h-[150px] sm:min-h-[300px]" : "min-h-[25px]")
+                  isExpandedLayout && isFullyExpanded && "min-h-[150px] sm:min-h-[300px]"
                 )}
               />
             </div>
             {showExpandButton && (
-              <div className="hidden sm:flex max-[360px]:flex shrink-0 items-center justify-center pl-1 pr-0.5 sm:pr-1">
+              <div
+                className={cn(
+                  "hidden sm:flex max-[360px]:flex absolute top-0.5 z-10 shrink-0 items-center justify-center",
+                  dictationEnabled ? "right-[50px] sm:right-[52px]" : "right-0.5 sm:right-1"
+                )}
+              >
                 {renderExpandButton()}
               </div>
             )}

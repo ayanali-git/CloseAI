@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadingButtonLabel } from "@/components/ui/button";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -12,6 +12,7 @@ import { AnimatedArrowUpRight } from "@/components/ui/animated";
 import { AlertCircle, X, Phone, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CountDropdownMenu } from "@/components/ui/count-dropdown-menu";
+import { useInputScrollMask } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 
@@ -51,6 +52,16 @@ export function LoginModal({
   const [authMode, setAuthMode] = useState<"email" | "phone">("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: emailScrollMaskClass,
+    updateScrollMask: updateEmailScrollMask,
+  } = useInputScrollMask(emailInputRef, [email, authMode, open]);
+  const {
+    scrollMaskClass: phoneScrollMaskClass,
+    updateScrollMask: updatePhoneScrollMask,
+  } = useInputScrollMask(phoneInputRef, [phone, authMode, open]);
   const [countryCode, setCountryCode] = useState("IN");
   const [loading, setLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(initialError || null);
@@ -443,6 +454,7 @@ export function LoginModal({
                 )}
               >
                 <input
+                  ref={emailInputRef}
                   type="email"
                   name="email"
                   id="email"
@@ -461,8 +473,12 @@ export function LoginModal({
                       setErrors(validateEmail(e.currentTarget.value));
                     }
                   }}
+                  onScroll={updateEmailScrollMask}
                   placeholder="Email address"
-                  className="w-full h-full bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0"
+                  className={cn(
+                    "w-full h-full min-w-0 bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0",
+                    emailScrollMaskClass
+                  )}
                 />
               </div>
               {submitted && errors.email && (
@@ -492,6 +508,7 @@ export function LoginModal({
                   )}
                 >
                   <input
+                    ref={phoneInputRef}
                     type="tel"
                     name="tel"
                     id="tel"
@@ -504,8 +521,12 @@ export function LoginModal({
                         setErrors(validatePhone(e.target.value));
                       }
                     }}
+                    onScroll={updatePhoneScrollMask}
                     placeholder="Phone number"
-                    className="w-full h-full bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0"
+                    className={cn(
+                      "w-full h-full min-w-0 bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0",
+                      phoneScrollMaskClass
+                    )}
                   />
                 </div>
                 {submitted && errors.phone && (

@@ -7,6 +7,7 @@ import { OverflowMarquee } from "@/components/ui/animated";
 import { useModalTheme } from "@/hooks/use-modal-theme";
 import { Chat } from "@/lib/chat-service";
 import { cn } from "@/lib/utils";
+import { useInputScrollMask } from "@/components/ui/input";
 import {
   Search,
   X,
@@ -367,6 +368,11 @@ export function SearchModal({
   const { setPendingPreviewFile } = useSidebarContext();
   const { isGuest } = useModalTheme(isGuestProp, open);
   const [query, setQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [query, open]);
   const [activeCategory, setActiveCategory] = useState<SearchCategory>("all");
   const [keyboardNavIndex, setKeyboardNavIndex] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -680,22 +686,27 @@ export function SearchModal({
         {/* Top Search Input Bar */}
         <div
           className={cn(
-            "relative shrink-0 flex items-center gap-3 px-4 h-10 h-[68px] min-h-[68px] transition-colors duration-200",
+            "relative shrink-0 flex items-center px-4 h-10 h-[68px] min-h-[68px] transition-colors duration-200",
             query.trim().length === 0 && showHeaderBorder
               ? "border-b border-border/80 dark:border-white/10"
               : "border-b border-transparent"
           )}
         >
           <input
+            ref={searchInputRef}
             type="text"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
+            onScroll={updateSearchScrollMask}
             onKeyDown={handleKeyDown}
             placeholder="Search anything"
             aria-label="Search anything"
-            className="peer flex-1 min-w-0 bg-transparent text-base sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal"
+            className={cn(
+              "peer flex-1 min-w-0 bg-transparent text-base sm:text-[16px] text-foreground placeholder:text-muted-foreground outline-none border-none focus:outline-none focus:ring-0 leading-normal",
+              searchScrollMaskClass
+            )}
           />
-          <Search aria-hidden="true" className="order-first w-5 h-5 shrink-0 pointer-events-none text-muted-foreground peer-focus:text-foreground" />
+          <Search aria-hidden="true" className="order-first mr-3 w-5 h-5 shrink-0 pointer-events-none text-muted-foreground peer-focus:text-foreground" />
 
           {/* Right Actions: Clear Text Button + Divider + Close Button */}
           <div className="flex items-center shrink-0 gap-1 h-10">
@@ -707,7 +718,7 @@ export function SearchModal({
                     handleQueryChange("");
                   }}
                   className={cn(
-                    "h-10 px-4 rounded-full flex items-center justify-center text-[13.5px] font-normal text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none shrink-0 hover:bg-secondary active:bg-secondary focus-visible:z-10",
+                    "h-10 px-3 rounded-full flex items-center justify-center text-[13.5px] font-normal text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none shrink-0 hover:bg-secondary active:bg-secondary focus-visible:z-10",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2",
                     isGuest
                       ? "focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#303030]"

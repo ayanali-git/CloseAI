@@ -21,13 +21,22 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 export default function LandingPage() {
   const router = useRouter();
   const { user } = useAuth();
   const [heroPrompt, setHeroPrompt] = useState("");
+  const heroTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    scrollMaskClass: heroScrollMaskClass,
+    updateScrollMask: updateHeroScrollMask,
+  } = useTextareaScrollMask(heroTextareaRef, [heroPrompt]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { isListening, dictationEnabled, toggleDictation, stopDictation } =
     useDictation({
@@ -50,6 +59,17 @@ export default function LandingPage() {
   const leftCaptionRef = useRef<HTMLDivElement>(null);
   const lastCaptionRef = useRef<HTMLDivElement>(null);
 
+  // Full-screen Voyager scroll-to-card choreography refs
+  const mainRef = useRef<HTMLElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const spotlightSectionRef = useRef<HTMLElement>(null);
+  const leftColumnRef = useRef<HTMLDivElement>(null);
+  const slotMediaRef = useRef<HTMLDivElement>(null);
+  const rightColumnRef = useRef<HTMLDivElement>(null);
+  const overlayContainerRef = useRef<HTMLDivElement>(null);
+  const overlayBoxRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const left = leftCaptionRef.current;
     const last = lastCaptionRef.current;
@@ -63,6 +83,218 @@ export default function LandingPage() {
     observer.observe(left);
     observer.observe(last);
     return () => observer.disconnect();
+  }, []);
+
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
+  useIsomorphicLayoutEffect(() => {
+    const main = mainRef.current;
+    const runway = runwayRef.current;
+    const heroSection = heroSectionRef.current;
+    const section = spotlightSectionRef.current;
+    const leftCol = leftColumnRef.current;
+    const slotMedia = slotMediaRef.current;
+    const leftCaption = leftCaptionRef.current;
+    const rightCol = rightColumnRef.current;
+    const overlayContainer = overlayContainerRef.current;
+    const overlayBox = overlayBoxRef.current;
+
+    if (
+      !main ||
+      !runway ||
+      !heroSection ||
+      !section ||
+      !leftCol ||
+      !slotMedia ||
+      !leftCaption ||
+      !rightCol ||
+      !overlayContainer ||
+      !overlayBox
+    ) {
+      return;
+    }
+
+    const mq = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const smMq = window.matchMedia("(min-width: 640px)");
+    const EXPAND_END = 0.35;
+    let rafId = 0;
+    let metrics = {
+      landingScroll: 1,
+      startX: 0,
+      startY: 0,
+      startW: 0,
+      startH: 0,
+      startRadius: 2,
+      stageW: 0,
+      stageH: 0,
+      targetX: 0,
+      targetY: 0,
+      targetW: 0,
+      targetH: 0,
+      targetRadius: 2,
+    };
+
+    const clearToSettled = () => {
+      overlayBox.style.visibility = "hidden";
+      overlayBox.style.pointerEvents = "none";
+      slotMedia.style.visibility = "";
+      heroSection.style.opacity = "";
+      heroSection.style.transform = "";
+      leftCaption.style.opacity = "";
+      leftCaption.style.transform = "";
+      rightCol.style.opacity = "";
+      rightCol.style.transform = "";
+    };
+
+    const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const easeInOutQuad = (t: number) =>
+      t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    const applyProgress = () => {
+      if (!mq.matches) {
+        clearToSettled();
+        return;
+      }
+
+      const p = clamp01(window.scrollY / metrics.landingScroll);
+      if (p >= 0.999) {
+        clearToSettled();
+        return;
+      }
+
+      let x: number;
+      let y: number;
+      let w: number;
+      let h: number;
+      let r: number;
+      let revealProgress: number;
+
+      if (p <= EXPAND_END) {
+        // Phase 1: card matching Blogs/Careers (max-w-[1500px], aspect-video sm:aspect-[20/9]) expands to full-bleed.
+        const e1 = easeInOutQuad(p / EXPAND_END);
+        x = lerp(metrics.startX, 0, e1);
+        y = lerp(metrics.startY, 0, e1);
+        w = lerp(metrics.startW, metrics.stageW, e1);
+        h = lerp(metrics.startH, metrics.stageH, e1);
+        r = lerp(metrics.startRadius, 0, e1);
+        revealProgress = 0;
+      } else {
+        // Phase 2: full-bleed image smoothly shrinks down into its left spotlight card slot.
+        const t2 = (p - EXPAND_END) / (1 - EXPAND_END);
+        const e2 = 1 - Math.pow(1 - t2, 1.8);
+        x = lerp(0, metrics.targetX, e2);
+        y = lerp(0, metrics.targetY, e2);
+        w = lerp(metrics.stageW, metrics.targetW, e2);
+        h = lerp(metrics.stageH, metrics.targetH, e2);
+        r = lerp(0, metrics.targetRadius, e2);
+        revealProgress = clamp01((t2 - 0.55) / 0.45);
+      }
+
+      overlayBox.style.position = "absolute";
+      overlayBox.style.left = "0px";
+      overlayBox.style.top = "0px";
+      overlayBox.style.visibility = "visible";
+      overlayBox.style.pointerEvents = "auto";
+      overlayBox.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      overlayBox.style.width = `${w}px`;
+      overlayBox.style.height = `${h}px`;
+      overlayBox.style.borderRadius = `${r}px`;
+
+      slotMedia.style.visibility = "hidden";
+
+      heroSection.style.opacity = String(revealProgress);
+      heroSection.style.transform = `translate3d(0, ${(1 - revealProgress) * 16}px, 0)`;
+
+      leftCaption.style.opacity = String(revealProgress);
+      leftCaption.style.transform = `translate3d(0, ${(1 - revealProgress) * 16}px, 0)`;
+
+      rightCol.style.opacity = String(revealProgress);
+      rightCol.style.transform = `translate3d(0, ${(1 - revealProgress) * 28}px, 0)`;
+    };
+
+    const measure = () => {
+      if (!mq.matches) {
+        clearToSettled();
+        return;
+      }
+
+      const headerH = parseFloat(getComputedStyle(main).paddingTop) || 0;
+      const heroDocTop = heroSection.getBoundingClientRect().top + window.scrollY;
+      const spotlightDocTop = section.getBoundingClientRect().top + window.scrollY;
+      const landingScroll = Math.max(1, heroDocTop - headerH);
+
+      const overlayRect = overlayContainer.getBoundingClientRect();
+      const stageW = overlayRect.width;
+      const stageH = Math.max(1, overlayRect.height);
+      const padY = parseFloat(getComputedStyle(overlayContainer).paddingTop) || 0;
+      const sectionRect = section.getBoundingClientRect();
+      const sectionCs = getComputedStyle(section);
+      const sectionPadL = parseFloat(sectionCs.paddingLeft) || 0;
+      const sectionPadR = parseFloat(sectionCs.paddingRight) || 0;
+      const startX = sectionRect.left + sectionPadL;
+      const startW = Math.max(1, sectionRect.width - sectionPadL - sectionPadR);
+      const startAspect = smMq.matches ? 20 / 9 : 16 / 9;
+      const startH = Math.max(1, Math.min(stageH - padY * 2, startW / startAspect));
+      const startY = (stageH - startH) / 2;
+      const prevRadius = overlayBox.style.borderRadius;
+      overlayBox.style.borderRadius = "";
+      const startRadius =
+        parseFloat(getComputedStyle(overlayBox).borderTopLeftRadius) || 0;
+      overlayBox.style.borderRadius = prevRadius;
+
+      const slotRect = slotMedia.getBoundingClientRect();
+      const leftColPaddingTop = parseFloat(getComputedStyle(leftCol).paddingTop) || 0;
+      const targetRadius = parseFloat(getComputedStyle(slotMedia).borderTopLeftRadius) || 2;
+
+      metrics = {
+        landingScroll,
+        startX,
+        startY,
+        startW,
+        startH,
+        startRadius,
+        stageW,
+        stageH,
+        targetX: slotRect.left,
+        targetY: spotlightDocTop - heroDocTop + leftColPaddingTop,
+        targetW: slotRect.width,
+        targetH: slotRect.height,
+        targetRadius,
+      };
+
+      applyProgress();
+    };
+
+    const scheduleApply = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        applyProgress();
+      });
+    };
+
+    measure();
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(slotMedia);
+    resizeObserver.observe(heroSection);
+    resizeObserver.observe(section);
+    resizeObserver.observe(runway);
+    resizeObserver.observe(overlayContainer);
+
+    window.addEventListener("scroll", scheduleApply, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    mq.addEventListener("change", measure);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", scheduleApply);
+      window.removeEventListener("resize", measure);
+      mq.removeEventListener("change", measure);
+    };
   }, []);
 
   const handleHeroSubmit = (e: React.FormEvent) => {
@@ -132,11 +364,54 @@ export default function LandingPage() {
     >
       <MarketingHeader />
 
-      <main className="flex-1">
+      <main
+        ref={mainRef}
+        className="flex-1 pt-[var(--marketing-header-height)]"
+      >
+        {/* Full-screen Voyager scroll runway */}
+        <div
+          ref={runwayRef}
+          aria-hidden="true"
+          className="h-[calc(100svh-var(--marketing-header-height))] motion-reduce:hidden"
+        />
+
+        {/* Fixed Voyager layer: starts matching Blogs/Careers (max-w-[1500px], aspect-video sm:aspect-[20/9], rounded-sm), expands full-screen, then shrinks into the left spotlight slot */}
+        <div
+          ref={overlayContainerRef}
+          className="fixed left-0 top-[var(--marketing-header-height)] bottom-0 z-20 py-6 sm:py-8 pointer-events-none motion-reduce:hidden"
+          style={{ right: "var(--scrollbar-compensation, 0px)" }}
+        >
+          <div className="w-full h-full max-w-[1500px] mx-auto px-6 sm:px-8 flex items-center justify-center">
+            <div
+              ref={overlayBoxRef}
+              className="pointer-events-auto relative w-full aspect-video sm:aspect-[20/9] max-h-full rounded-sm overflow-hidden bg-background will-change-transform"
+            >
+              <Link
+                href="/business/enterprise"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="block relative w-full h-full"
+              >
+                <Image
+                  src="/assets/images/closeai-voyager.png"
+                  alt=""
+                  fill
+                  sizes="100vw"
+                  className="object-cover object-center"
+                  priority
+                />
+              </Link>
+            </div>
+          </div>
+        </div>
+
         {/* ---------------------------------------------------------------- */}
         {/* HERO PROMPT DOCK */}
         {/* ---------------------------------------------------------------- */}
-        <section className="min-h-[calc(100svh-180px)] sm:min-h-[calc(100svh-300px)] lg:min-h-[calc(100vh-350px)] flex flex-col items-center justify-center pt-8 pb-4 px-6 sm:px-8 text-center max-w-4xl mx-auto">
+        <section
+          ref={heroSectionRef}
+          className="min-h-[calc(100svh-180px)] sm:min-h-[calc(100svh-300px)] lg:min-h-[calc(100vh-350px)] flex flex-col items-center justify-center pt-8 pb-4 px-6 sm:px-8 text-center max-w-4xl mx-auto"
+        >
           <h1 className="text-3xl xl:text-4xl font-medium tracking-tight text-foreground mb-8">
             What can I help with?
           </h1>
@@ -148,13 +423,15 @@ export default function LandingPage() {
           >
             <div
               className={cn(
-                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border p-3 flex items-end gap-2 transition-all cursor-text select-text",
-                user ? "dark:bg-[#101010] border-border/80" : "dark:bg-[#303030] border-border/80 dark:border-white/10",
+                "relative w-full rounded-[25px] sm:rounded-3xl bg-white border border-border/80 dark:border-none p-3 flex items-end gap-2 transition-all cursor-text select-text",
+                user ? "dark:bg-[#101010]" : "dark:bg-[#303030] dark:border-white/10",
               )}
             >
               <textarea
+                ref={heroTextareaRef}
                 value={heroPrompt}
                 onChange={(e) => setHeroPrompt(e.target.value)}
+                onScroll={updateHeroScrollMask}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -164,9 +441,12 @@ export default function LandingPage() {
                 placeholder="Ask CloseAI"
                 rows={3}
                 disabled={isSubmitting}
-                className="flex-1 min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text"
+                className={cn(
+                  "block w-full min-w-0 bg-transparent resize-none text-[17px] font-normal placeholder:text-muted-foreground transition-colors outline-none border-none ring-0 leading-relaxed cursor-text select-text",
+                  heroScrollMaskClass
+                )}
               />
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 {dictationEnabled && (
                   <DictationButton
                     isListening={isListening}
@@ -258,13 +538,17 @@ export default function LandingPage() {
         {/* ---------------------------------------------------------------- */}
         {/* FEATURED SPOTLIGHT (Sticky Left + Scrolling Right on Medium & Large Screens, Stacked on Mobile) */}
         {/* ---------------------------------------------------------------- */}
-        <section className="px-6 sm:px-8 max-w-[1500px] mx-auto mt-9 sm:mt-12 pb-20 lg:pb-28">
+        <section
+          ref={spotlightSectionRef}
+          className="px-6 sm:px-8 max-w-[1500px] mx-auto mt-9 sm:mt-12 pb-20 lg:pb-28"
+        >
           <div
             className="relative flex flex-col md:flex-row justify-between gap-8 md:gap-10 lg:gap-12 xl:gap-14"
             onMouseLeave={() => setHoveredSpotlight(null)}
           >
             {/* STICKY LEFT COLUMN TRACK */}
             <div
+              ref={leftColumnRef}
               className="w-full md:w-[56%] lg:w-[58%] xl:w-[70%] relative md:sticky md:top-[var(--marketing-header-height)] md:self-start md:pb-[var(--caption-padding)]"
               style={{ "--caption-padding": Math.max(0, -captionDifference) + "px" } as React.CSSProperties}
             >
@@ -279,13 +563,15 @@ export default function LandingPage() {
               >
                 {/* Big Card */}
                 <div
-                  className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black transition-all duration-300"
+                  ref={slotMediaRef}
+                  className="relative w-full aspect-[1280/714] rounded-sm overflow-hidden bg-black"
                 >
                   <Image
                     src="/assets/images/closeai-voyager.png"
                     alt="Introducing CloseAI Voyager"
                     fill
-                    className="object-cover"
+                    sizes="(min-width: 1280px) 1000px, (min-width: 768px) 60vw, 100vw"
+                    className="object-cover object-center"
                     priority
                   />
                 </div>
@@ -294,7 +580,7 @@ export default function LandingPage() {
                 <div ref={leftCaptionRef} className="mt-4 flex flex-col gap-5 max-w-3xl">
                   <h2
                     className={cn(
-                      "2xl:whitespace-nowrap text-4xl sm:text-5xl font-medium tracking-tight leading-snug transition-colors",
+                      "2xl:whitespace-nowrap text-3xl sm:text-4xl xl:text-5xl font-medium tracking-tight leading-snug transition-colors",
                       hoveredSpotlight === null || hoveredSpotlight === 0 ? "text-foreground" : "text-muted-foreground"
                     )}
                   >
@@ -313,6 +599,7 @@ export default function LandingPage() {
 
             {/* SCROLLING RIGHT COLUMN: 3 Items Stream (one by one) */}
             <div
+              ref={rightColumnRef}
               className="w-full md:w-[36%] lg:w-[38%] xl:w-[30%] flex flex-col gap-8 lg:gap-10 md:pb-[var(--caption-padding)]"
               style={{ "--caption-padding": Math.max(0, captionDifference) + "px" } as React.CSSProperties}
             >

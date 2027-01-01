@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadingButtonLabel } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -13,7 +13,11 @@ import {
 } from "@/lib/user-preferences";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
 
@@ -29,6 +33,11 @@ export function PersonalizationPanel() {
     enableMemory: true,
   });
   const [saved, setSaved] = useState<PersonalizationPrefs | null>(null);
+  const instructionsRef = useRef<HTMLTextAreaElement>(null);
+  const { scrollMaskClass, updateScrollMask } = useTextareaScrollMask(
+    instructionsRef,
+    [prefs.customInstructions, mounted]
+  );
   const { isListening, dictationEnabled, toggleDictation, stopDictation } =
     useDictation({
       value: prefs.customInstructions,
@@ -114,14 +123,19 @@ export function PersonalizationPanel() {
           )}
         >
           <textarea
+            ref={instructionsRef}
             id="instructions"
             value={prefs.customInstructions}
             onChange={(e) =>
               setPrefs({ ...prefs, customInstructions: e.target.value })
             }
+            onScroll={updateScrollMask}
             placeholder="Anything CloseAI should know about you or how you like replies."
-            rows={4}
-            className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 resize-none border-0"
+            rows={3}
+            className={cn(
+              "w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-base placeholder:text-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 resize-none border-0",
+              scrollMaskClass
+            )}
           />
           {dictationEnabled && (
             <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
@@ -129,7 +143,7 @@ export function PersonalizationPanel() {
                 isListening={isListening}
                 onToggle={toggleDictation}
                 disabled={!mounted || saving}
-                size="sm"
+                size="lg"
                 tone="surface"
                 preserveFocus
               />

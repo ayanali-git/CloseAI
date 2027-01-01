@@ -72,7 +72,7 @@ export function ImagePreview({
       <AnimatePresence>
         {isOpen && (
           <PreviewDialog
-            kind="image"
+            activePreviewKind="image"
             title={alt || "Image preview"}
             isGuest={isGuestMode}
             onOpenChange={setIsOpen}

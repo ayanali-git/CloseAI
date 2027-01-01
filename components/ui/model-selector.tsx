@@ -34,7 +34,7 @@ export function supportsFast(selection: string, variant: number) {
   return selection !== "Default" || VARIANTS[variant]?.model === astra;
 }
 
-const position = { align: "center", sideOffset: 5, collisionPadding: 8 } as const;
+const position = { align: "center", sideOffset: 5, collisionPadding: 8, updatePositionStrategy: "always" } as const;
 // Starting phase and vertical position, in percent of the filled track.
 const specks = [
   [6, 24], [11, 65], [20, 53], [25, 77], [29, 32], [34, 51],
@@ -86,8 +86,18 @@ export default function ModelSelector({
   const [labelActive, setLabelActive] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  // Radix observes the actual anchor, including changes to the message area's width.
-  const anchor = narrow ? composerRef : trigger;
+  // Keep horizontal centering on the trigger while snapping vertical gap to the outer composer pill.
+  const desktopAnchor = useRef<{ getBoundingClientRect: () => DOMRect }>({
+    getBoundingClientRect: () => {
+      const button = trigger.current?.getBoundingClientRect();
+      const pill = composerRef.current?.getBoundingClientRect();
+      if (button && pill) {
+        return new DOMRect(button.left, pill.top, button.width, pill.height);
+      }
+      return button ?? pill ?? new DOMRect();
+    },
+  });
+  const anchor = narrow ? composerRef : desktopAnchor;
   const modelButton = useRef<HTMLButtonElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const [directDrag, setDirectDrag] = useState(false);
@@ -216,7 +226,7 @@ export default function ModelSelector({
                   onLoginRequired && "dark:hover:bg-[#404040]"
                 )}
               >
-                {!open && fast && <Zap size={20} fill="currentColor" className="shrink-0 text-send-btn" />}
+                {!open && fast && <Zap size={20} fill="currentColor" />}
                 <OverflowMarquee active={!open && labelActive} text={open ? action : onLoginRequired ? name : modelLabel} />
               </button>
             </Popover.Trigger>
@@ -248,7 +258,7 @@ export default function ModelSelector({
                     onClick={() => onFastChange(!fast)}
                     className={cn("absolute top-1 grid h-10 w-10 place-items-center rounded-xl text-muted-foreground transition-colors outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-[#101010]", activeFast ? "model-fast-active" : "hover:bg-secondary hover:text-foreground", "-left-2")}
                   >
-                    <Zap size={20} fill="currentColor" strokeWidth={2.5} />
+                    <Zap size={20} fill="currentColor" />
                   </button>
                 </ControlTip>
               )}
@@ -423,7 +433,7 @@ export default function ModelSelector({
           className={cn(
             "z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none",
             narrow ? "w-[var(--radix-popper-anchor-width)]" : "w-[280px] max-w-[var(--radix-popper-available-width)]",
-            "max-h-[var(--radix-popper-available-height)] flex flex-col overflow-hidden p-1.5"
+            "max-h-[var(--radix-popper-available-height)] flex flex-col overflow-hidden pt-2.5 px-3 pb-2.5 sm:pt-3 sm:px-3 sm:pb-3"
           )}
           onEscapeKeyDown={(event) => {
             event.preventDefault();
@@ -457,9 +467,9 @@ export default function ModelSelector({
                   <Menu.Sub open={olderOpen} onOpenChange={setOlderOpen}>
                     <Menu.SubTrigger className="group/model-row flex h-10 cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 outline-none hover:bg-secondary focus-visible:bg-secondary data-[highlighted]:bg-secondary data-[state=open]:bg-secondary dark:hover:bg-[#202020] dark:focus-visible:bg-[#202020] dark:data-[highlighted]:bg-[#202020] dark:data-[state=open]:bg-[#202020]">{olderLabel}</Menu.SubTrigger>
                     <Menu.Portal>
-                      {/* Include the parent's 7px inset and lift the first row by the child's 5px inset. */}
+                      {/* Include the parent's 13px inset and lift the first row by the child's 5px inset. */}
                       <Menu.SubContent
-                        sideOffset={7 + DESKTOP_MENU_GAP}
+                        sideOffset={13 + DESKTOP_MENU_GAP}
                         alignOffset={-4}
                         collisionPadding={8}
                         className="z-[100] rounded-[25px] sm:rounded-3xl border border-border/80 bg-white dark:bg-[#101010] text-foreground text-base outline-none w-[280px] max-w-[var(--radix-popper-available-width)] p-1.5"

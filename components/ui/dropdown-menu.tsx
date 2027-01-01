@@ -13,24 +13,23 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
 export function MenuScrollArea({ children }: React.PropsWithChildren) {
+  const maskRef = React.useRef<HTMLDivElement>(null);
   const viewportRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
 
   const updateMask = React.useCallback(() => {
+    const mask = maskRef.current;
     const viewport = viewportRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return;
+    if (!mask || !viewport) return;
 
     const { scrollTop, scrollHeight, clientHeight } = viewport;
     const overflow = scrollHeight - clientHeight;
-    viewport.toggleAttribute("data-scrollable", overflow > 1);
-    // Keep the fade aligned to the viewport while leaving the native scrollbar outside the mask.
-    content.classList.toggle("scroll-fade-y", overflow > 1);
-    content.classList.toggle("scroll-fade-top", scrollTop > 1);
-    content.classList.toggle("scroll-fade-bottom", overflow - scrollTop > 1);
-    const { style } = content;
-    style.maskPosition = style.webkitMaskPosition = `0 ${scrollTop}px`;
-    style.maskSize = style.webkitMaskSize = `100% ${clientHeight}px`;
+    const isOverflowing = overflow > 1;
+    viewport.toggleAttribute("data-scrollable", isOverflowing);
+    // Fade the entire scroll viewport (items + native scrollbar) to match the chat input pill.
+    mask.classList.toggle("scroll-fade-y", isOverflowing);
+    mask.classList.toggle("scroll-fade-top", isOverflowing && scrollTop > 1);
+    mask.classList.toggle("scroll-fade-bottom", isOverflowing && overflow - scrollTop > 1);
   }, []);
 
   useIsomorphicLayoutEffect(() => {
@@ -46,22 +45,24 @@ export function MenuScrollArea({ children }: React.PropsWithChildren) {
   }, [updateMask]);
 
   return (
-    <div
-      ref={viewportRef}
-      data-menu-scroll
-      className="min-h-0 overflow-x-hidden overflow-y-auto max-sm:data-[scrollable]:pr-1.5"
-      onScroll={updateMask}
-      onPointerCancelCapture={(event) => {
-        // Native touch scrolling cancels the row press. Clear its highlight together with its login label.
-        const viewport = event.currentTarget;
-        const focused = document.activeElement;
-        if (focused?.matches('[role^="menuitem"]') && viewport.contains(focused)) {
-          viewport.closest<HTMLElement>('[role="menu"]')?.focus({ preventScroll: true });
-        }
-      }}
-    >
-      <div ref={contentRef} style={{ maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}>
-        {children}
+    <div ref={maskRef} className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        ref={viewportRef}
+        data-menu-scroll
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto max-sm:data-[scrollable]:pr-1.5"
+        onScroll={updateMask}
+        onPointerCancelCapture={(event) => {
+          // Native touch scrolling cancels the row press. Clear its highlight together with its login label.
+          const viewport = event.currentTarget;
+          const focused = document.activeElement;
+          if (focused?.matches('[role^="menuitem"]') && viewport.contains(focused)) {
+            viewport.closest<HTMLElement>('[role="menu"]')?.focus({ preventScroll: true });
+          }
+        }}
+      >
+        <div ref={contentRef}>
+          {children}
+        </div>
       </div>
     </div>
   );

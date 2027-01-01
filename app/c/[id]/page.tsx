@@ -39,9 +39,10 @@ import {
   Folders,
   FolderOpen,
 } from "lucide-react";
-import { getFileUrl } from "@/lib/file-utils";
+import { getFileUrl, isImageFile } from "@/lib/file-utils";
 import { CloseAIIcon } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { useInputScrollMask } from "@/components/ui/input";
 import {
   Tooltip,
   TooltipContent,
@@ -187,6 +188,14 @@ export default function ActiveChatPage() {
   const [isHeaderRenaming, setIsHeaderRenaming] = useState(false);
   const measuredTitleWidthRef = useRef<number>(0);
   const headerRenameRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: headerRenameScrollMaskClass,
+    updateScrollMask: updateHeaderRenameScrollMask,
+  } = useInputScrollMask(headerRenameRef, [
+    headerRenameDraft,
+    headerRenameWidth,
+    isHeaderRenaming,
+  ]);
   useEffect(() => {
     measuredTitleWidthRef.current = 0;
     setHeaderRenameWidth(null);
@@ -242,12 +251,15 @@ export default function ActiveChatPage() {
     return getFileUrl(activePreviewFile);
   }, [activePreviewFile]);
 
+  const activePreviewKind =
+    activePreviewFile && isImageFile(activePreviewFile) ? "image" : "file";
+
   const handleDownloadActiveFile = () => {
     if (!previewFileUrl) return;
     const a = document.createElement("a");
     a.href = previewFileUrl;
     a.download =
-      activePreviewFile?.name || activePreviewFile?.filename || "file";
+      activePreviewFile?.name || activePreviewFile?.filename || activePreviewKind;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1400,7 +1412,7 @@ export default function ActiveChatPage() {
                 <span className="text-foreground font-semibold text-[14.5px] sm:text-base truncate max-w-[260px] sm:max-w-md select-none">
                   {activePreviewFile.name ||
                     activePreviewFile.filename ||
-                    "File"}
+                    (activePreviewKind === "image" ? "Image" : "File")}
                 </span>
               </div>
 
@@ -1414,7 +1426,7 @@ export default function ActiveChatPage() {
                           type="button"
                           onClick={handleDownloadActiveFile}
                           className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                          aria-label="Download file"
+                          aria-label={`Download ${activePreviewKind}`}
                         >
                           <Download className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                         </button>
@@ -1424,7 +1436,7 @@ export default function ActiveChatPage() {
                         sideOffset={5}
                         className="text-base"
                       >
-                        Download file
+                        Download {activePreviewKind}
                       </TooltipContent>
                     </Tooltip>
                   )}
@@ -1435,7 +1447,7 @@ export default function ActiveChatPage() {
                         type="button"
                         onClick={handleClosePreview}
                         className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none focus:outline-none select-none shrink-0"
-                        aria-label="Close preview"
+                        aria-label={`Close ${activePreviewKind}`}
                       >
                         <X className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                       </button>
@@ -1446,7 +1458,7 @@ export default function ActiveChatPage() {
                       sideOffset={5}
                       className="text-base"
                     >
-                      Close preview
+                      Close {activePreviewKind}
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -1540,6 +1552,7 @@ export default function ActiveChatPage() {
                                     : undefined
                                 }
                                 onChange={(event) => setHeaderRenameDraft(event.target.value)}
+                                onScroll={updateHeaderRenameScrollMask}
                                 onFocus={(event) => event.currentTarget.select()}
                                 onClick={(event) => event.stopPropagation()}
                                 onBlur={async () => {
@@ -1581,7 +1594,10 @@ export default function ActiveChatPage() {
                                   }
                                   if (event.key === "Enter") event.currentTarget.blur();
                                 }}
-                                className="chat-title-rename min-w-0 max-w-full shrink border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none"
+                                className={cn(
+                                  "chat-title-rename min-w-0 max-w-full shrink border-0 bg-transparent p-0 text-base font-medium text-foreground outline-none",
+                                  headerRenameScrollMaskClass
+                                )}
                               />
                             ) : cleanTitle ? (
                               <OverflowMarquee

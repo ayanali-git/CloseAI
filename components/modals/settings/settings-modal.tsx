@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
+import { useInputScrollMask } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { LoginModal } from "@/components/modals/log-in-modal";
@@ -80,6 +81,11 @@ export function SettingsModal({
   // The search bar is only for signed-in users. `Boolean(user)` (instead of
   // `!isGuest`) means it never flashes on screen while auth is still loading.
   const showSearch = Boolean(user);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [query, open, showSearch]);
 
   // Search works on every screen size for signed-in users (same header on
   // mobile and desktop). Guests never filter, even if a stale query exists.
@@ -312,21 +318,27 @@ export function SettingsModal({
                       size={20}
                     />
                   </button>
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape") {
-                        setSearchQuery("");
-                      }
-                    }}
-                    placeholder="Search settings"
-                    aria-label="Search settings"
-                    // 16px on small screens so iOS Safari doesn't zoom the page on focus
-                    className=
-                      "w-full h-10 rounded-full bg-transparent border border-border/80 dark:border-white/10 pl-10 pr-4 text-base min-[1280px]:text-base placeholder:text-foreground outline-none focus:outline-none transition-colors"
-                  />
+                  <label className="flex items-center w-full h-10 rounded-full bg-transparent border border-border/80 dark:border-white/10 pl-10 pr-4 transition-colors cursor-text">
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onScroll={updateSearchScrollMask}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setSearchQuery("");
+                        }
+                      }}
+                      placeholder="Search settings"
+                      aria-label="Search settings"
+                      // 16px on small screens so iOS Safari doesn't zoom the page on focus
+                      className={cn(
+                        "h-full w-full min-w-0 bg-transparent border-0 p-0 text-base min-[1280px]:text-base placeholder:text-foreground outline-none focus:outline-none",
+                        searchScrollMaskClass
+                      )}
+                    />
+                  </label>
                 </div>
               ) : null}
             </div>

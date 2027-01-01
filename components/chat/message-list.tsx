@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { User } from "@supabase/supabase-js";
 import { Message } from "@/lib/chat-service";
 import { CloseAIIcon } from "@/components/brand/logo";
+import { useInputScrollMask } from "@/components/ui/input";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -78,7 +79,11 @@ import {
 import { ImagePreview } from "@/components/modals/image-preview-modal";
 import { getFileIconInfo } from "@/lib/file-utils";
 import { preprocessContent } from "@/lib/preprocess-markdown";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
 
 export function TemporaryChatDashedBorder({
   className,
@@ -572,6 +577,11 @@ function ChangePromptInput({
 }) {
   const { isListening, dictationEnabled, toggleDictation, stopDictation } =
     useDictation({ value, onChange });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: inputScrollMaskClass,
+    updateScrollMask: updateInputScrollMask,
+  } = useInputScrollMask(inputRef, [value]);
 
   const submit = () => {
     if (!value.trim()) return;
@@ -587,10 +597,12 @@ function ChangePromptInput({
     >
       <div className="relative flex items-center justify-between gap-1.5 bg-transparent">
         <input
+          ref={inputRef}
           type="text"
           placeholder="Ask anything"
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          onScroll={updateInputScrollMask}
           onKeyDown={(e) => {
             e.stopPropagation();
             if (e.key === "Enter" && value.trim()) {
@@ -598,7 +610,10 @@ function ChangePromptInput({
               submit();
             }
           }}
-          className="w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0"
+          className={cn(
+            "w-full bg-transparent placeholder:text-muted-foreground text-sm outline-none py-1 font-normal min-w-0",
+            inputScrollMaskClass
+          )}
         />
         <div className="flex items-center gap-1 shrink-0">
           {dictationEnabled && (
@@ -668,6 +683,10 @@ export function MessageList({
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [editDraftText, setEditDraftText] = useState<string>("");
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    scrollMaskClass: editScrollMaskClass,
+    updateScrollMask: updateEditScrollMask,
+  } = useTextareaScrollMask(editTextareaRef, [editDraftText, editingMessageId]);
   const {
     isListening: isEditListening,
     dictationEnabled: editDictationEnabled,
@@ -1121,7 +1140,9 @@ export function MessageList({
                           e.target.scrollHeight,
                           280
                         )}px`;
+                        updateEditScrollMask();
                       }}
+                      onScroll={updateEditScrollMask}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" && !e.shiftKey) {
                           e.preventDefault();
@@ -1138,7 +1159,10 @@ export function MessageList({
                         Math.max(editDraftText.split("\n").length, 2),
                         8
                       )}
-                      className="w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-base sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text"
+                      className={cn(
+                        "w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 resize-none text-base sm:text-[15.5px] leading-relaxed text-bubble-foreground placeholder:text-bubble-foreground/50 select-text",
+                        editScrollMaskClass
+                      )}
                     />
                     <div className="flex items-center justify-end gap-2 mt-2 pt-1 select-none">
                       {editDictationEnabled && (

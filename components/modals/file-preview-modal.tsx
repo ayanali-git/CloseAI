@@ -190,7 +190,7 @@ function FilePreview({
 
   return (
     <PreviewDialog
-      kind="file"
+      activePreviewKind={isImg ? "image" : "file"}
       title={fileName}
       isGuest={isGuestMode}
       onOpenChange={onOpenChange}

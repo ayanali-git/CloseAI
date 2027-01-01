@@ -50,7 +50,7 @@ export default function CareersPage() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/company/contact"
-            className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+            className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
           >
             Contact Us
           </Link>
@@ -177,7 +177,7 @@ export default function CareersPage() {
 
       {/* 3. HERO TEAM PHOTO BANNER */}
       <section className="mb-20 sm:mb-28">
-        <div className="relative w-full aspect-[10/9] sm:aspect-[20/9] rounded-sm overflow-hidden bg-black transition-all duration-300">
+        <div className="relative w-full aspect-video sm:aspect-[20/9] rounded-sm overflow-hidden bg-black transition-all duration-300">
           <img
             src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1600&q=80"
             alt="CloseAI collaborating in workspace"
@@ -300,19 +300,17 @@ export default function CareersPage() {
               validate rigorously, and deploy responsibly to billions of people.
             </p>
             <div className="pt-2">
-              <Button
-                asChild
-                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+              <Link
+                href="/research/overview"
+                className="group inline-flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 bg-card text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
-                <Link href="/research/overview">
-                  <span>Explore research</span>
-                  <AnimatedArrow size={20} />
-                </Link>
-              </Button>
+                <span>Explore research</span>
+                <AnimatedArrow size={20} />
+              </Link>
             </div>
           </div>
 
-          <div className="order-1 md:order-2 relative w-full aspect-[2/1] md:aspect-[4/3] rounded-sm overflow-hidden bg-black transition-all duration-300">
+          <div className="order-1 md:order-2 relative w-full aspect-video sm:aspect-[20/9] rounded-sm overflow-hidden bg-muted">
             <img
               src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1000&q=80"
               alt="Researchers and engineers collaborating in frontier workspace"
@@ -324,7 +322,7 @@ export default function CareersPage() {
 
         {/* Spotlight 2: Learning by doing */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
-          <div className="relative w-full aspect-[2/1] md:aspect-[4/3] rounded-sm overflow-hidden bg-black transition-all duration-300">
+          <div className="relative w-full aspect-video sm:aspect-[20/9] rounded-sm overflow-hidden bg-muted">
             <img
               src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
               alt="Team members collaborating and validating systems"
@@ -346,15 +344,13 @@ export default function CareersPage() {
               real users, strict guardrails, and real-world feedback loops.
             </p>
             <div className="pt-2">
-              <Button
-                asChild
-                className="group flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card px-4 text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+              <Link
+                href="/research/safety"
+                className="group inline-flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 bg-card text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
-                <Link href="/research/safety">
-                  <span>Explore safety</span>
-                  <AnimatedArrow size={20} />
-                </Link>
-              </Button>
+                <span>Explore safety</span>
+                <AnimatedArrow size={20} />
+              </Link>
             </div>
           </div>
         </div>

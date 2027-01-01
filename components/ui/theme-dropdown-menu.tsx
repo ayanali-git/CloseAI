@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { X, Check } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
+import { useInputScrollMask } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
@@ -64,6 +65,11 @@ export function ThemeDropdownMenu({ className }: { className?: string }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   const [search, setSearch] = React.useState("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [search, isOpen]);
   const [isListScrolled, setIsListScrolled] = React.useState(false);
   const selected = themes.find(({ value }) => mounted && value === theme) ?? themes[1];
   const ActiveIcon = selected.Icon;
@@ -295,27 +301,34 @@ export function ThemeDropdownMenu({ className }: { className?: string }) {
                       size={20}
                     />
                   </button>
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => {
-                      if (!query && panelRef.current) {
-                        setUnfilteredHeight(panelRef.current.getBoundingClientRect().height);
-                      }
-                      setSearch(e.target.value);
-                      setIsListScrolled(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape" && search) {
-                        e.stopPropagation();
-                        setSearch("");
+                  <label className="flex items-center w-full h-10 rounded-full pl-12 pr-4 bg-background border border-border/80 transition-colors cursor-text">
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={search}
+                      onChange={(e) => {
+                        if (!query && panelRef.current) {
+                          setUnfilteredHeight(panelRef.current.getBoundingClientRect().height);
+                        }
+                        setSearch(e.target.value);
                         setIsListScrolled(false);
-                      }
-                    }}
-                    placeholder="Search themes"
-                    aria-label="Search themes"
-                    className="w-full px-4 h-10 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
-                  />
+                      }}
+                      onScroll={updateSearchScrollMask}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && search) {
+                          e.stopPropagation();
+                          setSearch("");
+                          setIsListScrolled(false);
+                        }
+                      }}
+                      placeholder="Search themes"
+                      aria-label="Search themes"
+                      className={cn(
+                        "h-full w-full min-w-0 bg-transparent border-0 p-0 text-base placeholder:text-foreground outline-none focus:outline-none",
+                        searchScrollMaskClass
+                      )}
+                    />
+                  </label>
                 </div>
                     </div>
                   </div>

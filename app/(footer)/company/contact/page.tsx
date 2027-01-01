@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowUpRight, Asterisk, Mail, MapPin } from "lucide-react";
 import { AnimatedArrow, AnimatedArrowUpRight } from "@/components/ui/animated";
 import { Button, LoadingButtonLabel } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
+import { useInputScrollMask } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import toast from "@/lib/toast";
 
@@ -20,6 +25,21 @@ export default function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: nameScrollMaskClass,
+    updateScrollMask: updateNameScrollMask,
+  } = useInputScrollMask(nameInputRef, [name]);
+  const {
+    scrollMaskClass: emailScrollMaskClass,
+    updateScrollMask: updateEmailScrollMask,
+  } = useInputScrollMask(emailInputRef, [email]);
+  const messageTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    scrollMaskClass: messageScrollMaskClass,
+    updateScrollMask: updateMessageScrollMask,
+  } = useTextareaScrollMask(messageTextareaRef, [message]);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -140,20 +160,35 @@ export default function ContactPage() {
               >
                 Name<Asterisk size={12} className="w-3 h-3 text-red-500 -translate-y-1" />
               </label>
-              <input
-                id="name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => handleChange("name", e.target.value, setName)}
-                onBlur={() => handleBlur("name")}
-                className={`w-full p-3 bg-card border rounded-full focus:outline-none text-base placeholder:text-foreground transition-colors ${
+              <div
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) {
+                    e.preventDefault();
+                    nameInputRef.current?.focus();
+                  }
+                }}
+                className={`flex items-center w-full p-3 bg-card border rounded-full transition-colors cursor-text ${
                   errors.name && touched.name
                     ? "border-red-500/80"
                     : user ? "border-border/80" : "border-border/80 dark:border-white/10"
                 }`}
-                placeholder="Full name"
-              />
+              >
+                <input
+                  ref={nameInputRef}
+                  id="name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => handleChange("name", e.target.value, setName)}
+                  onScroll={updateNameScrollMask}
+                  onBlur={() => handleBlur("name")}
+                  className={cn(
+                    "w-full min-w-0 bg-transparent border-0 p-0 focus:outline-none text-base placeholder:text-foreground",
+                    nameScrollMaskClass
+                  )}
+                  placeholder="Full name"
+                />
+              </div>
               {errors.name && touched.name && (
                 <p className="mt-1.5 text-sm text-red-500">{errors.name}</p>
               )}
@@ -165,22 +200,37 @@ export default function ContactPage() {
               >
                 Email<Asterisk size={12} className="w-3 h-3 text-red-500 -translate-y-1" />
               </label>
-              <input
-                id="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) =>
-                  handleChange("email", e.target.value, setEmail)
-                }
-                onBlur={() => handleBlur("email")}
-                className={`w-full p-3 bg-card border rounded-full focus:outline-none text-base placeholder:text-foreground transition-colors ${
+              <div
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) {
+                    e.preventDefault();
+                    emailInputRef.current?.focus();
+                  }
+                }}
+                className={`flex items-center w-full p-3 bg-card border rounded-full transition-colors cursor-text ${
                   errors.email && touched.email
                     ? "border-red-500/80"
                     : user ? "border-border/80" : "border-border/80 dark:border-white/10"
                 }`}
-                placeholder="Email address"
-              />
+              >
+                <input
+                  ref={emailInputRef}
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) =>
+                    handleChange("email", e.target.value, setEmail)
+                  }
+                  onScroll={updateEmailScrollMask}
+                  onBlur={() => handleBlur("email")}
+                  className={cn(
+                    "w-full min-w-0 bg-transparent border-0 p-0 focus:outline-none text-base placeholder:text-foreground",
+                    emailScrollMaskClass
+                  )}
+                  placeholder="Email address"
+                />
+              </div>
               {errors.email && touched.email && (
                 <p className="mt-1.5 text-sm text-red-500">{errors.email}</p>
               )}
@@ -201,16 +251,21 @@ export default function ContactPage() {
                 )}
               >
                 <textarea
+                  ref={messageTextareaRef}
                   id="message"
-                  rows={4}
+                  rows={3}
                   required
                   value={message}
                   onChange={(e) =>
                     handleChange("message", e.target.value, setMessage)
                   }
+                  onScroll={updateMessageScrollMask}
                   onBlur={() => handleBlur("message")}
                   placeholder="How can we help?"
-                  className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed placeholder:text-foreground outline-none border-0 resize-none"
+                  className={cn(
+                    "w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed placeholder:text-foreground outline-none border-0 resize-none",
+                    messageScrollMaskClass
+                  )}
                 />
                 {dictationEnabled && (
                   <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
@@ -218,7 +273,7 @@ export default function ContactPage() {
                       isListening={isListening}
                       onToggle={toggleDictation}
                       disabled={isSubmitting}
-                      size="sm"
+                      size="lg"
                       tone={user ? "default" : "guest"}
                       preserveFocus
                     />

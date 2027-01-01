@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { GlobeIcon as Globe } from "@phosphor-icons/react";
 import { X, Check } from "lucide-react";
 import { AnimatedSearchClose } from "@/components/ui/animated";
+import { useInputScrollMask } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import languagesData from "@/data/languages.json";
@@ -97,6 +98,11 @@ export function LangDropdownMenu({
 
   const isControlledOpen = controlledOpen !== undefined;
   const isOpen = isControlledOpen ? controlledOpen : internalOpen;
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [search, isOpen]);
 
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const [triggerRect, setTriggerRect] = React.useState<{
@@ -431,24 +437,31 @@ export function LangDropdownMenu({
                       size={20}
                     />
                   </button>
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setIsListScrolled(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Escape" && search) {
-                        e.stopPropagation();
-                        setSearch("");
+                  <label className="flex items-center w-full h-10 rounded-full pl-12 pr-4 bg-background border border-border/80 transition-colors cursor-text">
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value);
                         setIsListScrolled(false);
-                      }
-                    }}
-                    placeholder="Search languages"
-                    aria-label="Search languages"
-                    className="w-full px-4 h-10 rounded-full pl-12 text-base placeholder:text-foreground bg-background border border-border/80 outline-none focus:outline-none transition-colors"
-                  />
+                      }}
+                      onScroll={updateSearchScrollMask}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape" && search) {
+                          e.stopPropagation();
+                          setSearch("");
+                          setIsListScrolled(false);
+                        }
+                      }}
+                      placeholder="Search languages"
+                      aria-label="Search languages"
+                      className={cn(
+                        "h-full w-full min-w-0 bg-transparent border-0 p-0 text-base placeholder:text-foreground outline-none focus:outline-none",
+                        searchScrollMaskClass
+                      )}
+                    />
+                  </label>
                 </div>
                     </div>
                   </div>

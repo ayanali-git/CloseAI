@@ -4,6 +4,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
 import { AnimatedChevron, AnimatedSearchClose } from "@/components/ui/animated";
+import { useInputScrollMask } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import countriesData from "@/data/countries.json";
@@ -36,6 +37,11 @@ export function CountDropdownMenu({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const [search, setSearch] = React.useState("");
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [search, isOpen]);
   const [isListScrolled, setIsListScrolled] = React.useState(false);
   const [triggerRect, setTriggerRect] = React.useState<{
     top: number;
@@ -248,12 +254,14 @@ export function CountDropdownMenu({
                     />
                   </button>
                   <input
+                    ref={searchInputRef}
                     type="text"
                     value={search}
                     onChange={(e) => {
                       setSearch(e.target.value);
                       setIsListScrolled(false);
                     }}
+                    onScroll={updateSearchScrollMask}
                     onKeyDown={(e) => {
                       if (e.key === "Escape") {
                         if (search) {
@@ -270,7 +278,10 @@ export function CountDropdownMenu({
                     }}
                     placeholder="Search countries"
                     aria-label="Search countries"
-                    className="w-full h-full bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0"
+                    className={cn(
+                      "w-full h-full min-w-0 bg-transparent text-base placeholder:text-foreground outline-none border-none focus:outline-none focus:ring-0",
+                      searchScrollMaskClass
+                    )}
                   />
                 </div>
               </div>

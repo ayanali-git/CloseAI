@@ -24,7 +24,7 @@ import {
   Check,
   Camera,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Input, useInputScrollMask } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
@@ -724,6 +724,7 @@ export function FilePreviewViewer({
   const fileExt = getFileExtension(file);
   const { Icon, colorClass, badgeBg } = getFileIconInfo(file);
   const isImg = isImageFile(file);
+  const activePreviewKind = isImg ? "image" : "file";
   const isPdf = isPdfFile(file);
   const isText = isTextOrCodeFile(file);
 
@@ -754,8 +755,8 @@ export function FilePreviewViewer({
                 type="button"
                 onClick={handleDownload}
                 className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none select-none shrink-0"
-                title="Download file"
-                aria-label="Download file"
+                title={`Download ${activePreviewKind}`}
+                aria-label={`Download ${activePreviewKind}`}
               >
                 <Download className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
               </button>
@@ -764,8 +765,8 @@ export function FilePreviewViewer({
               type="button"
               onClick={onClose}
               className="group h-10 w-10 rounded-full bg-background hover:bg-secondary active:bg-secondary border border-border/80 dark:border-none text-foreground flex items-center justify-center transition-colors cursor-pointer outline-none select-none shrink-0"
-              title="Close preview"
-              aria-label="Close preview"
+              title={`Close ${activePreviewKind}`}
+              aria-label={`Close ${activePreviewKind}`}
             >
               <X className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
             </button>
@@ -1069,6 +1070,11 @@ export function EditProfileDrawer({
   const { user, refreshSession } = useAuth();
   const [name, setName] = useState(currentName);
   const [username, setUsername] = useState(currentUsername);
+  const usernameInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: usernameScrollMaskClass,
+    updateScrollMask: updateUsernameScrollMask,
+  } = useInputScrollMask(usernameInputRef, [username, isOpen]);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(currentAvatarUrl);
   const [selectedShape, setSelectedShape] = useState<AvatarShapeId>(() => {
     if (typeof window !== "undefined") {
@@ -1343,13 +1349,18 @@ export function EditProfileDrawer({
                 @
               </span>
               <input
+                ref={usernameInputRef}
                 id="drawer-profile-username"
                 value={username}
                 onChange={(e) =>
                   setUsername(e.target.value.replace(/[@\s]/g, ""))
                 }
+                onScroll={updateUsernameScrollMask}
                 placeholder="username"
-                className="h-full w-full bg-transparent border-0 outline-none p-0 pl-0 text-sm text-foreground font-normal placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:outline-none"
+                className={cn(
+                  "h-full w-full min-w-0 bg-transparent border-0 outline-none p-0 pl-0 text-sm text-foreground font-normal placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus-visible:outline-none",
+                  usernameScrollMaskClass
+                )}
               />
             </div>
           </div>

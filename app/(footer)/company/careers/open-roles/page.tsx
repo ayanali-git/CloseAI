@@ -11,6 +11,7 @@ import {
   AnimatedSearchClose,
 } from '@/components/ui/animated';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useInputScrollMask } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 interface RoleItem {
@@ -104,6 +105,11 @@ function RoleFilter({ name, options, value, align }: {
 
 export default function OpenRolesPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [searchQuery]);
   const selectedTeam = TEAMS.find(team => team === searchParams.team) ?? TEAMS[0];
   const selectedLocation = LOCATIONS.find(location => location === searchParams.location) ?? LOCATIONS[0];
   const hasSearchOrFilter =
@@ -164,18 +170,25 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
                 size={20}
               />
             </button>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  setSearchQuery('');
-                }
-              }}
-              placeholder="Search roles"
-              className="w-full pl-12 pr-4 h-10 bg-background border border-border/80 dark:border-white/10 rounded-full text-base text-foreground placeholder:text-foreground transition-colors outline-none focus:outline-none"
-            />
+            <label className="flex items-center w-full pl-12 pr-4 h-10 bg-background border border-border/80 dark:border-white/10 rounded-full transition-colors cursor-text">
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onScroll={updateSearchScrollMask}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') {
+                    setSearchQuery('');
+                  }
+                }}
+                placeholder="Search roles"
+                className={cn(
+                  'h-full w-full min-w-0 bg-transparent border-0 p-0 text-base text-foreground placeholder:text-foreground outline-none focus:outline-none',
+                  searchScrollMaskClass
+                )}
+              />
+            </label>
           </div>
 
           <div className="grid w-full grid-cols-2 gap-3 sm:w-[calc(20rem+0.75rem)] sm:shrink-0">
@@ -222,7 +235,7 @@ export default function OpenRolesPage({ searchParams }: { searchParams: Record<s
       {/* BACK TO OVERVIEW & CULTURE */}
       <section className="pt-8 border-t border-border/80 text-center">
         <p className="text-sm text-muted-foreground">
-          Want to learn more about our mission, culture, and benefits?{' '}
+          Want to know more about our mission, culture, and benefits?{' '}
           <Link
             href="/company/careers"
             className="rounded-full text-foreground hover:opacity-90 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"

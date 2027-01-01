@@ -132,7 +132,7 @@ export {
 };
 
 interface PreviewDialogProps {
-  kind: "image" | "file";
+  activePreviewKind: "image" | "file";
   title: string;
   isGuest: boolean;
   onOpenChange: (open: boolean) => void;
@@ -141,7 +141,7 @@ interface PreviewDialogProps {
 }
 
 export function PreviewDialog({
-  kind,
+  activePreviewKind,
   title,
   isGuest,
   onOpenChange,
@@ -182,7 +182,7 @@ export function PreviewDialog({
             onClick={() => onOpenChange(false)}
           >
             <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
-            <DialogPrimitive.Description className="sr-only">Preview {kind} full size</DialogPrimitive.Description>
+            <DialogPrimitive.Description className="sr-only">Preview {activePreviewKind} full size</DialogPrimitive.Description>
             <header className="absolute top-0 left-0 right-0 z-10 h-12 sm:h-16 pt-[env(safe-area-inset-top,0px)] px-3 sm:px-4 flex items-center justify-end select-none pointer-events-none">
               <div
                 {...bind}
@@ -206,8 +206,8 @@ export function PreviewDialog({
                         ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] text-muted-foreground hover:text-foreground"
                         : "bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground"
                     )}
-                    title={`Download ${kind}`}
-                    aria-label={`Download ${kind}`}
+                    title={`Download ${activePreviewKind}`}
+                    aria-label={`Download ${activePreviewKind}`}
                   >
                     <Download className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                   </button>
@@ -221,8 +221,8 @@ export function PreviewDialog({
                       ? "bg-white dark:bg-[#303030] border border-border/80 dark:border-white/10 hover:bg-secondary dark:hover:bg-[#404040] active:bg-secondary dark:active:bg-[#404040] text-muted-foreground hover:text-foreground"
                       : "bg-background border border-border/80 dark:border-none hover:bg-secondary active:bg-secondary text-foreground"
                   )}
-                  title={`Close ${kind} preview`}
-                  aria-label={`Close ${kind} preview`}
+                  title={`Close ${activePreviewKind}`}
+                  aria-label={`Close ${activePreviewKind}`}
                 >
                   <X className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
                 </button>

@@ -22,7 +22,11 @@ import {
   AnimatedArrowUpRight,
 } from "@/components/ui/animated";
 import { useAuth } from "@/hooks/use-auth";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+} from "@/components/ui/textarea";
+import { useInputScrollMask } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LogoutModal } from "@/components/modals/log-out-modal";
@@ -133,17 +137,6 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     ],
   },
   {
-    id: "res-6",
-    category: "Research",
-    title: "GPT-6 Astra: The Next Paradigm in Multistep Deductive Inference",
-    description:
-      "Introducing the next generation of AI with enhanced reasoning capabilities and real-time multimodal processing.",
-    url: "/research/overview",
-    date: "Oct 2026",
-    image: "/assets/images/gpt-6.png",
-    keywords: ["6", "GPT-6", "astra", "reasoning", "multimodal", "inference"],
-  },
-  {
     id: "res-lifeval",
     category: "Research",
     title: "Measuring AI progress on the tasks that matter in everyday life",
@@ -233,7 +226,7 @@ const SITE_SEARCH_INDEX: SiteSearchItem[] = [
     category: "Product",
     title: "Introducing Images 2.6",
     description:
-      "High-fidelity visual generation, coherent typography rendering, and natural iterative image editing built into CloseAI chat.",
+      "High-fidelity visual generation, coherent typography rendering, and natural iterative image editing.",
     url: "/product/features",
     date: "Nov 4, 2026",
     image: "/assets/images/images-2.6.png",
@@ -717,7 +710,6 @@ function SearchResultSkeleton({ item }: { item: SiteSearchItem }) {
 }
 
 function SearchMegaMenuPanel({
-  rows,
   searchQuery,
   setSearchQuery,
   submittedQuery,
@@ -728,7 +720,6 @@ function SearchMegaMenuPanel({
   user,
   searchInputRef,
 }: {
-  rows: number;
   searchQuery: string;
   setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
   submittedQuery: string;
@@ -737,7 +728,7 @@ function SearchMegaMenuPanel({
   onRunSearch: (rawQuery: string) => void;
   onCloseSearch: () => void;
   user: ReturnType<typeof useAuth>["user"];
-  searchInputRef: React.RefObject<HTMLTextAreaElement>;
+  searchInputRef: React.RefObject<HTMLInputElement>;
 }) {
   const shouldReduceMotion = useReducedMotion();
   const { isListening, dictationEnabled, toggleDictation, stopDictation } =
@@ -747,6 +738,11 @@ function SearchMegaMenuPanel({
     });
   const hasSubmittedSearch = submittedQuery.trim().length > 0;
   const isCompactSearch = hasSubmittedSearch && !searchQuery && !isListening;
+  const showSearchActions = searchQuery.trim().length > 0 || isListening;
+  const {
+    scrollMaskClass: searchScrollMaskClass,
+    updateScrollMask: updateSearchScrollMask,
+  } = useInputScrollMask(searchInputRef, [searchQuery, isCompactSearch, showSearchActions]);
   const EmptyStateText = isLoading ? SearchTextSkeleton : React.Fragment;
   const [showSearchScrollTop, setShowSearchScrollTop] = useState(false);
   const { scrollRef, contentRef, isOverflowing, canScrollUp, canScrollDown } = useMenuScroll();
@@ -848,80 +844,75 @@ function SearchMegaMenuPanel({
               >
                 <AnimatedSearchClose isOpen={Boolean(searchQuery)} size={20} />
               </button>
-              {/* Let short queries center inside the space reserved for all rows. */}
               <label
-                style={{ height: `${rows}lh` }}
                 className={cn(
-                  "flex items-center box-content py-2 rounded-full bg-white border border-border/80 cursor-text",
+                  "flex items-center h-16 rounded-full bg-white border border-border/80 dark:border-none cursor-text",
                   "text-base leading-relaxed min-[1281px]:leading-[calc(17px*1.625)]",
-                  user ? "dark:bg-[#101010] dark:border-border/80" : "dark:bg-[#303030] dark:border-white/10"
+                  user ? "dark:bg-[#101010]" : "dark:bg-[#303030] dark:border-white/10",
+                  isCompactSearch
+                    ? "px-4 group-focus-within:pl-10 group-focus-within:pr-4"
+                    : "pl-10",
+                  !isCompactSearch &&
+                    (showSearchActions
+                      ? dictationEnabled
+                        ? "pr-[6.125rem]"
+                        : "pr-14"
+                      : "pr-4")
                 )}
               >
-                <textarea
+                <input
                   ref={searchInputRef}
-                  rows={rows}
+                  type="text"
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       e.currentTarget.form?.requestSubmit();
                     }
                   }}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onScroll={updateSearchScrollMask}
                   placeholder="Search CloseAI"
                   aria-label="Search CloseAI"
                   className={cn(
-                    "block w-full min-w-0 max-h-full [field-sizing:content] placeholder-shown:h-[1lh] bg-transparent resize-none scrollbar-none outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
-                    isCompactSearch
-                      ? "px-4 text-center focus:pl-10 focus:text-left"
-                      : "pl-10",
-                    isCompactSearch
-                      ? dictationEnabled
-                        ? "focus:pr-[6.5rem]"
-                        : "focus:pr-14"
-                      : dictationEnabled
-                      ? "pr-[6.5rem]"
-                      : "pr-14"
+                    "block h-full w-full min-w-0 bg-transparent px-0 outline-none text-foreground placeholder:text-muted-foreground cursor-text select-text",
+                    searchScrollMaskClass,
+                    isCompactSearch && "text-center focus:text-left"
                   )}
                 />
               </label>
-              <div
-                className={cn(
-                  "absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 z-10",
-                  isCompactSearch &&
-                    !searchQuery &&
-                    "invisible group-focus-within:visible"
-                )}
-              >
-                {dictationEnabled && (
-                  <DictationButton
-                    isListening={isListening}
-                    onToggle={toggleDictation}
-                    size="lg"
-                    tone={user ? "default" : "guest"}
-                    preserveFocus
-                  />
-                )}
-                <button
-                  type="submit"
-                  disabled={!searchQuery.trim()}
-                  onMouseDown={(e) => e.preventDefault()}
-                  className={cn(
-                    "w-10 h-10 rounded-full flex items-center justify-center transition-none shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
-                    user
-                      ? "dark:focus-visible:ring-offset-[#101010]"
-                      : "dark:focus-visible:ring-offset-[#303030]",
-                    searchQuery.trim().length > 0
-                      ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
-                      : user
-                      ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
-                      : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+              {showSearchActions && (
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 z-10">
+                  {dictationEnabled && (
+                    <DictationButton
+                      isListening={isListening}
+                      onToggle={toggleDictation}
+                      size="lg"
+                      tone={user ? "default" : "guest"}
+                      preserveFocus
+                    />
                   )}
-                  aria-label="Submit search"
-                >
-                  <ArrowUp className="w-5 h-5 stroke-[2.5]" />
-                </button>
-              </div>
+                  <button
+                    type="submit"
+                    disabled={!searchQuery.trim()}
+                    onMouseDown={(e) => e.preventDefault()}
+                    className={cn(
+                      "w-10 h-10 rounded-full flex items-center justify-center transition-none shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black dark:focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-white",
+                      user
+                        ? "dark:focus-visible:ring-offset-[#101010]"
+                        : "dark:focus-visible:ring-offset-[#303030]",
+                      searchQuery.trim().length > 0
+                        ? "bg-foreground text-background cursor-pointer hover:opacity-90 active:opacity-60"
+                        : user
+                        ? "bg-neutral-300 dark:bg-[#202020] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                        : "bg-neutral-300 dark:bg-[#404040] border border-border/80 dark:border-none text-foreground cursor-not-allowed opacity-60"
+                    )}
+                    aria-label="Submit search"
+                  >
+                    <ArrowUp className="w-5 h-5 stroke-[2.5]" />
+                  </button>
+                </div>
+              )}
             </form>
           </div>
 
@@ -972,7 +963,7 @@ function SearchMegaMenuPanel({
                     >
                       Results for{" "}
                       <span className="text-foreground font-normal">
-                        &quot;{submittedQuery}&quot;
+                        {submittedQuery}
                       </span>
                     </p>
                   )}
@@ -1010,7 +1001,7 @@ function SearchMegaMenuPanel({
                                 )}
                               </div>
 
-                              <h3 className="text-base sm:text-xl font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug break-words">
+                              <h3 className="text-base sm:text-xl font-medium text-foreground group-hover:opacity-90 transition-all leading-snug break-words">
                                 {item.title}
                               </h3>
 
@@ -1122,7 +1113,7 @@ function SearchMegaMenuPanel({
                   });
                 }}
                 aria-label="Scroll to top"
-                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground flex items-center justify-center transition-none shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="pointer-events-auto w-10 h-10 rounded-full border border-border/80 dark:border-none bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground flex items-center justify-center transition-none shrink-0 cursor-pointer outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
               >
                 <ArrowUp className="w-5 h-5" />
               </button>
@@ -1202,7 +1193,7 @@ function SearchQuickActions({
       <Link
         href="/company/contact"
         onClick={onNavigate}
-        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+        className="flex h-10 px-4 items-center justify-center rounded-full border border-border/80 dark:border-white/10 bg-card text-base font-normal text-card-foreground transition-colors hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
       >
         Contact Us
       </Link>
@@ -1240,7 +1231,7 @@ export function MarketingHeader() {
   const [tryMenuOpen, setTryMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [focusedChevron, setFocusedChevron] = useState<MegaMenuCategory>(null);
-  const searchInputRef = useRef<HTMLTextAreaElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const accountTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const tryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -1774,7 +1765,7 @@ export function MarketingHeader() {
               <button
                 type="button"
                 onClick={closeSearch}
-                className="w-10 h-10 rounded-full border border-border/80 dark:[[data-marketing-guest=true]_&]:border-white/10 bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
+                className="w-10 h-10 rounded-full border border-border/80 dark:border-none bg-card hover:bg-secondary dark:hover:bg-[#202020] dark:[[data-marketing-guest=true]_&]:hover:bg-[#404040] text-muted-foreground hover:text-foreground transition-colors cursor-pointer flex items-center justify-center outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground focus-visible:ring-offset-2 ring-offset-background"
                 aria-label="Close search"
               >
                 <X className="w-5 h-5" />
@@ -1982,7 +1973,6 @@ export function MarketingHeader() {
           {/* ---------------------------------------------------------------- */}
           {isSearchOpen && (
             <SearchMegaMenuPanel
-              rows={2}
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               submittedQuery={submittedQuery}
@@ -2066,15 +2056,6 @@ export function MarketingHeader() {
                           <li>
                             <Link
                               href="/research/overview"
-                              onClick={() => setActiveMenu(null)}
-                              className="text-foreground transition-colors"
-                            >
-                              Skydive
-                            </Link>
-                          </li>
-                          <li>
-                            <Link
-                              href="/research/overview"
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setActiveMenu(null)}
@@ -2111,15 +2092,6 @@ export function MarketingHeader() {
                               GPT-6.1 Terra
                             </Link>
                           </li>
-                          <li>
-                            <Link
-                              href="/research/overview"
-                              onClick={() => setActiveMenu(null)}
-                              className="text-foreground transition-colors"
-                            >
-                              GPT-6 Astra
-                            </Link>
-                          </li>
                         </ul>
                       </div>
                     </div>
@@ -2143,10 +2115,13 @@ export function MarketingHeader() {
                           <li>
                             <Link
                               href={user ? "/c" : "/gc"}
+                              target="_blank"
+                              rel="noopener noreferrer"
                               onClick={() => setActiveMenu(null)}
                               className="text-2xl font-medium text-foreground transition-colors"
                             >
                               <span>CloseAI chat</span>
+                              <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                             </Link>
                           </li>
                           <li>
@@ -2666,17 +2641,13 @@ export function MarketingHeader() {
                               <div className="space-y-2.5">
                                 {[
                                   {
-                                    label: "Skydive",
-                                    href: "/research/overview",
-                                    target: "_blank",
-                                    rel: "noopener noreferrer",
-                                  },
-                                  {
                                     label: "GPT-6.3 Astra",
                                     icon: (
                                       <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                                     ),
                                     href: "/research/overview",
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
                                   },
                                   {
                                     label: "GPT-6.2 Astra",
@@ -2688,10 +2659,6 @@ export function MarketingHeader() {
                                   },
                                   {
                                     label: "GPT-6.1 Terra",
-                                    href: "/research/overview",
-                                  },
-                                  {
-                                    label: "GPT-6 Astra",
                                     href: "/research/overview",
                                   },
                                 ].map((adv, i) => (
@@ -2721,10 +2688,13 @@ export function MarketingHeader() {
                               <div className="space-y-3">
                                 <Link
                                   href={user ? "/c" : "/gc"}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
                                   onClick={() => setMobileNavOpen(false)}
                                   className="block text-2xl sm:text-3xl font-medium tracking-tight text-foreground transition-colors py-1"
                                 >
                                   <span>CloseAI Chat</span>
+                                  <AnimatedArrowUpRight className="w-5 h-5 transition-colors" />
                                 </Link>
                                 <Link
                                   href="/product/features"

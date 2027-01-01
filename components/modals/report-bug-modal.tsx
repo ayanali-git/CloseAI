@@ -6,7 +6,11 @@ import Link from "next/link";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { useModalTheme } from "@/hooks/use-modal-theme";
-import { DictationButton, useDictation } from "@/components/ui/textarea";
+import {
+  DictationButton,
+  useDictation,
+  useTextareaScrollMask,
+} from "@/components/ui/textarea";
 import toast from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
@@ -55,6 +59,10 @@ export function ReportBugModal({
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { scrollMaskClass, updateScrollMask } = useTextareaScrollMask(
+    textareaRef,
+    [details, open]
+  );
   const { isListening, dictationEnabled, toggleDictation, stopDictation } =
     useDictation({
       value: details,
@@ -206,6 +214,7 @@ export function ReportBugModal({
             ref={textareaRef}
             value={details}
             onChange={(e) => setDetails(e.target.value)}
+            onScroll={updateScrollMask}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
@@ -213,8 +222,11 @@ export function ReportBugModal({
               }
             }}
             placeholder="What happened?"
-            rows={4}
-            className="w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed text-foreground placeholder:text-foreground outline-none border-0 resize-none"
+            rows={3}
+            className={cn(
+              "w-full flex-1 min-h-[76px] p-3 pb-1 bg-transparent text-sm sm:text-base leading-relaxed text-foreground placeholder:text-foreground outline-none border-0 resize-none",
+              scrollMaskClass
+            )}
           />
           {dictationEnabled && (
             <div className="flex items-center justify-end px-3 pb-3 pt-1 shrink-0">
@@ -222,7 +234,7 @@ export function ReportBugModal({
                 isListening={isListening}
                 onToggle={toggleDictation}
                 disabled={!open || isSubmitting}
-                size="sm"
+                size="lg"
                 tone={isGuest ? "guest" : "default"}
                 preserveFocus
               />

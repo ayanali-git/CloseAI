@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useSubscription } from "@/components/subscription-provider";
 import { formatPlanLabel } from "@/lib/plans";
 import { CloseAIIcon } from "@/components/brand/logo";
+import { useInputScrollMask } from "@/components/ui/input";
 import {
   Plus,
   Search,
@@ -251,6 +252,10 @@ const SidebarChatItem = React.memo(
     const [editing, setEditing] = useState(false);
     const [draftTitle, setDraftTitle] = useState(chat.title || "Chat");
     const renameInputRef = useRef<HTMLInputElement>(null);
+    const {
+      scrollMaskClass: renameScrollMaskClass,
+      updateScrollMask: updateRenameScrollMask,
+    } = useInputScrollMask(renameInputRef, [draftTitle, editing]);
     const cancelRenameRef = useRef(false);
 
     const onChatSelectRef = useRef(onChatSelect);
@@ -315,6 +320,7 @@ const SidebarChatItem = React.memo(
             aria-label="Rename chat"
             value={draftTitle}
             onChange={(event) => setDraftTitle(event.target.value)}
+            onScroll={updateRenameScrollMask}
             onBlur={saveRename}
             onKeyDown={(event) => {
               event.stopPropagation();
@@ -329,7 +335,10 @@ const SidebarChatItem = React.memo(
                 window.setTimeout(() => { cancelRenameRef.current = false; }, 0);
               }
             }}
-          className="chat-title-rename relative z-10 h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base leading-snug text-foreground outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:ring-0"
+            className={cn(
+              "chat-title-rename relative z-10 h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 text-base leading-snug text-foreground outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:ring-0",
+              renameScrollMaskClass
+            )}
           />
         ) : <button
           type="button"

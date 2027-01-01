@@ -406,16 +406,6 @@ export function Footer() {
                 <li>
                   <Link
                     href="/research/overview"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    <span>Skydive</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/research/overview"
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>GPT-6.3 Astra</span>
@@ -446,14 +436,6 @@ export function Footer() {
                     GPT-6.1 Terra
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href="/research/overview"
-                    className="inline-flex items-center gap-1 text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
-                  >
-                    GPT-6 Astra
-                  </Link>
-                </li>
               </ul>
             </div>
           </div>
@@ -466,9 +448,12 @@ export function Footer() {
                 <li>
                   <Link
                     href={user ? "/c" : "/gc"}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-foreground transition-colors -mx-1.5 px-1.5 py-0.5 rounded-full outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground"
                   >
                     <span>CloseAI Chat</span>
+                    <AnimatedArrowUpRight size={15} />
                   </Link>
                 </li>
                 <li>

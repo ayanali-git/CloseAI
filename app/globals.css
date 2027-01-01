@@ -887,6 +887,21 @@ html:not(.dark) .token.important {
   --fade-end: black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent;
 }
 
+.scroll-fade-x {
+  --fade-start: black 0%;
+  --fade-end: black 100%;
+  -webkit-mask-image: linear-gradient(to right, var(--fade-start), var(--fade-end));
+  mask-image: linear-gradient(to right, var(--fade-start), var(--fade-end));
+}
+
+.scroll-fade-x.scroll-fade-left {
+  --fade-start: transparent, #0003 0.75rem, black 1.5rem;
+}
+
+.scroll-fade-x.scroll-fade-right {
+  --fade-end: black calc(100% - 1.5rem), #0003 calc(100% - 0.75rem), transparent;
+}
+
 @keyframes chat-title-marquee {
   0% {
     transform: translateX(0);
